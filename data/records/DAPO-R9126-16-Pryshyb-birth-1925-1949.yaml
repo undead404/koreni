@@ -16,7 +16,7 @@ archiveItems:
 authorName: Юлія Немірова
 authorEmail: nemirova.yuliia@gmail.com
 date: 2026-11-23
-id: nrodzhennia-pryshyb-1925-1949
+id: DAPO-R9126-16-Pryshyb-birth-1925-1949
 location:
   - 49.04799628698251
   - 33.730482757167074
@@ -25,7 +25,7 @@ sources:
   - https://docs.google.com/spreadsheets/d/1Oswd0vj8Seq2MSOS04p3AthmtHVTSwlIx77dROFG0Xw/edit?usp=sharing
 tableFilePath: data/csv/nrodzhennia-pryshyb-1925-1949.csv
 tableLocale: uk
-title: Нродження Пришиб 1925-1949
+title: Пришиб (Кременчуцький) – народження, 1925-1949
 yearsRange:
   - 1925
   - 1949
