@@ -1,0 +1,18 @@
+archiveItems:
+  - ДАЖО-Р5069-1-292
+authorName: Іванна Мельник
+authorEmail: ivanna.melnik@gmail.com
+date: 2026-11-29
+id: dazhor-5069-1-292-knyhareiestratsiiaktivpronarodzhenniauovrutskohopovitunarodychi
+location:
+  - 51.2024469
+  - 29.0808107
+size: 242
+sources:
+  - https://uk.wikisource.org/wiki/%D0%90%D1%80%D1%85%D1%96%D0%B2:%D0%94%D0%90%D0%96%D0%9E/%D0%A0-5069/1/292
+tableFilePath: data/csv/dazhor-5069-1-292-knyhareiestratsiiaktivpronarodzhenniauovrutskohopovitunarodychi.csv
+tableLocale: ru
+title: ДАЖО_Р-5069-1-292 1923
+  Книга_реєстрації_актів_про_народження_Овруцького_повіту_(Народичі)
+yearsRange:
+  - 1923
