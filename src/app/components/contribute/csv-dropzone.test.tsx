@@ -4,7 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import CsvDropzone from './csv-dropzone';
 
-afterEach(cleanup);
+const setTableData = vi.fn();
+
+afterEach(() => {
+  cleanup();
+  setTableData.mockClear();
+  vi.restoreAllMocks();
+});
 
 // Mock dependencies
 vi.mock('posthog-js/react', () => ({
@@ -22,7 +28,7 @@ vi.mock('./contribution-state', () => ({
 vi.mock('./table-state', () => ({
   useTableStateStore: () => ({
     getTableDimensions: () => ({ rows: 0, columns: 0 }),
-    setTableData: vi.fn(),
+    setTableData,
     setTableFileName: vi.fn(),
     tableFileName: null,
   }),
@@ -34,6 +40,80 @@ function Wrapper({ children }: { children: React.ReactNode }) {
 }
 
 describe('CsvDropzone', () => {
+  it('fills missing headings without replacing existing headings or data', async () => {
+    const confirm = vi.spyOn(globalThis, 'confirm').mockReturnValue(true);
+    render(
+      <Wrapper>
+        <CsvDropzone />
+      </Wrapper>,
+    );
+
+    const file = new File(
+      ['Ім’я, ,Колонка 2,\nОлена,Київ,1901,Народження,Примітка'],
+      'records.csv',
+      { type: 'text/csv' },
+    );
+    fireEvent.change(screen.getByLabelText('Оберіть файл CSV'), {
+      target: { files: [file] },
+    });
+
+    expect(await screen.findByText('Файл готовий')).toBeInTheDocument();
+    expect(confirm).toHaveBeenCalledExactlyOnceWith(
+      'Виявлено колонки без заголовків. Додати до них автоматичні заголовки?',
+    );
+    expect(setTableData).toHaveBeenCalledExactlyOnceWith([
+      ['Ім’я', 'Колонка 2 (2)', 'Колонка 2', 'Колонка 4', 'Колонка 5'],
+      ['Олена', 'Київ', '1901', 'Народження', 'Примітка'],
+    ]);
+  });
+
+  it('asks for a corrected CSV when automatic headings are declined', async () => {
+    const confirm = vi.spyOn(globalThis, 'confirm').mockReturnValue(false);
+    render(
+      <Wrapper>
+        <CsvDropzone />
+      </Wrapper>,
+    );
+
+    const file = new File(['Ім’я,\nОлена,Київ'], 'records.csv', {
+      type: 'text/csv',
+    });
+    fireEvent.change(screen.getByLabelText('Оберіть файл CSV'), {
+      target: { files: [file] },
+    });
+
+    expect(
+      await screen.findByText(
+        'Додайте заголовки до всіх колонок і оберіть файл повторно.',
+      ),
+    ).toBeInTheDocument();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(setTableData).not.toHaveBeenCalled();
+  });
+
+  it('loads a CSV with complete headings without asking for confirmation', async () => {
+    const confirm = vi.spyOn(globalThis, 'confirm').mockReturnValue(false);
+    render(
+      <Wrapper>
+        <CsvDropzone />
+      </Wrapper>,
+    );
+
+    const file = new File(['Ім’я,Місто\nОлена,Київ'], 'records.csv', {
+      type: 'text/csv',
+    });
+    fireEvent.change(screen.getByLabelText('Оберіть файл CSV'), {
+      target: { files: [file] },
+    });
+
+    expect(await screen.findByText('Файл готовий')).toBeInTheDocument();
+    expect(confirm).not.toHaveBeenCalled();
+    expect(setTableData).toHaveBeenCalledExactlyOnceWith([
+      ['Ім’я', 'Місто'],
+      ['Олена', 'Київ'],
+    ]);
+  });
+
   it('keeps the focused file input available to assistive technology', () => {
     render(
       <Wrapper>
