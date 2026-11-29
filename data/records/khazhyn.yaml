@@ -1,0 +1,20 @@
+archiveItems:
+  - ДАКО-384-4-6
+  - ДАКО-384-4-7
+authorName: Володимир Цибульський
+authorEmail: unclelado@ukr.net
+date: 2026-11-29
+id: khazhyn
+location:
+  - 49.829132889521205
+  - 28.624582384907253
+size: 262
+sources:
+  - https://drive.google.com/drive/u/0/folders/1nIDnbaMZ1T9yfg945s5nUDWCDOrPLUpE
+  - https://uk.wikisource.org/wiki/%D0%90%D1%80%D1%85%D1%96%D0%B2:%D0%94%D0%90%D0%9A%D0%9E/384/4/6
+  - https://uk.wikisource.org/wiki/%D0%90%D1%80%D1%85%D1%96%D0%B2:%D0%94%D0%90%D0%9A%D0%9E/384/4/7
+tableFilePath: data/csv/khazhyn.csv
+tableLocale: uk
+title: Хажин
+yearsRange:
+  - 1897
