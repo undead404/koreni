@@ -8,7 +8,7 @@ archiveItems:
 authorName: Юлія Немірова
 authorEmail: nemirova.yuliia@gmail.com
 date: 2026-11-23
-id: shliub-keleberda-1944-1949
+id: DAPO-R9126-16-Keleberda-marriage-1944-1949
 location:
   - 48.96406106318735
   - 33.70656967163087
@@ -17,7 +17,7 @@ sources:
   - https://docs.google.com/spreadsheets/d/1Oswd0vj8Seq2MSOS04p3AthmtHVTSwlIx77dROFG0Xw/edit?usp=sharing
 tableFilePath: data/csv/shliub-keleberda-1944-1949.csv
 tableLocale: uk
-title: Шлюб Келеберда 1944-1949
+title: Келеберда (Горішньоплавнівська) – шлюб, 1944-1949
 yearsRange:
   - 1944
   - 1949
