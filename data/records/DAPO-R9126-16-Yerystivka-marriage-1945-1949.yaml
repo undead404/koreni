@@ -7,7 +7,7 @@ archiveItems:
 authorName: Юлія Немірова
 authorEmail: nemirova.yuliia@gmail.com
 date: 2026-11-23
-id: shliub-yerystivka-1949-1949
+id: DAPO-R9126-16-Yerystivka-marriage-1945-1949
 location:
   - 49.08667509248644
   - 33.70631217956544
@@ -16,7 +16,7 @@ sources:
   - https://docs.google.com/spreadsheets/d/1Oswd0vj8Seq2MSOS04p3AthmtHVTSwlIx77dROFG0Xw/edit?usp=sharing
 tableFilePath: data/csv/shliub-yerystivka-1949-1949.csv
 tableLocale: uk
-title: Шлюб Єристівка 1949-1949
+title: Єристівка – шлюб, 1945-1949
 yearsRange:
   - 1945
   - 1949
