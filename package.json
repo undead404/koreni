@@ -38,8 +38,10 @@
     "minimatch@npm:^10.2.2": "npm:11.0.1",
     "minimatch@npm:^10.2.4": "npm:11.0.1",
     "minimatch@npm:^10.2.5": "npm:11.0.1",
+    "node-gyp@npm:latest": "patch:node-gyp@npm%3A13.0.1#~/.yarn/patches/node-gyp-npm-13.0.1-b64b93933d.patch",
     "postcss": "^8.5.23",
-    "shell-quote": "^1.11.0"
+    "shell-quote": "^1.11.0",
+    "tar@npm:^7.5.4": "npm:8.1.0"
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.0",
