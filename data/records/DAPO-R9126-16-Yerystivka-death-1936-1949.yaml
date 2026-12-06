@@ -10,7 +10,7 @@ archiveItems:
 authorName: Юлія Немірова
 authorEmail: nemirova.yuliia@gmail.com
 date: 2026-11-23
-id: smert-yerystivka-1936-1949
+id: DAPO-R9126-16-Yerystivka-death-1936-1949
 location:
   - 49.08675414046588
   - 33.70725631713868
@@ -19,7 +19,7 @@ sources:
   - https://docs.google.com/spreadsheets/d/1Oswd0vj8Seq2MSOS04p3AthmtHVTSwlIx77dROFG0Xw/edit?usp=sharing
 tableFilePath: data/csv/smert-yerystivka-1936-1949.csv
 tableLocale: uk
-title: Смерть Єристівка 1936-1949
+title: Єристівка – смерть, 1936-1949
 yearsRange:
   - 1936
   - 1949
