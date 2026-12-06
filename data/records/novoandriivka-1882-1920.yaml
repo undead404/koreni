@@ -1,0 +1,21 @@
+archiveItems:
+  - ДАДоО-425-1-1
+  - ДАДоО-425-1-2
+  - ДАДоО-425-1-3
+  - ДАЗпО-1-1-751
+authorName: Павло Скляренко
+authorEmail: skliarenkopa@gmail.com
+date: 2026-12-06
+id: novoandriivka-1882-1920
+location:
+  - 47.6471775
+  - 37.3501142
+size: 12492
+sources:
+  - https://docs.google.com/spreadsheets/d/1xVoUpHzJd19qn-ZQ3gCvRTdZotOT06Ksay7Nr-XZNM4/edit?usp=sharing
+tableFilePath: data/csv/novoandriivka-1882-1920.csv
+tableLocale: ru
+title: Новоандріївка (Волноваська), 1882-1920
+yearsRange:
+  - 1882
+  - 1920
