@@ -3,7 +3,7 @@ archiveItems:
 authorName: Юлія Немірова
 authorEmail: nemirova.yuliia@gmail.com
 date: 2026-11-23
-id: smert-pidluzhzhia-1936
+id: DAPO-R9126-16-11-Pidluzhzhia
 location:
   - 49.1315119612559
   - 33.640909194946296
@@ -12,6 +12,6 @@ sources:
   - https://docs.google.com/spreadsheets/d/1Oswd0vj8Seq2MSOS04p3AthmtHVTSwlIx77dROFG0Xw/edit?usp=sharing
 tableFilePath: data/csv/smert-pidluzhzhia-1936.csv
 tableLocale: uk
-title: Смерть Підлужжя 1936
+title: Підлужжя (Кияшки) – смерть, 1936
 yearsRange:
   - 1936
