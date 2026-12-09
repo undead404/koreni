@@ -1,0 +1,16 @@
+archiveItems:
+  - ДАЖО-Р5069-3-485
+authorName: Катерина К
+authorEmail: kolomytska@gmail.com
+date: 2026-12-09
+id: babushky-narodzhennia-1927
+location:
+  - 50.0021714
+  - 28.1832775
+size: 108
+sources: []
+tableFilePath: data/csv/babushky-narodzhennia-1927.csv
+tableLocale: ru
+title: Бабушки - народження, 1927
+yearsRange:
+  - 1927
