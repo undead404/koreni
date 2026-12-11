@@ -1,0 +1,18 @@
+archiveItems:
+  - ДАКО-384-12-474
+authorName: Володимир Цибульський
+authorEmail: unclelado@ukr.net
+date: 2026-11-30
+id: sofiivka-ryzyne
+location:
+  - 49.09230475052839
+  - 30.598298769110425
+size: 39
+sources:
+  - https://drive.google.com/drive/u/0/folders/1Xw7Te4-NnIPngUkjl6JohpWKTUlLpiN2
+  - https://uk.wikisource.org/wiki/%D0%90%D1%80%D1%85%D1%96%D0%B2:%D0%94%D0%90%D0%9A%D0%9E/384/12/474
+tableFilePath: data/csv/sofiivka-ryzyne.csv
+tableLocale: uk
+title: Софіївка (Ризине)
+yearsRange:
+  - 1897
