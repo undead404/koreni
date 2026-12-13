@@ -3,7 +3,7 @@ archiveItems:
 authorName: Ярослав Власов
 authorEmail: Yaroslav8063@gmail.com
 date: 2026-12-09
-id: serhiivka-1883-shliuby-dapo-1011-6-395
+id: DAPO-1011-6-395-marriage
 location:
   - 50.40081
   - 33.7537985
@@ -12,6 +12,6 @@ sources:
   - https://www.familysearch.org/search/film/108089837?i=39
 tableFilePath: data/csv/serhiivka-1883-shliuby-dapo-1011-6-395.csv
 tableLocale: ru
-title: Сергіївка 1883 — шлюби, ДАПО 1011-6-395
+title: Сергіївка (Миргородська) — шлюби, 1883
 yearsRange:
   - 1883
