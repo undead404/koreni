@@ -3,7 +3,7 @@ archiveItems:
 authorName: Володимир Цибульський
 authorEmail: unclelado@ukr.net
 date: 2026-11-29
-id: ploska
+id: DAKO-384-10-394-Ploska
 location:
   - 49.47403627126209
   - 30.29685914122192
@@ -13,6 +13,6 @@ sources:
   - https://drive.google.com/drive/u/0/folders/1hEWq9g757Q-WOqYXJlPgwg7AE-yuGHer
 tableFilePath: data/csv/ploska.csv
 tableLocale: uk
-title: Плоска
+title: Плоска (Ружинська) – перепис, 1897
 yearsRange:
   - 1897
