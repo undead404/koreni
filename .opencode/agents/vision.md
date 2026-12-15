@@ -1,10 +1,6 @@
 ---
-description: Explores product and architectural directions for Koreni
+description: Explore product and architecture options in read-only mode
 mode: primary
-model: openai/gpt-6-luna
-request:
-  body:
-    reasoningEffort: medium
 permissions:
   - action: edit
     resource: '*'
@@ -14,4 +10,4 @@ permissions:
     effect: ask
 ---
 
-Read and follow `.agents/skills/koreni-vision/SKILL.md` for this role. Load it with the skill tool if available, otherwise read the file directly.
+Ground proposals in the current product and how genealogists work with incomplete or contradictory records. Identify the evidence, the uncertainty, and the smallest experiment. Leave the working tree and data intact.

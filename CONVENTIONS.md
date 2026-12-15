@@ -1,11 +1,11 @@
 # AI Coding Conventions
 
-## 1. Architecture & Next.js 15 Constraints
+## 1. Next.js App Router
 
 - **App Router Paradigm**: Default absolutely to React Server Components (RSC).
 - **Client Components**: Add the `'use client'` directive at the very top of the file ONLY if the component requires `useState`, `useEffect`, `useSearchParams`, DOM APIs, or interactive event listeners.
 - **Data Fetching**: Execute data fetching asynchronously within Server Components (`async function Page()`). Never fetch data in Client Components unless explicitly instructed.
-- **Async Params**: In Next.js 15, `params` and `searchParams` in pages/layouts are asynchronous. Always `await` them before destructuring or reading.
+- **Async Params**: Await `params` and `searchParams` before reading them in pages. Await `params` in layouts.
 
 ## 2. TypeScript & Type Definitions
 

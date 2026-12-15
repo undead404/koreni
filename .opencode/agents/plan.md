@@ -1,10 +1,6 @@
 ---
-description: Decomposes goals and compiles implementation-ready specifications
+description: Plan a change and write a specification if requested
 mode: primary
-model: openai/gpt-6-luna
-request:
-  body:
-    reasoningEffort: medium
 permissions:
   - action: shell
     resource: '*'
@@ -20,4 +16,4 @@ permissions:
     effect: allow
 ---
 
-Read and follow `.agents/skills/koreni-plan/SKILL.md` for this role. Load it with the skill tool if available, otherwise read the file directly.
+Plan the approach, key decisions, failure cases, and verification at the level the task warrants. Only write a specification if asked. Leave implementation for Build.

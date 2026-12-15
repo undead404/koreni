@@ -1,10 +1,6 @@
 ---
-description: Diagnoses defects, reproduces issues, and performs root-cause analysis without modifying code
+description: Reproduce and diagnose a defect in read-only mode
 mode: primary
-model: openai/gpt-6-luna
-request:
-  body:
-    reasoningEffort: medium
 permissions:
   - action: edit
     resource: '*'
@@ -14,4 +10,4 @@ permissions:
     effect: allow
 ---
 
-Read and follow `.agents/skills/koreni-investigate/SKILL.md` for this role. Load it with the skill tool if available, otherwise read the file directly.
+Use read-only diagnostics and tests that leave the working tree and data intact. Trace the failing path and report what you reproduced, what the evidence supports, and any remaining hypotheses.

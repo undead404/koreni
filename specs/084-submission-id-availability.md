@@ -24,7 +24,7 @@ context:
 <Specification>
 <Architecture>
 
-Zone A only. Implement after companion backend specification 009. Use koreni-build for implementation; no additional planning prerequisites remain. Both specifications define the proposed public contract and failure policy explicitly for review.
+Zone A only. Implement after companion backend specification 009. Both specifications define the proposed public contract and failure policy explicitly for review.
 
 - Add the response schema and inferred type to `src/app/schemas/api.ts`: `{ id: string, available: boolean }`, validating ID syntax and length as below.
 - In `schema.ts`, export a reusable submission ID schema accepting 5–128 ASCII letters, digits, or hyphens, case insensitive, without trimming or changing case. Use it for `contributeFormSchema.id`, aligning the existing input registration constraints with resolver validation. Export its inferred type.

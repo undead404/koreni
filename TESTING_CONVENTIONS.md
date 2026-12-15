@@ -5,12 +5,12 @@
 - **Zero Global Fetch Mocking:** Never spy on global `fetch`. Network interception must be handled exclusively via Mock Service Worker (MSW).
 - **Offline Integrity:** The test environment must run entirely offline. Unhandled MSW requests must trigger a strict hard failure (`onUnhandledRequest: 'error'`).
 - **SSG Context:** For static site generation tests, ensure MSW handlers reflect production caching strategies (e.g., simulating `force-cache` or `revalidate` tags) rather than generic JSON responses.
-- **Environment Simulation:** Override the `environment` object (`src/environment.ts`) using `vi.stubEnv()` for standard environment variables, ensuring dummy secrets are injected before module instantiation.
+- **Environment Simulation:** Stub environment variables with `vi.stubEnv()` before importing `src/app/environment.ts` or any module that initializes it.
 
 ## 2. Next.js App Router & React 19 Topologies
 
 - **RSC vs. CC Boundaries:** Test React Server Components strictly for data-fetching logic and payload generation. Test Client Components strictly for interactivity (e.g., React 19 `useActionState` and `useFormStatus`). Never mount an RSC using `@testing-library/react`.
-- **Router State & Synchronization:** Mock `next/navigation` via `next-router-mock`. Explicitly test URL update logic during search input synchronization to prevent debouncing race conditions. Assert against `useSearchParams` and `usePathname` strictly.
+- **Router State & Synchronization:** Follow the existing `vi.mock('next/navigation', …)` pattern. For search input synchronization, test that the URL reflects the latest input when debounced updates and navigation overlap.
 - **Form Actions:** When testing React 19 server actions passed to Client Components, wrap the mocked action in a `vi.fn()` and assert the progressive enhancement fallback state.
 
 ## 3. Telemetry, Assertions & Validation

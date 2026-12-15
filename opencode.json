@@ -1,7 +1,14 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "lsp": true,
-  "model": "openai/gpt-6-luna",
+  "agents": {
+    "build": {
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" }
+      ]
+    }
+  },
   "experimental": {
     "subagent_depth": 0
   }

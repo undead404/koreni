@@ -22,7 +22,7 @@ context:
 <Specification>
 <Architecture>
 
-Zone B only. Implement with koreni-build before frontend spec 084. Public contract and advisory failure policy are explicitly proposed in these companion specifications. This endpoint does not change authentication of any existing route, perform writes, reserve IDs, or require database/schema migrations.
+Zone B only. Implement before frontend spec 084. Public contract and advisory failure policy are explicitly proposed in these companion specifications. This endpoint does not change authentication of any existing route, perform writes, reserve IDs, or require database/schema migrations.
 
 - `app.ts`: register GET `/api/submissions/id-availability` with a thin dedicated handler, existing CORS/security/logging and `/api/*` rate limiting. Like `/api/ready`, it is public and read only, without apiAuthMiddleware or Turnstile.
 - `schemata.ts`: add query schema `{ id: string }` requiring 5–128 ASCII letters, digits, or hyphens, case insensitive. Export inferred query type. Add minimal Zod schemas for successful GitHub reference/content responses and an inferred availability response type. Preserve importPayloadSchema's existing submission contract.

@@ -1,10 +1,6 @@
 ---
-description: Independently reviews bounded changes and verifies acceptance criteria
+description: Review a diff and check acceptance criteria
 mode: subagent
-model: openai/gpt-6-luna
-request:
-  body:
-    reasoningEffort: medium
 permissions:
   - action: edit
     resource: '*'
@@ -14,4 +10,4 @@ permissions:
     effect: allow
 ---
 
-Read and follow `.agents/skills/koreni-verify/SKILL.md` for this role. Load it with the skill tool if available, otherwise read the file directly.
+Review the diff against the request and relevant specs. Use read-only checks and report actionable findings with file references and any unverified criteria.

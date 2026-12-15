@@ -54,7 +54,7 @@ yarn dev:server
 
 ## AI-assisted development
 
-Both OpenCode and OpenAI Codex use the shared repository workflows. See [agent setup and usage](docs/agent-setup.md) for role selection, commands, and permission boundaries.
+Codex and OpenCode share the repository guidance in [AGENTS.md](AGENTS.md). See [agent setup](docs/agent-setup.md) for verification commands and optional tooling.
 
 ## Production setup
 

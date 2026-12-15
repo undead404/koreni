@@ -1,6 +1,6 @@
 ---
 description: Reduce unnecessary repository-wide specification context in OpenCode research agents.
-status: implementation-ready
+status: completed
 targets:
   - .opencode/agents/investigate.md
   - .opencode/agents/vision.md
@@ -14,6 +14,8 @@ context:
 <Specification>
 
 # Bound OpenCode Agent Context for Repository Specs
+
+This records the original context-budget change. [AGENTS.md](../AGENTS.md) now defines targeted spec retrieval for all tasks.
 
 <Architecture>
 
