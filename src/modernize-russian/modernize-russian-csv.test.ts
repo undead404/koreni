@@ -11,6 +11,7 @@ describe('modernizeRussianCsv', () => {
     'name\nІван\r\n',
     'Імѧ,Мѣсто',
     'Мѣсто,Ѳедоръ\n',
+    'Мѣсто,Ѳедоръ\nІванъ,записі\n',
     '',
   ])('leaves unmarked data and headers unchanged: %j', (csv) => {
     expect(modernizeRussianCsv(csv)).toBe(csv);
@@ -25,17 +26,17 @@ describe('modernizeRussianCsv', () => {
     ['МѴРО', 'МИРО'],
     ['помѣщеніе', 'помещение'],
     ['объѣздъ', 'объезд'],
-  ])('normalizes marked words: %s', (source, expected) => {
+  ])('normalizes a table marked by %s', (source, expected) => {
     expect(modernizeRussianCsv(`name\n${source}`)).toBe(`name\n${expected}`);
   });
 
-  it('protects Ukrainian text next to marked words, even within a quoted field', () => {
+  it('normalizes other rows and cells once a CSV body has a marker', () => {
     expect(
       modernizeRussianCsv(
-        'Мѣсто,нотатка\r\n"свѣтъ, Україна і Чуднівський","Іван\r\nѲедоръ"\r\n',
+        'Мѣсто,нотатка\r\nІванъ,священникъ\r\n"свѣтъ, міръ","Россія\r\nѲедоръ"\r\n',
       ),
     ).toBe(
-      'Мѣсто,нотатка\r\n"свет, Україна і Чуднівський","Іван\r\nФедор"\r\n',
+      'Мѣсто,нотатка\r\nИван,священник\r\n"свет, мир","Россия\r\nФедор"\r\n',
     );
   });
 });

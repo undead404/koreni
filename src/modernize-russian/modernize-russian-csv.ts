@@ -14,12 +14,12 @@ export function modernizeRussianCsv(csv: string): string {
   const bodyStart = csv.indexOf('\n') + 1;
   if (bodyStart === 0) return csv;
 
-  const body = csv.slice(bodyStart).replaceAll(
+  const body = csv.slice(bodyStart);
+  if (!/[ѢѣѲѳѴѵ]/u.test(body)) return csv;
+
+  const modernizedBody = body.replaceAll(
     /[\p{Script=Cyrillic}\p{Mark}ξ]+/gu,
     (word) => {
-      // A marker in one word must not cause replacements in neighboring words.
-      if (!/[ѢѣѲѳѴѵ]/u.test(word)) return word;
-
       let modernized = word;
       for (const [oldLetter, newLetter] of REPLACEMENTS) {
         modernized = modernized.replaceAll(oldLetter, () => newLetter);
@@ -28,5 +28,5 @@ export function modernizeRussianCsv(csv: string): string {
     },
   );
 
-  return csv.slice(0, bodyStart) + body;
+  return csv.slice(0, bodyStart) + modernizedBody;
 }
