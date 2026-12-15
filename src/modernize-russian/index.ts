@@ -1,5 +1,3 @@
-// Read YAML file
-
 import { execSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -7,16 +5,7 @@ import yaml from 'yaml';
 
 import { indexationTableSchema } from '@/shared/schemas/indexation-table';
 
-const REPLACEMENTS = Object.entries({
-  ѣ: 'е',
-  ѳ: 'ф',
-  Ѳ: 'Ф',
-  і: 'и',
-  І: 'И',
-  ѵ: 'и',
-  Ѵ: 'И',
-  ξ: 'кс',
-});
+import { modernizeRussianCsv } from './modernize-russian-csv';
 
 // 1. Find the changed YAML files in data/records, against main branch
 const changedFiles = execSync('git diff --name-only origin/main...HEAD')
@@ -63,29 +52,14 @@ if (table.tableLocale !== 'ru') {
   process.exit(0);
 }
 
-// 2. Replace obsolete russian characters in CSV with modern ones
+// 2. Normalize only words with a distinctive pre-reform letter.
 const csvFile = csvFiles[0];
 const csvContent = await readFile(csvFile, 'utf8');
-// Don't change the first line
-const firstLineEnd = csvContent.indexOf('\n');
-const firstLine = csvContent.slice(0, firstLineEnd);
-let csvContentWithoutFirstLine = csvContent.slice(firstLineEnd + 1);
-const originalContent = csvContentWithoutFirstLine;
-for (const [old, new_] of REPLACEMENTS) {
-  // eslint-disable-next-line unicorn/no-unsafe-string-replacement
-  csvContentWithoutFirstLine = csvContentWithoutFirstLine.replaceAll(old, new_);
-}
-csvContentWithoutFirstLine = csvContentWithoutFirstLine.replaceAll(
-  // eslint-disable-next-line regexp/no-obscure-range
-  /ъ([^а-я])/g,
-  '$1',
-);
-await writeFile(csvFile, `${firstLine}\n${csvContentWithoutFirstLine}`);
+const modernizedCsv = modernizeRussianCsv(csvContent);
 
-if (csvContentWithoutFirstLine === originalContent) {
-  console.log(
-    `No obsolete Russian characters found in '${csvFile}'. Normalization complete.`,
-  );
+if (modernizedCsv === csvContent) {
+  console.log(`No pre-reform Russian words to normalize in '${csvFile}'.`);
 } else {
+  await writeFile(csvFile, modernizedCsv);
   console.log(`Normalized pre-reform Russian orthography in '${csvFile}'.`);
 }
