@@ -1,19 +1,20 @@
-import assert from 'node:assert/strict';
+// @vitest-environment node
+
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { test } from 'node:test';
+import { expect, it } from 'vitest';
 
 import { encodeMentions } from '../transform-mentions/csv.mjs';
 
 import { mentionsIndex, tablesIndex } from './config.mjs';
 import { syncTables } from './corpus.mjs';
 
-test('updates changed tables, trims obsolete rows and records completion last', async (context) => {
+it('updates changed tables, trims obsolete rows and records completion last', async ({ onTestFinished }) => {
   const directory = mkdtempSync(path.join(tmpdir(), 'koreni-structured-test-'));
-  context.after(() => rm(directory, { recursive: true }));
+  onTestFinished(() => rm(directory, { recursive: true }));
   const source = path.join(directory, 'mentions.csv');
   writeFileSync(source, encodeMentions([{
     surname: 'Коваль',
@@ -36,12 +37,12 @@ test('updates changed tables, trims obsolete rows and records completion last', 
     id: 'current', title: 'Книга', yearsRange: [1921], tableLocale: 'uk',
     files: [source, path.join(directory, 'unresolved.csv')], fingerprint: 'new',
   }]]);
-  assert.deepEqual(await syncTables(request, tables, () => {}), { changed: 1, removed: 1, indexed: 1 });
-  assert.equal(calls[0][1][0].fingerprint, null);
-  assert.equal(calls[1][0], '/indexes/' + mentionsIndex + '/documents');
-  assert.equal(calls[1][1][0].surname, 'Коваль');
-  assert.equal(calls[2][0], '/indexes/' + mentionsIndex + '/documents/delete');
-  assert.ok(calls[2][1].filter[0].some((filter) => filter.endsWith('sequence > 1)')));
-  assert.deepEqual(calls[3], ['/indexes/' + tablesIndex + '/documents/delete-batch', ['removed']]);
-  assert.equal(calls[4][1][0].fingerprint, 'new');
+  expect(await syncTables(request, tables, () => {})).toStrictEqual({ changed: 1, removed: 1, indexed: 1 });
+  expect(calls[0][1][0].fingerprint).toBeNull();
+  expect(calls[1][0]).toBe('/indexes/' + mentionsIndex + '/documents');
+  expect(calls[1][1][0].surname).toBe('Коваль');
+  expect(calls[2][0]).toBe('/indexes/' + mentionsIndex + '/documents/delete');
+  expect(calls[2][1].filter[0]).toContainEqual(expect.stringMatching(/sequence > 1\)$/u));
+  expect(calls[3]).toStrictEqual(['/indexes/' + tablesIndex + '/documents/delete-batch', ['removed']]);
+  expect(calls[4][1][0].fingerprint).toBe('new');
 });
