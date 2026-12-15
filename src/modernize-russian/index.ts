@@ -52,13 +52,13 @@ if (table.tableLocale !== 'ru') {
   process.exit(0);
 }
 
-// 2. Normalize only words with a distinctive pre-reform letter.
+// 2. Normalize the CSV only if its body contains a pre-reform marker.
 const csvFile = csvFiles[0];
 const csvContent = await readFile(csvFile, 'utf8');
 const modernizedCsv = modernizeRussianCsv(csvContent);
 
 if (modernizedCsv === csvContent) {
-  console.log(`No pre-reform Russian words to normalize in '${csvFile}'.`);
+  console.log(`No pre-reform Russian orthography to normalize in '${csvFile}'.`);
 } else {
   await writeFile(csvFile, modernizedCsv);
   console.log(`Normalized pre-reform Russian orthography in '${csvFile}'.`);
