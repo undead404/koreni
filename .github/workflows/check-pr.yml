@@ -19,6 +19,7 @@ on:
       - 'vitest.config.mts'
       - 'vitest.setup.ts'
       - 'scripts/search-preview/**'
+      - 'scripts/start-development.mjs'
       - 'scripts/transform-mentions/**'
       - 'src/app/**'
       - 'src/server/**'

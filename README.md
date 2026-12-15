@@ -40,17 +40,13 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'));"
 
 To set `NEXT_PUBLIC_OAUTH_CLIENT_ID` in `./.env` and `OAUTH_CLIENT_ID` in `./src/server/.env`, ask the maintainer - @undead404.
 
-Then, to run the app:
+Then, to run the frontend and API together:
 
 ```sh
-yarn dev
+yarn dev:all
 ```
 
-If you want to work with data contribution and-or transcription, run in another terminal:
-
-```sh
-yarn dev:server
-```
+The command also starts Meilisearch when a binary is available. See the [local search preview setup](scripts/search-preview/README.md#local-development). Use `yarn dev` or `yarn dev:server` to start just one app process.
 
 ## AI-assisted development
 

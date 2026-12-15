@@ -15,6 +15,7 @@ on:
       - 'data/**'
       - 'scripts/server/**'
       - 'scripts/search-preview/**'
+      - 'scripts/start-development.mjs'
       - 'scripts/transform-mentions/**'
       - 'src/app/**'
       - 'src/server/**'

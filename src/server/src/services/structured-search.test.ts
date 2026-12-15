@@ -4,7 +4,9 @@ import { structuredSearchQuerySchema } from '../schemata.js';
 
 import structuredSearch from './structured-search.js';
 
-vi.mock('../environment.js', () => ({ default: { STRUCTURED_SEARCH_READ_KEY: 'test-search-key' } }));
+vi.mock('../environment.js', () => ({
+  default: { STRUCTURED_SEARCH_PORT: 17_700, STRUCTURED_SEARCH_READ_KEY: 'test-search-key' },
+}));
 vi.mock('./bugsnag.js', () => ({ reportError: vi.fn() }));
 
 describe('structured search', () => {
@@ -20,6 +22,7 @@ describe('structured search', () => {
     const result = await structuredSearch(structuredSearchQuerySchema.parse({
       q: 'Коваль', field: 'note', role: 'батько', locale: 'uk', from: 1850, to: 1870,
     }), transport);
+    expect(transport.mock.calls.at(0)?.[0]).toBe('http://127.0.0.1:17700/multi-search');
     const body = transport.mock.calls.at(0)?.[1]?.body;
     if (typeof body !== 'string') throw new Error('Expected request JSON');
     const sent: unknown = JSON.parse(body);

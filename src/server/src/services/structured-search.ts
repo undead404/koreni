@@ -25,9 +25,10 @@ function filtersFor(query: StructuredSearchQuery, excluded?: (typeof facets)[num
 export default async function structuredSearch(query: StructuredSearchQuery, transport = fetch) {
   const key = environment.STRUCTURED_SEARCH_READ_KEY;
   if (!key) return null;
+  const origin = `http://127.0.0.1:${environment.STRUCTURED_SEARCH_PORT}`;
 
   async function request(path: string, body: unknown, authorization: string): Promise<unknown> {
-    const response = await transport('http://127.0.0.1:7700' + path, {
+    const response = await transport(origin + path, {
       method: 'POST',
       headers: { Authorization: `Bearer ${authorization}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

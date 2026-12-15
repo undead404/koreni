@@ -6,23 +6,19 @@ The main Next.js app exposes the unlisted `/mentions-lab-7k4p/` route. It sends 
 
 ## Local development
 
-Place an official [Meilisearch binary](https://github.com/meilisearch/meilisearch/releases) at `build/koreni-search-preview/meilisearch` or set `KORENI_PREVIEW_MEILI_BIN`. Run these commands from the repository root.
+From the repository root, start the frontend, API, and search preview together.
 
 ```sh
-node scripts/search-preview/local.mjs
+yarn dev:all
 ```
 
-In another terminal, start the API and then start Next.js in a third terminal.
+On macOS, `brew install meilisearch` puts the binary on your `PATH`. The launcher also accepts an [official release binary](https://github.com/meilisearch/meilisearch/releases) at `build/koreni-search-preview/meilisearch` or an executable selected with `KORENI_PREVIEW_MEILI_BIN`. With no binary available, `yarn dev:all` starts the frontend and API and prints the setup hint.
 
-```sh
-STRUCTURED_SEARCH_READ_KEY="$(cat build/koreni-search-preview/structured-search-key)" yarn dev:server
-```
+Open [the local preview](http://localhost:3001/mentions-lab-7k4p/) after `Structured index ready` appears. The launcher uses `127.0.0.1:7700`, creates the local read key, and passes it to the API. The first run generates the structured CSV if needed and indexes it in the background. Subsequent runs reuse the CSV and on-disk index. Stop the stack with Ctrl+C.
 
-```sh
-NEXT_PUBLIC_API_SITE=http://localhost:4000 yarn dev
-```
+Override `KORENI_PREVIEW_MEILI_PORT` if port 7700 is in use. When changing Meilisearch versions, select a fresh `KORENI_PREVIEW_STATE_DIR` to build a separate index. To refresh the CSV after changing source tables, use the [corpus generation commands](../../data/structured/README.md) and restart the stack.
 
-Open <http://localhost:3001/mentions-lab-7k4p/>. Set the API's `NEXT_PUBLIC_SITE` to the frontend origin if your local environment uses a different origin.
+For Meilisearch by itself, run `yarn dev:all --meilisearch-only`.
 
 ## VM setup and recovery
 
