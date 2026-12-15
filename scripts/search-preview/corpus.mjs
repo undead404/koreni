@@ -10,6 +10,8 @@ import { mentionsIndex, tablesIndex } from './config.mjs';
 import { completeTask } from './meili.mjs';
 
 const batchSize = 20_000;
+// Bump this whenever projected indexed fields change so unchanged CSVs are refreshed too.
+const mentionProjectionVersion = 'mentions-v3';
 
 function tableKey(id) {
   return createHash('sha256').update(id).digest('hex');
@@ -24,7 +26,7 @@ export async function readTables() {
     const raw = readFileSync(path.join(directory, filename));
     const table = JSON.parse(raw.toString('utf8'));
     const files = ['mentions', 'unresolved'].map((folder) => path.join(outputFolder, folder, table.id + '.csv'));
-    const fingerprint = createHash('sha256').update(raw);
+    const fingerprint = createHash('sha256').update(mentionProjectionVersion + ':').update(raw);
     for (const [index, file] of files.entries()) {
       const contents = index === 0 || existsSync(file) ? readFileSync(file) : null;
       fingerprint.update(':' + (contents?.length ?? 0) + ':');
@@ -35,7 +37,14 @@ export async function readTables() {
   return tables;
 }
 
-export function projectMention(mention, table, sequence, isUnresolved) {
+function sourceCoordinates(location) {
+  if (!Array.isArray(location) || location.length !== 2) return;
+  const [lat, lng] = location;
+  if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180) return;
+  return { lat, lng };
+}
+
+function projectMention(mention, table, sequence, isUnresolved) {
   const { attributes, ...fields } = mention;
   const { source_row: sourceRow, mapping_status: status, ...details } = attributes;
   const explicitYear = mention.date ? Number(mention.date.slice(0, 4)) : undefined;
@@ -50,6 +59,7 @@ export function projectMention(mention, table, sequence, isUnresolved) {
     locale: table.tableLocale,
     year_start: explicitYear ?? start,
     year_end: explicitYear ?? end,
+    _geo: table.geo,
     record_kind: isUnresolved ? 'source_row' : status === 'name-as-written' ? 'name_as_written' : 'mention',
     attribute_values: Object.values(details).map(String),
     attribute_details: JSON.stringify(details),
@@ -83,7 +93,7 @@ export async function syncTables(request, tables, report, shouldReindex = false)
   const current = await indexedTables(request);
   const fingerprints = new Map(current.map(({ table_id: id, fingerprint }) => [id, fingerprint]));
   const changed = tables.values().filter((table) => shouldReindex || fingerprints.get(table.id) !== table.fingerprint)
-    .map((table) => ({ ...table, key: tableKey(table.id) })).toArray();
+    .map((table) => ({ ...table, key: tableKey(table.id), geo: sourceCoordinates(table.location) })).toArray();
   const removed = current.filter(({ table_id: id }) => !tables.has(id));
   const putTables = (body) => completeTask(request, '/indexes/' + tablesIndex + '/documents', { method: 'POST', body });
   const deleteMentions = (filter) => completeTask(request, '/indexes/' + mentionsIndex + '/documents/delete', { method: 'POST', body: { filter } });

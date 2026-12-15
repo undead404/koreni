@@ -20,7 +20,7 @@ import handleTranscribeAuthDelete from './handlers/handle-transcribe-auth-sessio
 import handleTranscribeProjectCreate from './handlers/handle-transcribe-project-create.js';
 import handleTranscribeProjectList from './handlers/handle-transcribe-project-list.js';
 import { apiAuthMiddleware } from './middlewares/api-auth.js';
-import { rateLimitMiddleware } from './middlewares/rate-limiter.js';
+import { rateLimitMiddleware, structuredSearchRateLimitMiddleware } from './middlewares/rate-limiter.js';
 import { requestLoggingMiddleware } from './middlewares/request-logging.js';
 import { transcribeAuthMiddleware } from './middlewares/transcribe-auth.js';
 import { bugsnagMiddleware, reportError } from './services/bugsnag.js';
@@ -59,11 +59,7 @@ export function createApp() {
     }),
   );
 
-  // Rate Limiting (applied specifically to API routes)
-  app.use('/api/*', rateLimitMiddleware);
-
-  // Routes
-  app.post('/api/mentions-lab-7k4p/search', bodyLimit({ maxSize: 4096 }), async (c) => {
+  app.post('/api/mentions-lab-7k4p/search', structuredSearchRateLimitMiddleware, bodyLimit({ maxSize: 4096 }), async (c) => {
     c.header('Cache-Control', 'no-store');
     c.header('X-Robots-Tag', 'noindex, nofollow');
     if (!c.req.header('Content-Type')?.startsWith('application/json')) {
@@ -81,6 +77,8 @@ export function createApp() {
     if (!result) return c.json({ error: 'Пошук згадок тимчасово недоступний.' }, 503);
     return c.json(result);
   });
+
+  app.use('/api/*', rateLimitMiddleware);
 
   app.post('/api/submit', apiAuthMiddleware, handleSubmit);
   app.get('/api/submissions/id-availability', handleSubmissionIdAvailability);

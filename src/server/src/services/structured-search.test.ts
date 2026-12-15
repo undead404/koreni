@@ -42,4 +42,41 @@ describe('structured search', () => {
     const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json({}, { status: 503 }));
     await expect(structuredSearch(structuredSearchQuerySchema.parse({}), transport)).resolves.toBeNull();
   });
+
+  it('combines language-scoped queries with the original and preserves disjunctive facets', async () => {
+    const transport = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({
+        hits: [], totalHits: 24, page: 2, totalPages: 2, processingTimeMs: 1, facetDistribution: { table_id: { source: 24 } },
+      }))
+      .mockResolvedValueOnce(Response.json({ facetDistribution: { role: { батько: 24, мати: 10 } } }))
+      .mockResolvedValueOnce(Response.json({ facetDistribution: { locale: { uk: 24, ru: 12 } } }))
+      .mockResolvedValueOnce(Response.json({ hits: [] }));
+    const result = await structuredSearch(structuredSearchQuerySchema.parse({
+      q: 'Koval', translations: { pl: 'koval', uk: 'ковал', ru: 'ковал' }, field: 'surname',
+      locale: 'uk', role: 'батько', from: 1900, page: 2,
+    }), transport);
+
+    expect(result).toMatchObject({ total: 24, page: 2, pages: 2, facets: {
+      table_id: { source: 24 }, role: { батько: 24, мати: 10 }, locale: { uk: 24, ru: 12 },
+    } });
+    const bodies = transport.mock.calls.map(([, options]) => {
+      if (typeof options?.body !== 'string') throw new Error('Expected request JSON');
+      const body: unknown = JSON.parse(options.body);
+      return body;
+    });
+    expect(bodies.slice(0, 3)).toMatchObject([
+      { federation: { page: 2, hitsPerPage: 20, mergeFacets: { maxValuesPerFacet: 100 } }, queries: [
+        { q: 'Koval', attributesToSearchOn: ['surname'], filter: ['role = "батько"', 'locale = "uk"', 'year_end >= 1900'] },
+        { q: 'ковал', filter: ['role = "батько"', 'locale = "uk"', 'year_end >= 1900'] },
+      ] },
+      { federation: { limit: 0, facetsByIndex: { koreni_structured_mentions: ['role'] } }, queries: [
+        { q: 'Koval', filter: ['locale = "uk"', 'year_end >= 1900'] },
+        { q: 'ковал', filter: ['locale = "uk"', 'year_end >= 1900'] },
+      ] },
+      { federation: { limit: 0, facetsByIndex: { koreni_structured_mentions: ['locale'] } }, queries: [
+        { q: 'Koval', filter: ['role = "батько"', 'year_end >= 1900'] },
+        { q: 'ковал', filter: ['role = "батько"', 'year_end >= 1900', 'locale IN ["uk","ru"]'] },
+      ] },
+    ]);
+  });
 });

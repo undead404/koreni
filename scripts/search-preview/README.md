@@ -4,6 +4,8 @@ The main Next.js app exposes the unlisted `/mentions-lab-7k4p/` route. It sends 
 
 [Structured CSV](../../data/structured/README.md) is the generated interchange format. The workflow regenerates and verifies it from the source of truth, then reconciles the two Meilisearch indexes over SSH using per-table fingerprints. It retries unfinished tables and prunes removed rows and tables. The existing public search has its own ingestion workflow.
 
+Each indexed mention inherits its source table’s point as Meilisearch `_geo`, ready for distance sorting and geographic filters. The generated CSV keeps coordinates in the table metadata. The preview searches the typed spelling across eligible tables and sends Polish, Ukrainian, and Russian transliterations to their respective table languages. Meilisearch merges those queries for pagination and facet counts. Results display the spellings in the source.
+
 ## Local development
 
 From the repository root, start the frontend, API, and search preview together.
@@ -42,5 +44,12 @@ Store these values under **Settings → Secrets and variables → Actions** in t
 Use the existing `SERVER_IP` variable and `SSH_USERNAME` and `SSH_PRIVATE_KEY` secrets, or update them for the replacement VM. The deploy account needs to accept SSH local forwarding to `127.0.0.1:7700`. On a trusted VM session, read `/etc/ssh/ssh_host_ed25519_key.pub` for the public key and put `SERVER_IP` before its key type and key data to form the entry.
 
 Run **Structured Search Ingestion** on `main` to rebuild the indexes from the repository, then run **Check, Build, Deploy** on `main` to install the read key in the Koreni API environment. The existing Nginx configuration routes the preview to the API. After both workflows succeed, open `/mentions-lab-7k4p/` and search for `Ajzenberg` to verify results and facets.
+
+On an existing VM, apply updated index settings from the current checkout before running ingestion. The projection version in the table fingerprint makes the next sync refresh all previously indexed documents once, removing any stored transliterations and retaining the geographic coordinates. Later changes to transliteration rules take effect with the app update.
+
+```sh
+MEILI_MASTER_KEY="$(sudo sed -n 's/^MEILI_MASTER_KEY=//p' /etc/koreni-meili.env)" \
+  node scripts/search-preview/bootstrap.mjs
+```
 
 The Git checkout contains the setup and source data needed to rebuild the preview. For a fresh VM, generate new keys with the script and replace the GitHub secrets. If you restore the old index at `/var/lib/koreni-meili/index`, restore its matching master key from `/etc/koreni-meili.env` from a protected backup and use keys issued by that instance. If you rebuild an empty index with an old home directory, move any leftover `~/.koreni-meili-setup` key files aside before running setup so it creates fresh keys.

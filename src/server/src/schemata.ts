@@ -301,8 +301,10 @@ export const structuredSearchFields = {
   date: ['date'],
 };
 
+const translatedQuery = z.string().trim().min(1).max(200);
 export const structuredSearchQuerySchema = z.strictObject({
   q: z.string().trim().max(200).default(''),
+  translations: z.strictObject({ uk: translatedQuery, ru: translatedQuery, pl: translatedQuery }).partial().optional(),
   field: z.enum(['all', ...Object.keys(structuredSearchFields)]).default('all'),
   role: z.string().max(200).optional(),
   locale: z.enum(['uk', 'ru', 'pl']).optional(),
@@ -330,18 +332,16 @@ const structuredHitSchema = z.object({
   attribute_details: z.string(),
 });
 
-const facetDistributionSchema = z.record(z.string(), z.record(z.string(), z.number()));
-const structuredCountsSchema = z.object({ facetDistribution: facetDistributionSchema.optional() });
+export const structuredMeiliFacetsSchema = z.object({ facetDistribution: z.record(z.string(), z.record(z.string(), z.number())).optional() });
+export const structuredMeiliResultSchema = structuredMeiliFacetsSchema.extend({
+  hits: z.array(structuredHitSchema),
+  totalHits: z.number(),
+  page: z.number(),
+  totalPages: z.number(),
+  processingTimeMs: z.number(),
+});
 export const structuredMeiliSchema = z.object({
-  results: z.tuple([
-    structuredCountsSchema.extend({
-      hits: z.array(structuredHitSchema),
-      totalHits: z.number(),
-      page: z.number(),
-      totalPages: z.number(),
-      processingTimeMs: z.number(),
-    }),
-  ]).rest(structuredCountsSchema),
+  results: z.tuple([structuredMeiliResultSchema]).rest(structuredMeiliFacetsSchema),
 });
 
 export const structuredTablesSchema = z.object({

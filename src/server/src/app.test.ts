@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { rateLimitMiddleware, structuredSearchRateLimitMiddleware } from './middlewares/rate-limiter.js';
 import { createApp } from './app.js';
 
 const environment = vi.hoisted(
@@ -45,6 +46,7 @@ vi.mock('./handlers/handle-submit', () => ({
 
 vi.mock('./middlewares/rate-limiter', () => ({
   rateLimitMiddleware: vi.fn(async (_c, next) => await next()),
+  structuredSearchRateLimitMiddleware: vi.fn(async (_c, next) => await next()),
 }));
 
 vi.mock('./services/posthog');
@@ -99,6 +101,18 @@ describe('App Factory', () => {
     });
     reportError.mockReset();
     checkGithubReadiness.mockReset();
+    vi.mocked(rateLimitMiddleware).mockClear();
+    vi.mocked(structuredSearchRateLimitMiddleware).mockClear();
+  });
+
+  it('applies only the live-search limiter to the preview search route', async () => {
+    const response = await createApp().request('/api/mentions-lab-7k4p/search', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: 123 }),
+    });
+    expect(response.status).toBe(400);
+    expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+    expect(structuredSearchRateLimitMiddleware).toHaveBeenCalledOnce();
+    expect(rateLimitMiddleware).not.toHaveBeenCalled();
   });
 
   it.each([true, false])('reports GitHub readiness=%s', async (ready) => {
