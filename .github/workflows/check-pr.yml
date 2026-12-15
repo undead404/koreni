@@ -18,6 +18,8 @@ on:
       - 'tsconfig.json'
       - 'vitest.config.mts'
       - 'vitest.setup.ts'
+      - 'scripts/search-preview/**'
+      - 'scripts/transform-mentions/**'
       - 'src/app/**'
       - 'src/server/**'
       - 'src/shared/**'

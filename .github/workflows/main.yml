@@ -14,6 +14,8 @@ on:
       - '*'
       - 'data/**'
       - 'scripts/server/**'
+      - 'scripts/search-preview/**'
+      - 'scripts/transform-mentions/**'
       - 'src/app/**'
       - 'src/server/**'
       - 'src/shared/**'
