@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { rateLimitMiddleware, structuredSearchRateLimitMiddleware } from './middlewares/rate-limiter.js';
 import { createApp } from './app.js';
+import { logger } from './logger.js';
 
 const environment = vi.hoisted(
   (): {
@@ -9,11 +10,13 @@ const environment = vi.hoisted(
     EMAIL_VISIBILITY_SYNC_TOKEN: string | undefined;
     NEXT_PUBLIC_SITE: string;
     PORT: number;
+    STRUCTURED_SEARCH_PORT: number;
   } => ({
     BUILD_REVISION: 'test-revision',
     EMAIL_VISIBILITY_SYNC_TOKEN: 'policy-token',
     NEXT_PUBLIC_SITE: 'https://example.com',
     PORT: 3000,
+    STRUCTURED_SEARCH_PORT: 7700,
   }),
 );
 const getKarmaStatsMetadata = vi.hoisted(() => vi.fn());
@@ -113,6 +116,19 @@ describe('App Factory', () => {
     expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
     expect(structuredSearchRateLimitMiddleware).toHaveBeenCalledOnce();
     expect(rateLimitMiddleware).not.toHaveBeenCalled();
+  });
+
+  it('logs a missing preview read key with the request ID returned to the client', async () => {
+    using warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    const response = await createApp().request('/api/mentions-lab-7k4p/search', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Request-Id': 'preview-check' }, body: '{}',
+    });
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get('X-Request-Id')).toBe('preview-check');
+    expect(warn).toHaveBeenCalledExactlyOnceWith('dependency.meilisearch.search_failed', {
+      requestId: 'preview-check', meiliPort: 7700, reason: 'missing_read_key',
+    });
   });
 
   it.each([true, false])('reports GitHub readiness=%s', async (ready) => {

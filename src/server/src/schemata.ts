@@ -340,9 +340,8 @@ export const structuredMeiliResultSchema = structuredMeiliFacetsSchema.extend({
   totalPages: z.number(),
   processingTimeMs: z.number(),
 });
-export const structuredMeiliSchema = z.object({
-  results: z.tuple([structuredMeiliResultSchema]).rest(structuredMeiliFacetsSchema),
-});
+export const structuredMeiliSchema = z.object({ results: z.tuple([structuredMeiliResultSchema]).rest(structuredMeiliFacetsSchema) });
+export const structuredMeiliErrorSchema = z.object({ code: z.string().max(100).regex(/^[a-z][a-z0-9_]*$/u) });
 
 export const structuredTablesSchema = z.object({
   hits: z.array(z.object({

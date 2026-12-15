@@ -73,7 +73,7 @@ export function createApp() {
     }
     const query = structuredSearchQuerySchema.safeParse(input);
     if (!query.success) return c.json({ error: 'Перевірте параметри пошуку.' }, 400);
-    const result = await structuredSearch(query.data);
+    const result = await structuredSearch(query.data, { requestId: c.get('requestId') });
     if (!result) return c.json({ error: 'Пошук згадок тимчасово недоступний.' }, 503);
     return c.json(result);
   });

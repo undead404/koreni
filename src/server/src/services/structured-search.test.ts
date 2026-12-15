@@ -1,15 +1,20 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { logger } from '../logger.js';
 import { structuredSearchQuerySchema } from '../schemata.js';
 
+import { reportError } from './bugsnag.js';
 import structuredSearch from './structured-search.js';
 
 vi.mock('../environment.js', () => ({
   default: { STRUCTURED_SEARCH_PORT: 17_700, STRUCTURED_SEARCH_READ_KEY: 'test-search-key' },
 }));
+vi.mock('../logger.js', () => ({ logger: { error: vi.fn() } }));
 vi.mock('./bugsnag.js', () => ({ reportError: vi.fn() }));
 
 describe('structured search', () => {
+  beforeEach(() => { vi.clearAllMocks(); });
+
   it('keeps the other filters when retrieving counts for a selected role', async () => {
     const transport = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(Response.json({
@@ -21,7 +26,7 @@ describe('structured search', () => {
       }));
     const result = await structuredSearch(structuredSearchQuerySchema.parse({
       q: 'Коваль', field: 'note', role: 'батько', locale: 'uk', from: 1850, to: 1870,
-    }), transport);
+    }), { transport });
     expect(transport.mock.calls.at(0)?.[0]).toBe('http://127.0.0.1:17700/multi-search');
     const body = transport.mock.calls.at(0)?.[1]?.body;
     if (typeof body !== 'string') throw new Error('Expected request JSON');
@@ -36,11 +41,53 @@ describe('structured search', () => {
     expect(result?.facets).toStrictEqual({ role: { батько: 1, мати: 2 }, locale: { uk: 1, pl: 3 } });
   });
 
-  it('rejects out-of-contract fields and handles an unavailable upstream', async () => {
+  it('rejects out-of-contract fields', () => {
     expect(structuredSearchQuerySchema.safeParse({ from: 1900, to: 1800 }).success).toBe(false);
     expect(structuredSearchQuerySchema.safeParse({ filter: ['x = y'] }).success).toBe(false);
-    const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json({}, { status: 503 }));
-    await expect(structuredSearch(structuredSearchQuerySchema.parse({}), transport)).resolves.toBeNull();
+  });
+
+  it('logs a Meilisearch rejection with its request ID and machine error ID', async () => {
+    const query = structuredSearchQuerySchema.parse({ q: 'private search term' });
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
+      code: 'invalid_api_key', message: 'private search term and test-search-key',
+    }, { status: 403 }));
+
+    await expect(structuredSearch(query, { transport, requestId: 'auth-rejection' })).resolves.toBeNull();
+    const fields = {
+      requestId: 'auth-rejection', meiliPort: 17_700, operation: 'literal_search', upstreamPath: '/multi-search',
+      facet: undefined, upstreamStatus: 403, upstreamErrorId: 'invalid_api_key', reason: 'upstream_http_error',
+    };
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith('dependency.meilisearch.search_failed', fields);
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      message: 'Structured search failed (upstream_http_error)',
+    }), fields);
+  });
+
+  it.each([
+    [new TypeError('fetch failed', { cause: Object.assign(new Error('connection refused'), { code: 'ECONNREFUSED' }) }), 'upstream_transport_error', 'ECONNREFUSED'],
+    [new DOMException('deadline exceeded', 'TimeoutError'), 'upstream_timeout', undefined],
+  ])('distinguishes search transport failures (%s)', async (error, reason, networkErrorId) => {
+    const transport = vi.fn<typeof fetch>().mockRejectedValue(error);
+    await expect(structuredSearch(structuredSearchQuerySchema.parse({}), { transport })).resolves.toBeNull();
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith('dependency.meilisearch.search_failed', expect.objectContaining({
+      reason, operation: 'literal_search', upstreamPath: '/multi-search',
+    }));
+    expect(vi.mocked(logger.error).mock.calls[0]?.[1]?.networkErrorId).toBe(networkErrorId);
+    expect(reportError).toHaveBeenCalledOnce();
+  });
+
+  it('identifies an invalid table lookup response after a successful search', async () => {
+    const transport = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ results: [{
+        hits: [], totalHits: 1, page: 1, totalPages: 1, processingTimeMs: 1, facetDistribution: { table_id: { source: 1 } },
+      }] }))
+      .mockResolvedValueOnce(Response.json({ hits: [{ table_id: 'source' }] }));
+
+    await expect(structuredSearch(structuredSearchQuerySchema.parse({}), { transport })).resolves.toBeNull();
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith('dependency.meilisearch.search_failed', expect.objectContaining({
+      reason: 'invalid_upstream_schema', operation: 'table_lookup',
+      upstreamPath: '/indexes/koreni_structured_tables/search', upstreamStatus: 200, issueCount: 4,
+    }));
   });
 
   it('combines language-scoped queries with the original and preserves disjunctive facets', async () => {
@@ -54,7 +101,7 @@ describe('structured search', () => {
     const result = await structuredSearch(structuredSearchQuerySchema.parse({
       q: 'Koval', translations: { pl: 'koval', uk: 'ковал', ru: 'ковал' }, field: 'surname',
       locale: 'uk', role: 'батько', from: 1900, page: 2,
-    }), transport);
+    }), { transport });
 
     expect(result).toMatchObject({ total: 24, page: 2, pages: 2, facets: {
       table_id: { source: 24 }, role: { батько: 24, мати: 10 }, locale: { uk: 24, ru: 12 },
