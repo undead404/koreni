@@ -365,6 +365,7 @@ jobs:
           KARMA_APP_TOKEN: ${{ secrets.KARMA_APP_TOKEN }}
           KARMA_INTERNAL_TOKEN: ${{ secrets.KARMA_INTERNAL_TOKEN }}
           EMAIL_VISIBILITY_SYNC_TOKEN: ${{ secrets.EMAIL_VISIBILITY_SYNC_TOKEN }}
+          STRUCTURED_SEARCH_READ_KEY: ${{ secrets.STRUCTURED_SEARCH_READ_KEY }}
         run: |
           set -euo pipefail
           umask 077
@@ -376,7 +377,8 @@ jobs:
               'NEXT_PUBLIC_SITE', 'VALID_API_KEYS', 'FALLBACK_EMAIL',
               'OAUTH_CLIENT_ID', 'NEXT_PUBLIC_API_SITE', 'BUILD_REVISION',
               'JWT_SECRET', 'TURSO_DATABASE_URL', 'TURSO_DATABASE_TOKEN',
-              'KARMA_APP_TOKEN', 'KARMA_INTERNAL_TOKEN', 'EMAIL_VISIBILITY_SYNC_TOKEN'
+              'KARMA_APP_TOKEN', 'KARMA_INTERNAL_TOKEN', 'EMAIL_VISIBILITY_SYNC_TOKEN',
+              'STRUCTURED_SEARCH_READ_KEY'
           )
           values = {'PORT': '4000', 'NODE_ENV': 'production',
                     'KARMA_APP_SLUG': 'koreni',

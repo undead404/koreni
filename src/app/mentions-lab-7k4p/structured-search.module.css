@@ -1,0 +1,63 @@
+.preview {
+  margin-inline: auto;
+  max-width: 70rem;
+  padding: 1rem;
+  width: 100%;
+}
+
+.form,
+.filters {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.query {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.query label {
+  flex: 1 1 16rem;
+}
+
+.filters {
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+
+.preview label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.preview input,
+.preview select {
+  font: inherit;
+  min-height: 2.5rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.preview button {
+  align-self: end;
+  font: inherit;
+  min-height: 2.5rem;
+}
+
+.result {
+  border-top: 1px solid currentcolor;
+  overflow-wrap: anywhere;
+  padding-block: 0.75rem;
+}
+
+.result h3 {
+  margin-block: 0.25rem;
+}
+
+.pager {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

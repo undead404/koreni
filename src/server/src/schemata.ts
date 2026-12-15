@@ -288,3 +288,68 @@ export type EmailVisibilityUpdateResponse = z.infer<
 export type EmailVisibilityPolicyResponse = z.infer<
   typeof emailVisibilityPolicyResponseSchema
 >;
+
+export const structuredSearchFields = {
+  surname: ['surname'],
+  given_name: ['given_name'],
+  middle_name: ['middle_name'],
+  role: ['role'],
+  relationship: ['relationship'],
+  note: ['note'],
+  attributes: ['attribute_values'],
+  table: ['table_title', 'table_id'],
+  date: ['date'],
+};
+
+export const structuredSearchQuerySchema = z.strictObject({
+  q: z.string().trim().max(200).default(''),
+  field: z.enum(['all', ...Object.keys(structuredSearchFields)]).default('all'),
+  role: z.string().max(200).optional(),
+  locale: z.enum(['uk', 'ru', 'pl']).optional(),
+  table_id: z.string().max(200).optional(),
+  from: z.number().int().min(1000).max(2099).optional(),
+  to: z.number().int().min(1000).max(2099).optional(),
+  page: z.number().int().min(1).max(500).default(1),
+}).refine(({ from, to }) => from === undefined || to === undefined || from <= to);
+
+export type StructuredSearchQuery = z.infer<typeof structuredSearchQuerySchema>;
+
+const optionalText = z.string().nullish();
+const structuredHitSchema = z.object({
+  id: z.string(),
+  table_id: z.string(),
+  source_row: z.number(),
+  record_kind: z.enum(['mention', 'name_as_written', 'source_row']),
+  given_name: optionalText,
+  middle_name: optionalText,
+  surname: optionalText,
+  role: optionalText,
+  relationship: optionalText,
+  date: optionalText,
+  note: optionalText,
+  attribute_details: z.string(),
+});
+
+const facetDistributionSchema = z.record(z.string(), z.record(z.string(), z.number()));
+const structuredCountsSchema = z.object({ facetDistribution: facetDistributionSchema.optional() });
+export const structuredMeiliSchema = z.object({
+  results: z.tuple([
+    structuredCountsSchema.extend({
+      hits: z.array(structuredHitSchema),
+      totalHits: z.number(),
+      page: z.number(),
+      totalPages: z.number(),
+      processingTimeMs: z.number(),
+    }),
+  ]).rest(structuredCountsSchema),
+});
+
+export const structuredTablesSchema = z.object({
+  hits: z.array(z.object({
+    table_id: z.string(),
+    title: z.string(),
+    years: z.array(z.number()),
+    archiveItems: z.array(z.string()),
+    author: z.string(),
+  })),
+});

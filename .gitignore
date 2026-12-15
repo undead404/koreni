@@ -59,3 +59,10 @@ next-env.d.ts
 gha-creds-*.json
 
 /src/server/local.db
+
+# Reproducible structured search output
+/data/structured/mentions/
+/data/structured/unresolved/
+/data/structured/tables/
+/data/structured/manifest.json
+/data/structured/verification.json

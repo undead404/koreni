@@ -26,8 +26,10 @@ import { transcribeAuthMiddleware } from './middlewares/transcribe-auth.js';
 import { bugsnagMiddleware, reportError } from './services/bugsnag.js';
 import { checkGithubReadiness } from './services/github-readiness.js';
 import { getKarmaStatsMetadata } from './services/karma-source.js';
+import structuredSearch from './services/structured-search.js';
 import environment from './environment.js';
 import { logger } from './logger.js';
+import { structuredSearchQuerySchema } from './schemata.js';
 import type { ContextVariables } from './types.js';
 
 export function createApp() {
@@ -61,6 +63,25 @@ export function createApp() {
   app.use('/api/*', rateLimitMiddleware);
 
   // Routes
+  app.post('/api/mentions-lab-7k4p/search', bodyLimit({ maxSize: 4096 }), async (c) => {
+    c.header('Cache-Control', 'no-store');
+    c.header('X-Robots-Tag', 'noindex, nofollow');
+    if (!c.req.header('Content-Type')?.startsWith('application/json')) {
+      return c.json({ error: 'Потрібен запит JSON.' }, 415);
+    }
+    let input: unknown;
+    try {
+      input = await c.req.json();
+    } catch {
+      return c.json({ error: 'Перевірте параметри пошуку.' }, 400);
+    }
+    const query = structuredSearchQuerySchema.safeParse(input);
+    if (!query.success) return c.json({ error: 'Перевірте параметри пошуку.' }, 400);
+    const result = await structuredSearch(query.data);
+    if (!result) return c.json({ error: 'Пошук згадок тимчасово недоступний.' }, 503);
+    return c.json(result);
+  });
+
   app.post('/api/submit', apiAuthMiddleware, handleSubmit);
   app.get('/api/submissions/id-availability', handleSubmissionIdAvailability);
 
