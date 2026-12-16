@@ -12,6 +12,7 @@
 - **Strict Typing**: Never use `any`. Define explicit interfaces or types for all variables, function parameters, and return values.
 - **Component Props**: Name prop interfaces explicitly as `[ComponentName]Properties` (e.g., `ArchiveItemProperties`). Avoid inline typing for anything more complex than a single primitive.
 - **Zod Schemas**: Define validation in `src/**/schemas/` or `schemata.ts`. Always export inferred types alongside the schema using `export type X = z.infer<typeof XSchema>`.
+- Keep runtime imports from the Hono workspace limited to explicitly allowed browser-safe modules. Import the project creation schema directly from `@/server/src/schemas/project-create` and keep that module independent of the API's runtime code.
 - Never use `as` or other type assertions in TypeScript, except for `as unknown` when necessary. All uncertain values must be parsed with Zod.
 
 ## 3. File Structure & Naming Rules

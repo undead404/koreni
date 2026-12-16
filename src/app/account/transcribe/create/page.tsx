@@ -14,7 +14,7 @@ import requestApi from '@/app/services/api';
 import {
   type ProjectCreatePayload,
   projectCreatePayloadSchema,
-} from '@/server/src/schemata';
+} from '@/server/src/schemas/project-create';
 
 import styles from './page.module.css';
 

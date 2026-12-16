@@ -109,25 +109,6 @@ export type GithubWorkflowDispatchRequestId = z.infer<
   typeof githubWorkflowDispatchRequestIdSchema
 >;
 
-export const projectCreatePayloadSchema = z.object({
-  id: nonEmptyString.regex(/^[a-z0-9-]+$/i),
-  isHandwritten: z.boolean(),
-  location: z.tuple([
-    z.number().min(-90).max(90),
-    z.number().min(-180).max(180),
-  ]),
-  sources: z.array(z.string()),
-  tableLocale: z.enum(['pl', 'ru', 'uk']),
-  title: nonEmptyString,
-  type: z.string().optional(),
-  yearsRange: z.union([
-    z.tuple([z.number(), z.number()]),
-    z.tuple([z.number()]),
-  ]),
-});
-
-export type ProjectCreatePayload = z.infer<typeof projectCreatePayloadSchema>;
-
 export const turnstilePayloadSchema = z.object({
   turnstileToken: nonEmptyString.optional(),
 });
@@ -289,6 +270,10 @@ export type EmailVisibilityPolicyResponse = z.infer<
   typeof emailVisibilityPolicyResponseSchema
 >;
 
+export {
+  type ProjectCreatePayload,
+  projectCreatePayloadSchema,
+} from './schemas/project-create.js';
 export {
   structuredMeiliErrorSchema,
   structuredMeiliFacetsSchema,
