@@ -23,6 +23,7 @@ const defaults = {
 };
 type SearchDraft = typeof defaults;
 type SearchControl = keyof SearchDraft;
+export type SearchFilter = Exclude<SearchControl, 'query' | 'year_from' | 'year_to' | 'radius'> | 'years';
 const controls = Object.keys(defaults).filter((key): key is SearchControl => Object.hasOwn(defaults, key));
 const unavailable = 'Пошук тимчасово недоступний.';
 const debounceMs = 400;
@@ -87,8 +88,8 @@ async function fetchSearch({ draft, page }: SearchRequest, signal: AbortSignal) 
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      q: draft.query.trim() || undefined,
-      translations: draft.field === 'date' ? undefined : translateQuery(draft.query.trim()),
+      q: draft.query,
+      translations: draft.field === 'date' ? undefined : translateQuery(draft.query),
       field: draft.field === 'all' ? undefined : draft.field,
       role: draft.role || undefined,
       locale: draft.locale || undefined,
@@ -136,6 +137,7 @@ export function useStructuredSearch(initialParameters: string) {
   }, []);
 
   useEffect(() => {
+    if (!request.draft.query) return;
     const controller = new AbortController();
     inFlight.current = controller;
     async function load() {
@@ -173,10 +175,15 @@ export function useStructuredSearch(initialParameters: string) {
   function change(key: SearchControl, value: string) {
     const next = { ...draft, [key]: value };
     setDraft(next);
-    if (key === 'radius') setHasValidatedRadius(false);
+    if (key === 'radius' || key === 'near') setHasValidatedRadius(false);
     clearTimeout(timer.current);
-    if (validateYears(next).message) return;
+    const hasYearError = Boolean(validateYears(next).message);
     const normalized = normalizedDraft(next, request.draft);
+    if (key === 'query' && !normalized.query) {
+      commit(hasYearError ? { ...request.draft, query: '' } : normalized);
+      return;
+    }
+    if (hasYearError) return;
     const currentLocation = globalThis.location.href;
     const committed = readSearch(globalThis.location.search).draft;
     if (controls.every((control) => normalized[control] === committed[control])) return;
@@ -185,12 +192,16 @@ export function useStructuredSearch(initialParameters: string) {
     }, debounceMs);
   }
 
-  function clearPlace() {
-    const next = { ...draft, near: '', radius: defaults.radius };
+  function clearFilters(filter?: SearchFilter) {
+    let cleared: Partial<SearchDraft> = defaults;
+    if (filter === 'near') cleared = { near: defaults.near, radius: defaults.radius };
+    else if (filter === 'years') cleared = { year_from: defaults.year_from, year_to: defaults.year_to };
+    else if (filter) cleared = { [filter]: defaults[filter] };
+    const next = { ...draft, ...cleared, query: draft.query };
     setDraft(next);
-    setHasValidatedRadius(false);
+    if (!filter || filter === 'near') setHasValidatedRadius(false);
     commit(validateYears(next).message
-      ? { ...request.draft, near: '', radius: defaults.radius }
+      ? { ...request.draft, ...cleared }
       : normalizedDraft(next, request.draft));
   }
 
@@ -198,13 +209,15 @@ export function useStructuredSearch(initialParameters: string) {
   const normalized = normalizedDraft(draft, request.draft);
   const radiusMeters = normalized.near && normalized.near === draft.near ? Number(normalized.radius) * 1000 : undefined;
   const hasDraftChanges = controls.some((key) => normalized[key] !== request.draft[key]);
+  const hasQuery = Boolean(normalized.query);
   return {
-    draft, change, clearPlace, validation, radiusMeters,
-    showRadiusError: hasValidatedRadius && isInvalidRadius(draft),
+    draft, applied: request.draft, change, clearFilters, validation, radiusMeters, hasQuery,
+    showRadiusError: Boolean(draft.near) && hasValidatedRadius && isInvalidRadius(draft),
     validateRadius: () => { setHasValidatedRadius(true); },
-    result: outcome?.result,
-    error: !hasDraftChanges && outcome?.request === request ? outcome.error : undefined,
-    pending: outcome?.request !== request || (!validation.message && hasDraftChanges),
+    result: hasQuery && request.draft.query ? outcome?.result : undefined,
+    tables: outcome?.result?.tables,
+    error: hasQuery && !hasDraftChanges && outcome?.request === request ? outcome.error : undefined,
+    pending: hasQuery && ((Boolean(request.draft.query) && outcome?.request !== request) || (!validation.message && hasDraftChanges)),
     search: () => {
       setHasValidatedRadius(true);
       if (!validation.message) commit(normalized, 1, 'replace', Boolean(outcome?.error));

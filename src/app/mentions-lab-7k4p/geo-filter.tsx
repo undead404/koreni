@@ -16,17 +16,19 @@ const LocationPicker = dynamic(() => import('../components/contribute/location-p
 interface GeoFilterProperties {
   knownLocations: Location[];
   near: string;
+  selectedLabel?: string;
   radius: string;
   radiusMeters?: number;
   showRadiusError: boolean;
-  onCenterChange: (value: string) => void;
+  onCenterChange: (value: string, title?: string) => void;
   onRadiusChange: (value: string) => void;
   onRadiusBlur: () => void;
   onClear: () => void;
 }
 
 export default function GeoFilter({
-  knownLocations, near, radius, radiusMeters, showRadiusError, onCenterChange, onRadiusChange, onRadiusBlur, onClear,
+  knownLocations, near, selectedLabel, radius, radiusMeters, showRadiusError,
+  onCenterChange, onRadiusChange, onRadiusBlur, onClear,
 }: GeoFilterProperties) {
   const placeId = useId();
   const listId = useId();
@@ -38,7 +40,6 @@ export default function GeoFilter({
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [showMap, setShowMap] = useState(false);
-  const [selectedPlace, setSelectedPlace] = useState<{ point: string; title: string }>();
   const { query, setQuery, results, isLoading, isRemoteUnavailable } = useLocationSearch(knownLocations);
   const localPlaces = results.filter((place) => place.origin === 'local');
   const remotePlaces = results.filter((place) => place.origin === 'remote');
@@ -46,10 +47,6 @@ export default function GeoFilter({
     ...uniqBy(localPlaces, (place) => place.coordinates.join(',')).slice(0, 5),
     ...remotePlaces,
   ];
-  const center = structuredSearchCenterSchema.safeParse(near);
-  const selectedLabel = selectedPlace?.point === near
-    ? selectedPlace.title
-    : center.data?.map((coordinate) => coordinate.toFixed(5)).join(', ');
   const isLookingUp = showSuggestions && Boolean(query.trim());
   const hasOptions = isLookingUp && suggestions.length > 0;
   const activeOption = hasOptions ? suggestions[focusedIndex] : undefined;
@@ -67,10 +64,9 @@ export default function GeoFilter({
     const parsed = structuredSearchCenterSchema.safeParse(point);
     if (!parsed.success) return;
     const value = parsed.data.map((coordinate) => coordinate.toFixed(6)).join(',');
-    setSelectedPlace(title ? { point: value, title } : undefined);
     setQuery('');
     closeSuggestions();
-    onCenterChange(value);
+    onCenterChange(value, title);
   }
 
   function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -93,7 +89,6 @@ export default function GeoFilter({
   }
 
   function clearSelection() {
-    setSelectedPlace(undefined);
     setQuery('');
     closeSuggestions();
     onClear();
@@ -135,7 +130,7 @@ export default function GeoFilter({
               }}
               onKeyDown={onSearchKeyDown}
             />
-            {center.success && (
+            {near && (
               <button
                 className={styles.placeClear}
                 type="button"
@@ -169,23 +164,25 @@ export default function GeoFilter({
             <p role="status" className={styles.placeStatus}>{lookupStatus}</p>
           )}
         </div>
-        <div className={styles.radiusField}>
-          <label htmlFor={radiusId}>Радіус</label>
-          <div className={styles.radiusControl}>
-            <input
-              id={radiusId}
-              name="radius"
-              type="text"
-              inputMode="numeric"
-              value={radius}
-              aria-invalid={showRadiusError}
-              aria-describedby={showRadiusError ? `${radiusUnitId} ${radiusErrorId}` : radiusUnitId}
-              onChange={(event) => { onRadiusChange(event.currentTarget.value); }}
-              onBlur={onRadiusBlur}
-            />
-            <span id={radiusUnitId} className={styles.radiusUnit}>км</span>
+        {near && (
+          <div className={styles.radiusField}>
+            <label htmlFor={radiusId}>Радіус</label>
+            <div className={styles.radiusControl}>
+              <input
+                id={radiusId}
+                name="radius"
+                type="text"
+                inputMode="numeric"
+                value={radius}
+                aria-invalid={showRadiusError}
+                aria-describedby={showRadiusError ? `${radiusUnitId} ${radiusErrorId}` : radiusUnitId}
+                onChange={(event) => { onRadiusChange(event.currentTarget.value); }}
+                onBlur={onRadiusBlur}
+              />
+              <span id={radiusUnitId} className={styles.radiusUnit}>км</span>
+            </div>
           </div>
-        </div>
+        )}
         <button type="button" aria-expanded={showMap} aria-controls={mapId} onClick={() => { setShowMap(!showMap); }}>
           {showMap ? 'Згорнути мапу' : 'Обрати на мапі'}
         </button>
@@ -195,7 +192,7 @@ export default function GeoFilter({
         {showMap && (
           <>
             <p className={styles.mapHint}>
-              {center.success
+              {near
                 ? 'Перетягніть маркер або натисніть на іншу точку мапи, щоб змінити центр пошуку.'
                 : 'Натисніть на потрібну точку мапи, щоб поставити маркер.'}
             </p>

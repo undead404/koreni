@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -25,6 +25,8 @@ vi.mock('../components/contribute/location-picker', () => ({
 
 const endpoint = 'https://koreni.test/api/mentions-lab-7k4p/search';
 const path = '/mentions-lab-7k4p/';
+const invitation = 'Можливо, десь тут є і твої корені?';
+const koval = { q: 'Koval', translations: { ru: 'ковал', uk: 'ковал' } };
 const server = setupServer();
 const response = {
   hits: [{
@@ -36,6 +38,10 @@ const response = {
   facets: { table_id: { table: 1 } }, page: 1, pages: 1, total: 1, capped: false, elapsed: 1,
 };
 const blank = { ...response, hits: [], total: 0 };
+
+function openFilters() {
+  fireEvent.click(screen.getByRole('button', { name: 'Фільтри' }));
+}
 
 beforeAll(() => { server.listen({ onUnhandledFrame: 'error' }); });
 beforeEach(() => {
@@ -60,14 +66,19 @@ describe('unlisted structured search', () => {
       { title: 'Львів 1901 – метрична книга', coordinates: [49.84, 24.03] },
       { title: 'Київ 1905 – метрична книга', coordinates: [50.45, 30.52] },
     ]} />);
-    await screen.findByRole('heading', { name: 'Коблик Іван' });
+    openFilters();
 
     const place = screen.getByRole('combobox', { name: 'Знайти населений пункт' });
     fireEvent.change(place, { target: { value: 'Львів' } });
     fireEvent.click(await screen.findByRole('option', { name: /Львів 1901 – метрична книга/u }));
     expect(place).toHaveValue('Львів 1901 – метрична книга');
+    expect(await screen.findByRole('button', { name: 'Прибрати фільтр «Львів 1901 – метрична книга · 50 км»' })).toBeVisible();
+    expect(screen.getByText(invitation)).toBeVisible();
+    expect(requests).toStrictEqual([]);
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Koval' } });
     await waitFor(() => {
-      expect(requests.at(-1)).toStrictEqual({ geo: { lat: 49.84, lng: 24.03, radiusKm: 50 }, page: 1 });
+      expect(requests.at(-1)).toStrictEqual({ ...koval, geo: { lat: 49.84, lng: 24.03, radiusKm: 50 }, page: 1 });
     });
 
     fireEvent.change(place, { target: { value: 'Інший населений пункт' } });
@@ -80,19 +91,20 @@ describe('unlisted structured search', () => {
     fireEvent.keyDown(place, { key: 'Escape' });
     expect(place).toHaveValue('Львів 1901 – метрична книга');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-    expect(requests).toHaveLength(2);
+    expect(requests).toHaveLength(1);
 
     fireEvent.change(place, { target: { value: 'Київ' } });
     fireEvent.click(await screen.findByRole('option', { name: /Київ 1905 – метрична книга/u }));
     expect(place).toHaveValue('Київ 1905 – метрична книга');
     await waitFor(() => {
-      expect(requests.at(-1)).toStrictEqual({ geo: { lat: 50.45, lng: 30.52, radiusKm: 50 }, page: 1 });
+      expect(requests.at(-1)).toStrictEqual({ ...koval, geo: { lat: 50.45, lng: 30.52, radiusKm: 50 }, page: 1 });
     });
   });
 
   it('uses LocationIQ to select a center by keyboard, validates the radius, and clears the filter', async () => {
     const requests: unknown[] = [];
     const placeQueries: (string | null)[] = [];
+    history.replaceState(null, '', path + '?query=Koval');
     server.use(
       http.post(endpoint, async ({ request }) => {
         requests.push(await request.json());
@@ -109,18 +121,15 @@ describe('unlisted structured search', () => {
     );
     render(<StructuredSearch knownLocations={[]} />);
     await screen.findByRole('heading', { name: 'Коблик Іван' });
-    const radius = screen.getByLabelText('Радіус');
-    expect(radius).toHaveValue('50');
-    expect(radius).toBeEnabled();
-    expect(radius).toHaveAccessibleDescription('км');
-    fireEvent.change(radius, { target: { value: '25' } });
+    openFilters();
+    expect(screen.queryByLabelText('Радіус')).not.toBeInTheDocument();
     const place = screen.getByRole('combobox', { name: 'Знайти населений пункт' });
 
     fireEvent.change(place, { target: { value: 'Шар' } });
     fireEvent.change(place, { target: { value: 'Шаргород' } });
     const option = await screen.findByRole('option', { name: 'Шаргород, Україна' });
     expect(placeQueries).toStrictEqual(['Шаргород']);
-    expect(requests).toStrictEqual([{ page: 1 }]);
+    expect(requests).toStrictEqual([{ ...koval, page: 1 }]);
     fireEvent.keyDown(place, { key: 'Escape' });
     expect(place).toHaveValue('Шаргород');
     expect(place).toHaveAttribute('aria-expanded', 'false');
@@ -129,8 +138,13 @@ describe('unlisted structured search', () => {
     fireEvent.keyDown(place, { key: 'Enter' });
     expect(place).toHaveValue('Шаргород, Україна');
     expect(screen.queryByText('Шаргород, Україна')).not.toBeInTheDocument();
+    const radius = screen.getByLabelText('Радіус');
+    expect(radius).toHaveValue('50');
+    expect(radius).toBeEnabled();
+    expect(radius).toHaveAccessibleDescription('км');
+    fireEvent.change(radius, { target: { value: '25' } });
     await waitFor(() => {
-      expect(requests.at(-1)).toStrictEqual({ geo: { lat: 48.75, lng: 28.08, radiusKm: 25 }, page: 1 });
+      expect(requests.at(-1)).toStrictEqual({ ...koval, geo: { lat: 48.75, lng: 28.08, radiusKm: 25 }, page: 1 });
     });
     expect(new URLSearchParams(location.search).get('near')).toBe('48.750000,28.080000');
 
@@ -147,16 +161,16 @@ describe('unlisted structured search', () => {
     expect(new URLSearchParams(location.search).get('radius')).toBe('25');
     fireEvent.change(radius, { target: { value: '100' } });
     await waitFor(() => {
-      expect(requests.at(-1)).toStrictEqual({ geo: { lat: 48.75, lng: 28.08, radiusKm: 100 }, page: 1 });
+      expect(requests.at(-1)).toStrictEqual({ ...koval, geo: { lat: 48.75, lng: 28.08, radiusKm: 100 }, page: 1 });
     });
     expect(new URLSearchParams(location.search).get('radius')).toBe('100');
 
     fireEvent.click(screen.getByRole('button', { name: 'Очистити місце' }));
-    expect(location.search).toBe('');
-    await waitFor(() => { expect(requests.at(-1)).toStrictEqual({ page: 1 }); });
+    expect(location.search).toBe('?query=Koval');
+    await waitFor(() => { expect(requests.at(-1)).toStrictEqual({ ...koval, page: 1 }); });
     expect(place).toHaveValue('');
     expect(place).toHaveFocus();
-    expect(radius).toHaveValue('50');
+    expect(screen.queryByLabelText('Радіус')).not.toBeInTheDocument();
 
     fireEvent.change(place, { target: { value: 'Немає в довіднику' } });
     expect(await screen.findByText(/Місць не знайдено/u)).toBeInTheDocument();
@@ -164,7 +178,7 @@ describe('unlisted structured search', () => {
 
   it('restores a shared area, resets pagination when a map point changes, and cancels queued radius edits on Back', async () => {
     const requests: unknown[] = [];
-    history.replaceState(null, '', path + '?near=50.45%2C30.52&radius=10&page=2');
+    history.replaceState(null, '', path + '?query=Koval&near=50.45%2C30.52&radius=10&page=2');
     server.use(http.post(endpoint, async ({ request }) => {
       const input: unknown = await request.json();
       requests.push(input);
@@ -173,9 +187,11 @@ describe('unlisted structured search', () => {
     }));
     render(<StructuredSearch knownLocations={[]} />);
     await screen.findByText('Сторінка 2 з 3');
+    expect(screen.getByRole('button', { name: 'Прибрати фільтр «50.45000, 30.52000 · 10 км»' })).toBeVisible();
+    openFilters();
     const place = screen.getByRole('combobox', { name: 'Знайти населений пункт' });
     expect(place).toHaveValue('50.45000, 30.52000');
-    expect(requests[0]).toStrictEqual({ geo: { lat: 50.45, lng: 30.52, radiusKm: 10 }, page: 2 });
+    expect(requests[0]).toStrictEqual({ ...koval, geo: { lat: 50.45, lng: 30.52, radiusKm: 10 }, page: 2 });
 
     fireEvent.click(screen.getByRole('button', { name: 'Обрати на мапі' }));
     expect(screen.getByText(/Перетягніть маркер/u)).toBeVisible();
@@ -193,7 +209,7 @@ describe('unlisted structured search', () => {
     await screen.findByText('Сторінка 1 з 3');
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 425)); });
     expect(requests.slice(1)).toStrictEqual([1, 2, 1].map((page) => ({
-      geo: { lat: 48.75, lng: 28.08, radiusKm: 10 }, page,
+      ...koval, geo: { lat: 48.75, lng: 28.08, radiusKm: 10 }, page,
     })));
     expect(new URLSearchParams(location.search).get('radius')).toBe('10');
   });
@@ -203,10 +219,15 @@ describe('unlisted structured search', () => {
     server.use(http.post(endpoint, async ({ request }) => {
       const input: unknown = await request.json();
       requests.push(input);
-      return HttpResponse.json(requests.length === 1 ? blank : response);
+      return HttpResponse.json(response);
     }));
     render(<StructuredSearch knownLocations={[]} />);
-    await screen.findByText('Збігів немає. Спробуйте інший запит або змініть фільтри.');
+    expect(screen.getByText(invitation)).toBeVisible();
+    const disclosure = screen.getByRole('button', { name: 'Фільтри' });
+    expect(disclosure).toHaveAccessibleDescription('Роки, місце, поля пошуку');
+    expect(disclosure).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('combobox', { name: 'Поле пошуку' })).not.toBeInTheDocument();
+    openFilters();
     const query = screen.getByRole('searchbox');
 
     fireEvent.change(query, { target: { value: 'Руди' } });
@@ -214,9 +235,10 @@ describe('unlisted structured search', () => {
     fireEvent.change(screen.getByLabelText('Поле пошуку'), { target: { value: 'note' } });
 
     expect(location.search).toBe('');
-    expect(requests).toStrictEqual([{ page: 1 }]);
+    expect(requests).toStrictEqual([]);
     expect(await screen.findByRole('heading', { name: 'Коблик Іван' })).toBeInTheDocument();
-    expect(requests).toStrictEqual([{ page: 1 }, { q: 'Рудиця', translations: { pl: 'rudycja' }, field: 'note', page: 1 }]);
+    expect(requests).toStrictEqual([{ q: 'Рудиця', translations: { pl: 'rudycja' }, field: 'note', page: 1 }]);
+    expect(disclosure).toHaveAttribute('aria-expanded', 'true');
     expect(location.search).toBe('?query=%D0%A0%D1%83%D0%B4%D0%B8%D1%86%D1%8F&field=note');
     expect(query).toHaveValue('Рудиця ');
     expect(screen.getByText('Заяву зробив Кузьма Рудиця')).toBeInTheDocument();
@@ -224,6 +246,75 @@ describe('unlisted structured search', () => {
     expect(contextLink).toHaveTextContent('Переглянути в контексті');
     expect(contextLink).toHaveAttribute('href', '/table/1?show_row=table-2');
     expect(screen.getByText('Інші відомості з рядка').closest('details')).not.toHaveAttribute('open');
+  });
+
+  it('requires text to search and preserves shared and newly selected filters when the query is cleared', async () => {
+    history.replaceState(null, '', path + '?query=+++&year_from=1910');
+    const requests: unknown[] = [];
+    server.use(http.post(endpoint, async ({ request }) => {
+      requests.push(await request.json());
+      return HttpResponse.json(response);
+    }));
+    render(<StructuredSearch knownLocations={[]} />);
+    expect(screen.getByText(invitation)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Прибрати фільтр «Від 1910 року»' })).toBeVisible();
+    openFilters();
+    const query = screen.getByRole('searchbox');
+    const tableFilter = screen.getByRole('combobox', { name: 'Таблиця' });
+    expect(tableFilter).toBeDisabled();
+    expect(screen.getByText('Доступні після пошуку')).toBeVisible();
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Поле пошуку' }), { target: { value: 'surname' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Знайти' }));
+    expect(new URLSearchParams(location.search).get('field')).toBe('surname');
+    expect(requests).toStrictEqual([]);
+    fireEvent.change(query, { target: { value: 'Koval' } });
+    await screen.findByRole('heading', { name: 'Коблик Іван' });
+    expect(tableFilter).toBeEnabled();
+    fireEvent.change(tableFilter, { target: { value: 'table' } });
+    await screen.findByRole('button', { name: 'Прибрати фільтр «Таблиця · Кошари»' });
+    await waitFor(() => { expect(requests).toHaveLength(2); });
+
+    fireEvent.change(query, { target: { value: 'queued' } });
+    fireEvent.change(query, { target: { value: '  ' } });
+    expect(screen.getByText(invitation)).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Результати' })).not.toBeInTheDocument();
+    expect(tableFilter).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Прибрати фільтр «Таблиця · Кошари»' })).toBeVisible();
+    expect(location.search).toBe('?year_from=1910&field=surname&table_id=table');
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 425)); });
+    expect(requests).toStrictEqual([
+      { ...koval, from: 1910, field: 'surname', page: 1 },
+      { ...koval, from: 1910, field: 'surname', table_id: 'table', page: 1 },
+    ]);
+  });
+
+  it('removes filters from collapsed controls and resets a filtered empty search without clearing the query', async () => {
+    history.replaceState(null, '', path + '?query=Koval&field=surname&year_from=1900&year_to=1920&locale=uk');
+    const requests: unknown[] = [];
+    server.use(http.post(endpoint, async ({ request }) => {
+      const input = z.looseObject({ field: z.string().optional() }).parse(await request.json());
+      requests.push(input);
+      return HttpResponse.json(input.field ? blank : response);
+    }));
+    render(<StructuredSearch knownLocations={[]} />);
+    expect(screen.getByRole('button', { name: 'Фільтри' })).toHaveAttribute('aria-expanded', 'false');
+    await screen.findByText('Збігів із цими фільтрами немає.');
+    fireEvent.click(screen.getByRole('button', { name: 'Прибрати фільтр «Роки 1900–1920»' }));
+    expect(screen.queryByRole('button', { name: 'Прибрати фільтр «Роки 1900–1920»' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Фільтри' })).toHaveFocus();
+    await screen.findByText('Збігів із цими фільтрами немає.');
+    const results = screen.getByRole('region', { name: 'Результати' });
+    fireEvent.click(within(results).getByRole('button', { name: 'Скинути фільтри' }));
+    expect(await screen.findByRole('heading', { name: 'Коблик Іван' })).toBeVisible();
+    expect(screen.getByRole('searchbox')).toHaveValue('Koval');
+    expect(screen.queryByRole('list', { name: 'Застосовані фільтри' })).not.toBeInTheDocument();
+    expect(location.search).toBe('?query=Koval');
+    expect(requests).toStrictEqual([
+      { ...koval, field: 'surname', from: 1900, to: 1920, locale: 'uk', page: 1 },
+      { ...koval, field: 'surname', locale: 'uk', page: 1 },
+      { ...koval, page: 1 },
+    ]);
   });
 
   it('loads a shared search, records pagination and restores the query on Back despite queued typing', async () => {
