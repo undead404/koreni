@@ -7,7 +7,21 @@ import { z } from 'zod';
 import StructuredSearch from './structured-search';
 
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(location.search) }));
-vi.mock('../environment', () => ({ default: { NEXT_PUBLIC_API_SITE: 'https://koreni.test' } }));
+const environment = vi.hoisted(() => ({
+  NEXT_PUBLIC_API_SITE: 'https://koreni.test', NEXT_PUBLIC_LOCATIONIQ_KEY: 'test-key',
+}));
+vi.mock('../environment', () => ({ default: environment }));
+vi.mock('../components/contribute/location-picker', () => ({
+  default: ({ value, radiusMeters, onChange }: {
+    value: string;
+    radiusMeters?: number;
+    onChange: (value: string) => void;
+  }) => (
+    <button type="button" onClick={() => { onChange('48.75,28.08'); }}>
+      {value} / {radiusMeters}
+    </button>
+  ),
+}));
 
 const endpoint = 'https://koreni.test/api/mentions-lab-7k4p/search';
 const path = '/mentions-lab-7k4p/';
@@ -24,7 +38,10 @@ const response = {
 const blank = { ...response, hits: [], total: 0 };
 
 beforeAll(() => { server.listen({ onUnhandledFrame: 'error' }); });
-beforeEach(() => { history.replaceState(null, '', path); });
+beforeEach(() => {
+  history.replaceState(null, '', path);
+  environment.NEXT_PUBLIC_LOCATIONIQ_KEY = 'test-key';
+});
 afterEach(() => {
   cleanup();
   server.resetHandlers();
@@ -32,6 +49,155 @@ afterEach(() => {
 afterAll(() => { server.close(); });
 
 describe('unlisted structured search', () => {
+  it('finds source locations without a LocationIQ key and reports when broader place search is unavailable', async () => {
+    environment.NEXT_PUBLIC_LOCATIONIQ_KEY = '';
+    const requests: unknown[] = [];
+    server.use(http.post(endpoint, async ({ request }) => {
+      requests.push(await request.json());
+      return HttpResponse.json(response);
+    }));
+    render(<StructuredSearch knownLocations={[
+      { title: 'Львів 1901 – метрична книга', coordinates: [49.84, 24.03] },
+      { title: 'Київ 1905 – метрична книга', coordinates: [50.45, 30.52] },
+    ]} />);
+    await screen.findByRole('heading', { name: 'Коблик Іван' });
+
+    const place = screen.getByRole('combobox', { name: 'Знайти населений пункт' });
+    fireEvent.change(place, { target: { value: 'Львів' } });
+    fireEvent.click(await screen.findByRole('option', { name: /Львів 1901 – метрична книга/u }));
+    expect(place).toHaveValue('Львів 1901 – метрична книга');
+    await waitFor(() => {
+      expect(requests.at(-1)).toStrictEqual({ geo: { lat: 49.84, lng: 24.03, radiusKm: 50 }, page: 1 });
+    });
+
+    fireEvent.change(place, { target: { value: 'Інший населений пункт' } });
+    expect(await screen.findByText(/Пошук в інших місцях тимчасово недоступний/u)).toBeInTheDocument();
+    fireEvent.blur(place, { relatedTarget: screen.getByLabelText('Радіус') });
+    expect(place).toHaveValue('Львів 1901 – метрична книга');
+
+    fireEvent.change(place, { target: { value: 'Київ' } });
+    expect(await screen.findByRole('option', { name: /Київ 1905 – метрична книга/u })).toBeInTheDocument();
+    fireEvent.keyDown(place, { key: 'Escape' });
+    expect(place).toHaveValue('Львів 1901 – метрична книга');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(requests).toHaveLength(2);
+
+    fireEvent.change(place, { target: { value: 'Київ' } });
+    fireEvent.click(await screen.findByRole('option', { name: /Київ 1905 – метрична книга/u }));
+    expect(place).toHaveValue('Київ 1905 – метрична книга');
+    await waitFor(() => {
+      expect(requests.at(-1)).toStrictEqual({ geo: { lat: 50.45, lng: 30.52, radiusKm: 50 }, page: 1 });
+    });
+  });
+
+  it('uses LocationIQ to select a center by keyboard, validates the radius, and clears the filter', async () => {
+    const requests: unknown[] = [];
+    const placeQueries: (string | null)[] = [];
+    server.use(
+      http.post(endpoint, async ({ request }) => {
+        requests.push(await request.json());
+        return HttpResponse.json(response);
+      }),
+      http.get('https://us1.locationiq.com/v1/autocomplete', ({ request }) => {
+        const query = new URL(request.url).searchParams.get('q');
+        placeQueries.push(query);
+        if (query === 'Немає в довіднику') {
+          return HttpResponse.json({ error: 'Unable to geocode' }, { status: 404 });
+        }
+        return HttpResponse.json([{ display_name: 'Шаргород, Україна', lat: '48.75', lon: '28.08', place_id: '1' }]);
+      }),
+    );
+    render(<StructuredSearch knownLocations={[]} />);
+    await screen.findByRole('heading', { name: 'Коблик Іван' });
+    const radius = screen.getByLabelText('Радіус');
+    expect(radius).toHaveValue('50');
+    expect(radius).toBeEnabled();
+    expect(radius).toHaveAccessibleDescription('км');
+    fireEvent.change(radius, { target: { value: '25' } });
+    const place = screen.getByRole('combobox', { name: 'Знайти населений пункт' });
+
+    fireEvent.change(place, { target: { value: 'Шар' } });
+    fireEvent.change(place, { target: { value: 'Шаргород' } });
+    const option = await screen.findByRole('option', { name: 'Шаргород, Україна' });
+    expect(placeQueries).toStrictEqual(['Шаргород']);
+    expect(requests).toStrictEqual([{ page: 1 }]);
+    fireEvent.keyDown(place, { key: 'Escape' });
+    expect(place).toHaveValue('Шаргород');
+    expect(place).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.keyDown(place, { key: 'ArrowDown' });
+    expect(place).toHaveAttribute('aria-activedescendant', option.id);
+    fireEvent.keyDown(place, { key: 'Enter' });
+    expect(place).toHaveValue('Шаргород, Україна');
+    expect(screen.queryByText('Шаргород, Україна')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(requests.at(-1)).toStrictEqual({ geo: { lat: 48.75, lng: 28.08, radiusKm: 25 }, page: 1 });
+    });
+    expect(new URLSearchParams(location.search).get('near')).toBe('48.750000,28.080000');
+
+    fireEvent.change(radius, { target: { value: '1000' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.blur(radius);
+    expect(radius).toBeInvalid();
+    expect(screen.getByRole('alert')).toHaveTextContent('Введіть ціле число від 1 до 500.');
+    fireEvent.change(radius, { target: { value: '' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Знайти' }));
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(requests).toHaveLength(2);
+    expect(new URLSearchParams(location.search).get('radius')).toBe('25');
+    fireEvent.change(radius, { target: { value: '100' } });
+    await waitFor(() => {
+      expect(requests.at(-1)).toStrictEqual({ geo: { lat: 48.75, lng: 28.08, radiusKm: 100 }, page: 1 });
+    });
+    expect(new URLSearchParams(location.search).get('radius')).toBe('100');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Очистити місце' }));
+    expect(location.search).toBe('');
+    await waitFor(() => { expect(requests.at(-1)).toStrictEqual({ page: 1 }); });
+    expect(place).toHaveValue('');
+    expect(place).toHaveFocus();
+    expect(radius).toHaveValue('50');
+
+    fireEvent.change(place, { target: { value: 'Немає в довіднику' } });
+    expect(await screen.findByText(/Місць не знайдено/u)).toBeInTheDocument();
+  });
+
+  it('restores a shared area, resets pagination when a map point changes, and cancels queued radius edits on Back', async () => {
+    const requests: unknown[] = [];
+    history.replaceState(null, '', path + '?near=50.45%2C30.52&radius=10&page=2');
+    server.use(http.post(endpoint, async ({ request }) => {
+      const input: unknown = await request.json();
+      requests.push(input);
+      const { page } = z.object({ page: z.number() }).parse(input);
+      return HttpResponse.json({ ...response, page, pages: 3, total: 41 });
+    }));
+    render(<StructuredSearch knownLocations={[]} />);
+    await screen.findByText('Сторінка 2 з 3');
+    const place = screen.getByRole('combobox', { name: 'Знайти населений пункт' });
+    expect(place).toHaveValue('50.45000, 30.52000');
+    expect(requests[0]).toStrictEqual({ geo: { lat: 50.45, lng: 30.52, radiusKm: 10 }, page: 2 });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Обрати на мапі' }));
+    expect(screen.getByText(/Перетягніть маркер/u)).toBeVisible();
+    fireEvent.click(await screen.findByRole('button', { name: '50.45,30.52 / 10000' }));
+    await screen.findByText('Сторінка 1 з 3');
+    expect(place).toHaveValue('48.75000, 28.08000');
+    fireEvent.click(screen.getByRole('button', { name: 'Наступна' }));
+    await screen.findByText('Сторінка 2 з 3');
+    const radius = screen.getByLabelText('Радіус');
+    fireEvent.change(radius, { target: { value: '' } });
+    expect(screen.getByRole('button', { name: '48.750000,28.080000 / 10000' })).toBeInTheDocument();
+    fireEvent.change(radius, { target: { value: '40' } });
+    history.back();
+    await waitFor(() => expect(radius).toHaveValue('10'));
+    await screen.findByText('Сторінка 1 з 3');
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 425)); });
+    expect(requests.slice(1)).toStrictEqual([1, 2, 1].map((page) => ({
+      geo: { lat: 48.75, lng: 28.08, radiusKm: 10 }, page,
+    })));
+    expect(new URLSearchParams(location.search).get('radius')).toBe('10');
+  });
+
   it('waits for typing to pause, records the query and field, and provides a link to the source row', async () => {
     const requests: unknown[] = [];
     server.use(http.post(endpoint, async ({ request }) => {
@@ -39,7 +205,7 @@ describe('unlisted structured search', () => {
       requests.push(input);
       return HttpResponse.json(requests.length === 1 ? blank : response);
     }));
-    render(<StructuredSearch />);
+    render(<StructuredSearch knownLocations={[]} />);
     await screen.findByText('Збігів немає. Спробуйте інший запит або змініть фільтри.');
     const query = screen.getByRole('searchbox');
 
@@ -69,7 +235,7 @@ describe('unlisted structured search', () => {
       const { page } = z.object({ page: z.number() }).parse(input);
       return HttpResponse.json({ ...response, page, pages: 2, total: 21 });
     }));
-    render(<StructuredSearch />);
+    render(<StructuredSearch knownLocations={[]} />);
     expect(screen.getByRole('searchbox')).toHaveValue('Koval');
     expect(screen.getByLabelText('Від року')).toHaveValue('1910');
     await screen.findByText('Сторінка 1 з 2');
@@ -102,7 +268,7 @@ describe('unlisted structured search', () => {
       }
       return HttpResponse.json(response);
     }));
-    render(<StructuredSearch />);
+    render(<StructuredSearch knownLocations={[]} />);
     await started.promise;
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'new' } });
     fireEvent.click(screen.getByRole('button', { name: 'Знайти' }));
@@ -125,7 +291,7 @@ describe('unlisted structured search', () => {
       requests.push(await request.json());
       return HttpResponse.json(response);
     }));
-    render(<StructuredSearch />);
+    render(<StructuredSearch knownLocations={[]} />);
     await screen.findByRole('heading', { name: 'Коблик Іван' });
     expect(requests[0]).toStrictEqual({
       q: 'Domanski', field: 'surname', translations: { uk: 'доманський', ru: 'доманский' }, page: 1,

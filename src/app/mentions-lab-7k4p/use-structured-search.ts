@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 
 import environment from '../environment';
 import {
+  structuredSearchCenterSchema,
   structuredSearchErrorSchema,
+  structuredSearchRadiusSchema,
   type StructuredSearchResponse,
   structuredSearchResponseSchema,
 } from '../schemas/structured-search';
@@ -16,7 +18,9 @@ export const searchFields = [
   ['date', 'Дата згадки'],
 ] as const;
 
-const defaults = { query: '', field: 'all', role: '', locale: '', table_id: '', year_from: '', year_to: '' };
+const defaults = {
+  query: '', field: 'all', role: '', locale: '', table_id: '', year_from: '', year_to: '', near: '', radius: '50',
+};
 type SearchDraft = typeof defaults;
 type SearchControl = keyof SearchDraft;
 const controls = Object.keys(defaults).filter((key): key is SearchControl => Object.hasOwn(defaults, key));
@@ -48,6 +52,10 @@ function validateYears(draft: SearchDraft) {
   return { isFromInvalid: false, isToInvalid: false, message: '' };
 }
 
+function isInvalidRadius(draft: SearchDraft) {
+  return !structuredSearchRadiusSchema.safeParse(draft.radius).success;
+}
+
 function readSearch(raw: string): SearchRequest {
   const parameters = new URLSearchParams(raw);
   const draft = { ...defaults };
@@ -58,16 +66,23 @@ function readSearch(raw: string): SearchRequest {
   if (!isYear(draft.year_from)) draft.year_from = '';
   if (!isYear(draft.year_to)) draft.year_to = '';
   if (draft.year_from && draft.year_to && draft.year_from > draft.year_to) draft.year_to = '';
+  if (!structuredSearchCenterSchema.safeParse(draft.near).success || !structuredSearchRadiusSchema.safeParse(draft.radius).success) {
+    draft.near = '';
+    draft.radius = defaults.radius;
+  }
   const page = Number(parameters.get('page'));
   return { draft, page: Number.isSafeInteger(page) && page >= 1 && page <= 500 ? page : 1 };
 }
 
-function normalizedDraft(draft: SearchDraft) {
-  return { ...draft, query: draft.query.trim() };
+function normalizedDraft(draft: SearchDraft, applied: SearchDraft) {
+  const { near, radius } = isInvalidRadius(draft) ? applied : draft;
+  return { ...draft, query: draft.query.trim(), near, radius: near ? radius : defaults.radius };
 }
 
 async function fetchSearch({ draft, page }: SearchRequest, signal: AbortSignal) {
   const url = new URL('/api/mentions-lab-7k4p/search', environment.NEXT_PUBLIC_API_SITE || globalThis.location.origin);
+  const center = structuredSearchCenterSchema.safeParse(draft.near);
+  const radius = structuredSearchRadiusSchema.safeParse(draft.radius);
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -80,6 +95,9 @@ async function fetchSearch({ draft, page }: SearchRequest, signal: AbortSignal) 
       table_id: draft.table_id || undefined,
       from: draft.year_from ? Number(draft.year_from) : undefined,
       to: draft.year_to ? Number(draft.year_to) : undefined,
+      geo: center.success && radius.success
+        ? { lat: center.data[0], lng: center.data[1], radiusKm: radius.data }
+        : undefined,
       page,
     }),
     signal,
@@ -97,6 +115,7 @@ export function useStructuredSearch(initialParameters: string) {
   const [request, setRequest] = useState(() => readSearch(initialParameters));
   const [draft, setDraft] = useState(request.draft);
   const [outcome, setOutcome] = useState<SearchOutcome>();
+  const [hasValidatedRadius, setHasValidatedRadius] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const inFlight = useRef<AbortController>(undefined);
 
@@ -107,6 +126,7 @@ export function useStructuredSearch(initialParameters: string) {
       const next = readSearch(globalThis.location.search);
       setDraft(next.draft);
       setRequest(next);
+      setHasValidatedRadius(false);
     }
     globalThis.addEventListener('popstate', restoreSearch);
     return () => {
@@ -132,9 +152,8 @@ export function useStructuredSearch(initialParameters: string) {
     return () => { controller.abort(); };
   }, [request]);
 
-  function commit(nextDraft: SearchDraft, page = 1, mode: 'replace' | 'push' = 'replace', shouldRetry = false) {
+  function commit(next: SearchDraft, page = 1, mode: 'replace' | 'push' = 'replace', shouldRetry = false) {
     clearTimeout(timer.current);
-    const next = normalizedDraft(nextDraft);
     const url = new URL(globalThis.location.href);
     for (const key of controls) {
       if (next[key] === defaults[key]) url.searchParams.delete(key);
@@ -154,26 +173,42 @@ export function useStructuredSearch(initialParameters: string) {
   function change(key: SearchControl, value: string) {
     const next = { ...draft, [key]: value };
     setDraft(next);
+    if (key === 'radius') setHasValidatedRadius(false);
     clearTimeout(timer.current);
     if (validateYears(next).message) return;
-    const normalized = normalizedDraft(next);
+    const normalized = normalizedDraft(next, request.draft);
     const currentLocation = globalThis.location.href;
     const committed = readSearch(globalThis.location.search).draft;
     if (controls.every((control) => normalized[control] === committed[control])) return;
     timer.current = setTimeout(() => {
-      if (globalThis.location.href === currentLocation) commit(next);
+      if (globalThis.location.href === currentLocation) commit(normalized);
     }, debounceMs);
   }
 
+  function clearPlace() {
+    const next = { ...draft, near: '', radius: defaults.radius };
+    setDraft(next);
+    setHasValidatedRadius(false);
+    commit(validateYears(next).message
+      ? { ...request.draft, near: '', radius: defaults.radius }
+      : normalizedDraft(next, request.draft));
+  }
+
   const validation = validateYears(draft);
-  const normalized = normalizedDraft(draft);
+  const normalized = normalizedDraft(draft, request.draft);
+  const radiusMeters = normalized.near && normalized.near === draft.near ? Number(normalized.radius) * 1000 : undefined;
   const hasDraftChanges = controls.some((key) => normalized[key] !== request.draft[key]);
   return {
-    draft, change, validation,
+    draft, change, clearPlace, validation, radiusMeters,
+    showRadiusError: hasValidatedRadius && isInvalidRadius(draft),
+    validateRadius: () => { setHasValidatedRadius(true); },
     result: outcome?.result,
     error: !hasDraftChanges && outcome?.request === request ? outcome.error : undefined,
     pending: outcome?.request !== request || (!validation.message && hasDraftChanges),
-    search: () => { if (!validation.message) commit(draft, 1, 'replace', Boolean(outcome?.error)); },
+    search: () => {
+      setHasValidatedRadius(true);
+      if (!validation.message) commit(normalized, 1, 'replace', Boolean(outcome?.error));
+    },
     paginate: (page: number) => { commit(request.draft, page, 'push'); },
   };
 }

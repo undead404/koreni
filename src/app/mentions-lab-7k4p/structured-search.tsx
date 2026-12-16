@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { type SubmitEvent, useRef } from 'react';
 
+import type { Location } from '../components/contribute/types';
 import guessPageFromRowId from '../helpers/guess-page-from-row-id';
 import { readStructuredAttributes, type StructuredHit, type StructuredTable } from '../schemas/structured-search';
 
+import GeoFilter from './geo-filter';
 import { searchFields, useStructuredSearch } from './use-structured-search';
 
 import styles from './structured-search.module.css';
@@ -64,9 +66,16 @@ function Mention({ hit, table }: MentionProperties) {
   );
 }
 
-export default function StructuredSearch() {
+interface StructuredSearchProperties {
+  knownLocations: Location[];
+}
+
+export default function StructuredSearch({ knownLocations }: StructuredSearchProperties) {
   const parameters = useSearchParams();
-  const { draft, change, validation, result, error, pending, search, paginate } = useStructuredSearch(parameters.toString());
+  const {
+    draft, change, clearPlace, validation, radiusMeters, showRadiusError, validateRadius,
+    result, error, pending, search, paginate,
+  } = useStructuredSearch(parameters.toString());
   const resultsHeading = useRef<HTMLHeadingElement>(null);
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -134,6 +143,17 @@ export default function StructuredSearch() {
           </div>
           {validation.message && <p id="structured-year-error" className={styles.message}>{validation.message}</p>}
         </fieldset>
+        <GeoFilter
+          knownLocations={knownLocations}
+          near={draft.near}
+          radius={draft.radius}
+          radiusMeters={radiusMeters}
+          showRadiusError={showRadiusError}
+          onRadiusBlur={validateRadius}
+          onCenterChange={(value) => { change('near', value); }}
+          onRadiusChange={(value) => { change('radius', value); }}
+          onClear={clearPlace}
+        />
       </form>
 
       <section aria-labelledby="structured-results">

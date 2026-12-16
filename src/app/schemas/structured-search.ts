@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+export const structuredSearchCenterSchema = z.string()
+  .regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?,-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/iu)
+  .transform((value) => value.split(',').map(Number))
+  .pipe(z.tuple([z.number().min(-90).max(90), z.number().min(-180).max(180)]));
+
+export const structuredSearchRadiusSchema = z.string()
+  .regex(/^\d{1,3}$/u)
+  .transform(Number)
+  .pipe(z.number().int().min(1).max(500));
+
 const text = z.string().nullish();
 const structuredHitSchema = z.object({
   id: z.string(),

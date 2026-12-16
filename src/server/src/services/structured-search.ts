@@ -51,6 +51,10 @@ function filtersFor(query: StructuredSearchQuery, excluded?: SearchFacet) {
   }
   if (query.from !== undefined) filter.push(`year_end >= ${query.from}`);
   if (query.to !== undefined) filter.push(`year_start <= ${query.to}`);
+  if (query.geo) {
+    const { lat, lng, radiusKm } = query.geo;
+    filter.push(`_geoRadius(${lat}, ${lng}, ${radiusKm * 1000})`);
+  }
   return filter;
 }
 

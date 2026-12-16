@@ -18,6 +18,8 @@ On macOS, `brew install meilisearch` puts the binary on your `PATH`. The launche
 
 Open [the local preview](http://localhost:3001/mentions-lab-7k4p/) after `Structured index ready` appears. The launcher uses `127.0.0.1:7700`, creates the local read key, and passes it to the API. The first run generates the structured CSV if needed and indexes it in the background. Subsequent runs reuse the CSV and on-disk index. Stop the stack with Ctrl+C.
 
+The place filter searches Koreni’s source locations locally. To also search the LocationIQ gazetteer, set `NEXT_PUBLIC_LOCATIONIQ_KEY` in `.env` to a browser token that allows your local origin, then restart the frontend.
+
 Override `KORENI_PREVIEW_MEILI_PORT` if port 7700 is in use. When changing Meilisearch versions, select a fresh `KORENI_PREVIEW_STATE_DIR` to build a separate index. To refresh the CSV after changing source tables, use the [corpus generation commands](../../data/structured/README.md) and restart the stack.
 
 For Meilisearch by itself, run `yarn dev:all --meilisearch-only`.

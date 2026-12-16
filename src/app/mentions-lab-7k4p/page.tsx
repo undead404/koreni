@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { sourceLocations } from '../services/known-locations';
+
 import StructuredSearch from './structured-search';
 
 export const metadata: Metadata = {
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
 export default function MentionsPreviewPage() {
   return (
     <Suspense fallback={<p role="status">Завантажуємо пошук згадок…</p>}>
-      <StructuredSearch />
+      <StructuredSearch knownLocations={sourceLocations} />
     </Suspense>
   );
 }
