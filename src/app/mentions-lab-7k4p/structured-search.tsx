@@ -7,9 +7,10 @@ import { type SubmitEvent, useRef, useState } from 'react';
 
 import type { Location } from '../components/contribute/types';
 import guessPageFromRowId from '../helpers/guess-page-from-row-id';
-import { readStructuredAttributes, type StructuredHit, structuredSearchCenterSchema, type StructuredTable } from '../schemas/structured-search';
+import { readStructuredAttributes, type StructuredHit, type StructuredTable } from '../schemas/structured-search';
 
 import GeoFilter from './geo-filter';
+import { useSearchPlaceLabels } from './use-search-place-labels';
 import { searchFields, type SearchFilter, useStructuredSearch } from './use-structured-search';
 
 import styles from './structured-search.module.css';
@@ -78,7 +79,7 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
     hasQuery, result, tables, error, pending, search, paginate,
   } = useStructuredSearch(parameters.toString());
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [selectedPlace, setSelectedPlace] = useState<{ point: string; title: string }>();
+  const { placeLabel, rememberPlace } = useSearchPlaceLabels(draft.near, knownLocations);
   const filterButton = useRef<HTMLButtonElement>(null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const hasFacets = Boolean(result);
@@ -92,11 +93,11 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
   const filters: Array<[SearchFilter, string]> = [
     ['field', applied.field === 'all' ? '' : `Поле · ${searchFields.find(([value]) => value === applied.field)?.[1] ?? applied.field}`],
     ['years', yearsLabel],
-    ['near', applied.near ? `${placeLabel(applied.near)} · ${applied.radius} км` : ''],
     ...facets.map(([name, label]): [SearchFilter, string] => {
       const value = applied[name];
       return [name, value ? `${label} · ${facetLabel(name, value)}` : ''];
     }),
+    ['near', applied.near ? `${placeLabel(applied.near, 'short')} · ${applied.radius} км` : ''],
   ];
   const activeFilters = filters.filter(([, label]) => label);
   const hasFilters = activeFilters.length > 0;
@@ -116,11 +117,6 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
     if (facet === 'locale') return languages.get(value) ?? value;
     if (facet === 'table_id') return tables?.[value]?.title ?? value;
     return value;
-  }
-
-  function placeLabel(point: string) {
-    if (selectedPlace?.point === point) return selectedPlace.title;
-    return structuredSearchCenterSchema.safeParse(point).data?.map((value) => value.toFixed(5)).join(', ');
   }
 
   function removeFilter(filter?: SearchFilter) {
@@ -170,7 +166,7 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
         <div className={styles.filterPanel} id="structured-filters" hidden={!filtersOpen}>
           <fieldset className={styles.filterGroup}>
             <legend>Поля пошуку й роки</legend>
-            <div className={styles.filters}>
+            <div className={styles.yearFilters}>
               <label>Поле пошуку
                 <select name="field" value={draft.field} onChange={(event) => { change('field', event.currentTarget.value); }}>
                   {searchFields.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -189,25 +185,10 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
             </div>
             {validation.message && <p id="structured-year-error" className={styles.message}>{validation.message}</p>}
           </fieldset>
-          <GeoFilter
-            knownLocations={knownLocations}
-            near={draft.near}
-            selectedLabel={placeLabel(draft.near)}
-            radius={draft.radius}
-            radiusMeters={radiusMeters}
-            showRadiusError={showRadiusError}
-            onRadiusBlur={validateRadius}
-            onCenterChange={(value, title) => {
-              setSelectedPlace(title ? { point: value, title } : undefined);
-              change('near', value);
-            }}
-            onRadiusChange={(value) => { change('radius', value); }}
-            onClear={() => { clearFilters('near'); }}
-          />
           <fieldset className={styles.filterGroup} disabled={!hasFacets}
             aria-describedby={hasFacets ? undefined : 'structured-facet-hint'}>
             <legend>Таблиця та роль</legend>
-            <div className={styles.filters}>
+            <div className={styles.tableFilters}>
               {facets.map(([name, label]) => {
                 const options = new Map(Object.entries(result?.facets[name] ?? {}));
                 const current = draft[name];
@@ -227,6 +208,21 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
             </div>
             {!hasFacets && <p className={styles.facetHint} id="structured-facet-hint">Доступні після пошуку</p>}
           </fieldset>
+          <GeoFilter
+            knownLocations={knownLocations}
+            near={draft.near}
+            selectedLabel={placeLabel(draft.near)}
+            radius={draft.radius}
+            radiusMeters={radiusMeters}
+            showRadiusError={showRadiusError}
+            onRadiusBlur={validateRadius}
+            onCenterChange={(value, title) => {
+              if (title) rememberPlace(value, title);
+              change('near', value);
+            }}
+            onRadiusChange={(value) => { change('radius', value); }}
+            onClear={() => { clearFilters('near'); }}
+          />
         </div>
       </form>
 

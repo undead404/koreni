@@ -1,5 +1,5 @@
 import { uniqBy } from 'es-toolkit';
-import { X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { type KeyboardEvent, useId, useRef, useState } from 'react';
 
@@ -97,12 +97,12 @@ export default function GeoFilter({
 
   return (
     <fieldset className={styles.filterGroup}>
-      <legend>Місце</legend>
+      <legend>Зона пошуку</legend>
       <div className={styles.geoControls}>
         <div className={styles.placeSearch} onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) closeSuggestions();
         }}>
-          <label htmlFor={placeId}>Знайти населений пункт</label>
+          <label htmlFor={placeId}>Центр пошуку</label>
           <div className={styles.placeControl}>
             <input
               id={placeId}
@@ -110,6 +110,7 @@ export default function GeoFilter({
               type="text"
               role="combobox"
               autoComplete="off"
+              placeholder="Назва населеного пункту"
               aria-autocomplete="list"
               aria-expanded={hasOptions}
               aria-controls={hasOptions ? listId : undefined}
@@ -183,8 +184,10 @@ export default function GeoFilter({
             </div>
           </div>
         )}
-        <button type="button" aria-expanded={showMap} aria-controls={mapId} onClick={() => { setShowMap(!showMap); }}>
-          {showMap ? 'Згорнути мапу' : 'Обрати на мапі'}
+        <button className={styles.mapToggle} type="button" aria-expanded={showMap} aria-controls={mapId}
+          onClick={() => { setShowMap(!showMap); }}>
+          Обрати на мапі
+          <ChevronDown aria-hidden="true" />
         </button>
         {showRadiusError && <p id={radiusErrorId} className={styles.radiusError} role="alert">Введіть ціле число від 1 до 500.</p>}
       </div>

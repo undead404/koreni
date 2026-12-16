@@ -68,7 +68,7 @@ describe('unlisted structured search', () => {
     ]} />);
     openFilters();
 
-    const place = screen.getByRole('combobox', { name: 'Знайти населений пункт' });
+    const place = screen.getByRole('combobox', { name: 'Центр пошуку' });
     fireEvent.change(place, { target: { value: 'Львів' } });
     fireEvent.click(await screen.findByRole('option', { name: /Львів 1901 – метрична книга/u }));
     expect(place).toHaveValue('Львів 1901 – метрична книга');
@@ -123,7 +123,7 @@ describe('unlisted structured search', () => {
     await screen.findByRole('heading', { name: 'Коблик Іван' });
     openFilters();
     expect(screen.queryByLabelText('Радіус')).not.toBeInTheDocument();
-    const place = screen.getByRole('combobox', { name: 'Знайти населений пункт' });
+    const place = screen.getByRole('combobox', { name: 'Центр пошуку' });
 
     fireEvent.change(place, { target: { value: 'Шар' } });
     fireEvent.change(place, { target: { value: 'Шаргород' } });
@@ -146,6 +146,7 @@ describe('unlisted structured search', () => {
     await waitFor(() => {
       expect(requests.at(-1)).toStrictEqual({ ...koval, geo: { lat: 48.75, lng: 28.08, radiusKm: 25 }, page: 1 });
     });
+    expect(screen.getByRole('button', { name: 'Прибрати фільтр «Шаргород · 25 км»' })).toBeVisible();
     expect(new URLSearchParams(location.search).get('near')).toBe('48.750000,28.080000');
 
     fireEvent.change(radius, { target: { value: '1000' } });
@@ -177,6 +178,7 @@ describe('unlisted structured search', () => {
   });
 
   it('restores a shared area, resets pagination when a map point changes, and cancels queued radius edits on Back', async () => {
+    environment.NEXT_PUBLIC_LOCATIONIQ_KEY = '';
     const requests: unknown[] = [];
     history.replaceState(null, '', path + '?query=Koval&near=50.45%2C30.52&radius=10&page=2');
     server.use(http.post(endpoint, async ({ request }) => {
@@ -189,11 +191,15 @@ describe('unlisted structured search', () => {
     await screen.findByText('Сторінка 2 з 3');
     expect(screen.getByRole('button', { name: 'Прибрати фільтр «50.45000, 30.52000 · 10 км»' })).toBeVisible();
     openFilters();
-    const place = screen.getByRole('combobox', { name: 'Знайти населений пункт' });
+    const place = screen.getByRole('combobox', { name: 'Центр пошуку' });
     expect(place).toHaveValue('50.45000, 30.52000');
     expect(requests[0]).toStrictEqual({ ...koval, geo: { lat: 50.45, lng: 30.52, radiusKm: 10 }, page: 2 });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Обрати на мапі' }));
+    const mapToggle = screen.getByRole('button', { name: 'Обрати на мапі' });
+    expect(mapToggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(mapToggle);
+    expect(mapToggle).toHaveAccessibleName('Обрати на мапі');
+    expect(mapToggle).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText(/Перетягніть маркер/u)).toBeVisible();
     fireEvent.click(await screen.findByRole('button', { name: '50.45,30.52 / 10000' }));
     await screen.findByText('Сторінка 1 з 3');
@@ -212,6 +218,38 @@ describe('unlisted structured search', () => {
       ...koval, geo: { lat: 48.75, lng: 28.08, radiusKm: 10 }, page,
     })));
     expect(new URLSearchParams(location.search).get('radius')).toBe('10');
+  });
+
+  it('labels a shared source point locally and reuses the resolved name when revisiting a map point', async () => {
+    const address = 'Велика Русава, Тульчинський район, Вінницька область, 24210, Україна';
+    history.replaceState(null, '', path + '?near=50.45%2C30.52&radius=10');
+    // Filter edits replace the current URL. Leave a history entry to navigate back to.
+    history.pushState(null, '', location.href);
+    const reversePoints: Array<[string | null, string | null]> = [];
+    server.use(http.get('https://us1.locationiq.com/v1/reverse', ({ request }) => {
+      const { searchParams } = new URL(request.url);
+      reversePoints.push([searchParams.get('lat'), searchParams.get('lon')]);
+      return HttpResponse.json({ display_name: address });
+    }));
+    render(<StructuredSearch knownLocations={[
+      { title: 'Київ 1905 – метрична книга', coordinates: [50.4500001, 30.5200001] },
+    ]} />);
+    expect(screen.getByRole('button', { name: 'Прибрати фільтр «Київ 1905 – метрична книга · 10 км»' })).toBeVisible();
+    openFilters();
+    const place = screen.getByRole('combobox', { name: 'Центр пошуку' });
+    expect(place).toHaveValue('Київ 1905 – метрична книга');
+    fireEvent.click(screen.getByRole('button', { name: 'Обрати на мапі' }));
+    fireEvent.click(await screen.findByRole('button', { name: '50.45,30.52 / 10000' }));
+    expect(place).toHaveValue('48.75000, 28.08000');
+    expect(await screen.findByRole('button', { name: 'Прибрати фільтр «Велика Русава · 10 км»' })).toBeVisible();
+    expect(place).toHaveValue(address);
+    expect(new URLSearchParams(location.search).get('near')).toBe('48.750000,28.080000');
+
+    history.back();
+    await waitFor(() => expect(place).toHaveValue('Київ 1905 – метрична книга'));
+    history.forward();
+    await waitFor(() => expect(place).toHaveValue(address));
+    expect(reversePoints).toStrictEqual([['48.75', '28.08']]);
   });
 
   it('waits for typing to pause, records the query and field, and provides a link to the source row', async () => {
