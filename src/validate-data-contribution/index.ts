@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -111,17 +111,18 @@ export async function validateCsvFileExists(csvPath: string): Promise<void> {
 async function main(): Promise<void> {
   try {
     // Step 1: Identify contributed files
-    const changedFilesOutput = execSync(
-      'git diff --name-only origin/main...HEAD',
-    )
+    const base = process.argv[2];
+    const revision = base ? [base, 'HEAD'] : ['origin/main...HEAD'];
+    const changedFilesOutput = execFileSync('git', [
+      'diff', '--name-only', '-z', ...revision, '--',
+    ])
       .toString()
-      .split('\n')
-      .map((f) => f.replace(/^"(.*)"$/, '$1'))
+      .split('\0')
       .filter(Boolean);
 
     if (changedFilesOutput.length === 0) {
       console.error(
-        'Could not determine changed files. Ensure fetch-depth: 0 is set in the checkout step.',
+        'No changed files found between the base revision and HEAD.',
       );
       process.exit(1);
     }

@@ -1,0 +1,95 @@
+name: Comment on Structured Data Contribution
+
+on:
+  workflow_run:
+    workflows: [Check Structured Data Contribution]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: structured-comment-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      RUN_WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+      ARTIFACT: structured-review-${{ github.event.workflow_run.run_attempt }}
+      HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+      HEAD_REPO: ${{ github.event.workflow_run.head_repository.id }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      # The PR run can come from a fork. Resolve the PR from GitHub and use
+      # the downloaded report only as data. This job never checks out PR code.
+      - name: Find the report and current PR
+        id: target
+        run: |
+          if [ -z "$HEAD_OWNER" ]; then exit 0; fi
+          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/structured-contribution.yml" --jq '.id')
+          if [ "$workflow_id" != "$RUN_WORKFLOW_ID" ]; then exit 0; fi
+          found=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" -f name="$ARTIFACT" \
+            --jq '[.artifacts[] | select(.expired == false and .size_in_bytes < 65536)] | length')
+          if [ "$found" != 1 ]; then exit 0; fi
+          pr=$(gh api --paginate -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f base=main -f head="$HEAD_OWNER:$HEAD_BRANCH" |
+            jq -sr --arg sha "$HEAD_SHA" --arg repo "$HEAD_REPO" '
+              [ .[][] | select(.head.sha == $sha and (.head.repo.id | tostring) == $repo) | .number ]
+              | if length == 1 then .[0] else empty end')
+          if [ -n "$pr" ]; then printf 'pr=%s\n' "$pr" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Download feedback
+        if: steps.target.outputs.pr != ''
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.RUN_ID }}
+          name: ${{ env.ARTIFACT }}
+          path: ${{ runner.temp }}/structured-feedback
+
+      - name: Update the contributor comment
+        if: steps.target.outputs.pr != ''
+        env:
+          PR: ${{ steps.target.outputs.pr }}
+        run: |
+          report="$RUNNER_TEMP/structured-feedback/structured-review.json"
+          test "$(wc -c < "$report")" -lt 65536
+          endpoint="repos/$GITHUB_REPOSITORY/issues/$PR/comments"
+          marker='<!-- koreni-structured-contribution -->'
+          body="$RUNNER_TEMP/structured-comment.md"
+          status=$(jq -r '.status' "$report")
+          case "$status" in
+            ready) message='**Ready for review.** The table passed structured conversion and validation.' ;;
+            standard) message='**Ready for review.** The table passed validation for the standard template.' ;;
+            unsupported) message='**Needs a layout mapping.** Thanks for the contribution! We haven’t processed this table layout before. A maintainer will add support. There’s nothing you need to change.' ;;
+            ambiguous) message='**Needs a layout mapping.** More than one mapping matches this table. A maintainer will confirm the right one. There’s nothing you need to change.' ;;
+            invalid) message='**Contribution data needs a correction.** Please check the validation details below.' ;;
+            *) message='**Conversion check failed.** A maintainer can find the error in the workflow log.' ;;
+          esac
+          {
+            printf '%s\n\n%s\n\n' "$marker" "$message"
+            jq -r '(.details // "")[0:12000] | gsub("@"; "＠") | split("\n")[] | gsub("[[:cntrl:]]"; " ") | "    " + .' "$report"
+            printf '\n[Check for `%s`](%s/%s/actions/runs/%s)\n' "${HEAD_SHA:0:7}" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$RUN_ID"
+          } > "$body"
+          comment_id=$(gh api --paginate "$endpoint" |
+            jq -sr --arg marker "$marker" '
+              [ .[][] | select(.user.login == "github-actions[bot]" and (.body | startswith($marker))) | .id ]
+              | first // empty')
+          current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq 'select(.state == "open") | .head.sha')
+          if [ "$current" != "$HEAD_SHA" ]; then exit 0; fi
+          if [ -n "$comment_id" ]; then
+            gh api --silent --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -F body=@"$body"
+          else
+            gh api --silent --method POST "$endpoint" -F body=@"$body"
+          fi

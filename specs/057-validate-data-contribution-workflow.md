@@ -31,7 +31,7 @@ Entry-point script. Orchestrates all validation checks and exits with a descript
 
 **Execution Steps** (in order):
 
-1. **Identify contributed files** — Use `git diff --name-only origin/main...HEAD` to extract exactly-one YAML and exactly-one CSV.
+1. **Identify contributed files** — Use a NUL-delimited Git diff against `origin/main` or the base revision supplied by the caller. Require one contributed YAML and one CSV.
    - Assert: `contributedYaml.length === 1` → else exit 1
    - Assert: `contributedCsv.length === 1` → else exit 1
 
@@ -77,7 +77,7 @@ Vitest test suite covering:
 - Step names:
   - `Modernize Russian` → `Normalize pre-reform Russian orthography`
   - `Commit and Push Changes` → `Commit normalized data`
-- Commit message: `chore: auto-update data size [skip ci]` → `chore: normalize contributed data [skip ci]`
+- Normalization commit message is `chore: normalize contributed data` so the contribution check can run on the updated PR commit.
 - **New step** (before modernization): `Validate data consistency` — runs `yarn data:validate`
 
 **Step ordering**:
@@ -146,10 +146,8 @@ Add script:
 
 ### FM-6: PR contains no data files
 
-- **Trigger**: Workflow triggers on `paths: data/**` but changed file is `data/README.md`
-- **Detection**: Validation step 1 — `contributedYaml.length === 0`
-- **Behavior**: Exit 1 with message listing actual changed files
-- **Note**: This is intentional — the workflow should only be triggered by genuine data contributions
+- The normalization workflow watches the source CSV and metadata directories. The structured contribution workflow reports a passing check on PRs without a new source table.
+- If the validator is called directly on a diff without a source pair, it reports which files are missing.
 
 ### FM-7: Pre-existing filename mismatch in another record
 
@@ -161,8 +159,7 @@ Add script:
 ### FM-8: Shallow clone (no `origin/main`)
 
 - **Trigger**: `fetch-depth` is not 0
-- **Detection**: `git diff --name-only origin/main...HEAD` returns empty or throws
-- **Mitigation**: Workflow already sets `fetch-depth: 0`. Validation script guards with clear error message.
+- The normalization workflow fetches full history for its comparison with `origin/main`. The structured contribution workflow fetches the PR merge commit and its parents and passes the first parent as the base revision.
 
 ## Testing
 

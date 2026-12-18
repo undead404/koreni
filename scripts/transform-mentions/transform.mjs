@@ -4,6 +4,7 @@ import { argv, pid, stdout } from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 import { encodeMentions } from './csv.mjs';
+import { matchReviewedLayout } from './reviewed-layouts.mjs';
 import { clusterScriptName, clustersFolder, discoverClusters, listTables, outputFolder, readSource } from './source.mjs';
 
 export const folders = ['tables', 'mentions', 'unresolved'];
@@ -24,6 +25,14 @@ export async function loadCluster(id) {
   return import(pathToFileURL(filename).href);
 }
 
+export async function loadTableConverter(source, match = matchReviewedLayout(source)) {
+  if (match.status === 'ambiguous') {
+    throw new Error('Multiple reviewed layouts match ' + source.metadata.id + ': ' + match.matches.map(({ id }) => id).join(', '));
+  }
+  const { createTableConverter } = match.layout ?? await loadCluster(source.cluster);
+  return createTableConverter(source.header, source.metadata.id);
+}
+
 export async function transform() {
   const tables = listTables();
   const clusters = discoverClusters(tables);
@@ -41,11 +50,11 @@ export async function transform() {
   };
 
   for (const [id, { tables: clusterTables }] of clusters) {
-    const { createTableConverter } = await loadCluster(id);
     for (const table of clusterTables) {
       const source = readSource(table);
       const metadata = Object.fromEntries(Object.entries(source.metadata).filter(([key]) => key !== 'authorEmail'));
-      const convert = createTableConverter(source.header, metadata.id);
+      const match = matchReviewedLayout(source);
+      const convert = await loadTableConverter(source, match);
       const mentions = [];
       const unresolved = [];
       const counts = { sourceRows: source.rows.length, sourceRowsWithMentions: 0, mentions: 0, namedMentions: 0, namesAsWritten: 0, unresolvedRows: 0, blankSourceRows: 0, widthMismatches: source.widthMismatches };
@@ -74,6 +83,7 @@ export async function transform() {
       writeAtomically(path.join(outputFolder, 'tables', metadata.id + '.json'), JSON.stringify({
         ...metadata, sourceMetadataPath: table.metadataPath, sourceMetadataSha256: table.metadataDigest,
         sourceSha256: source.inputDigest, cluster: id, clusterScript: clusterScriptName(id), delimiter: source.delimiter, delimiterDetected: source.delimiterDetected,
+        ...(match.layout && { reviewedLayout: match.layout.id }),
         ...(source.legacyMixedQuotes && { parsingNote: 'Khyzhnia mixed-quote semicolon export' }),
         counts,
       }, null, 2) + '\n');

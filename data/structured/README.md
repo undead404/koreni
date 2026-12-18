@@ -13,3 +13,19 @@ node scripts/transform-mentions/verify.mjs
 ```
 
 When rebuilding into a clean directory, set `KORENI_STRUCTURED_OUTPUT` and `KORENI_STRUCTURED_CLUSTERS` to new paths for all three commands. The verifier checks every parsed input row and up to five seeded random samples per table.
+
+## New contributions
+
+The **Structured contribution** check verifies every row of a new CSV before merge. For a reviewed layout, the PR comment shows the first five source rows and their converted mentions, plus totals for the whole table. Long preview values are abbreviated. An unfamiliar or ambiguous layout requires a maintainer to review the mapping in the contribution PR. A contribution that uses the following standard one-person-per-row template receives a short confirmation.
+
+```csv
+surname,given_name,middle_name,date,role,relationship,note
+```
+
+[Reviewed layouts](../../scripts/transform-mentions/reviewed-layouts.mjs) match normalized headings in source order and may be restricted by locale or table ID. After merge, structured ingestion uses the same mapping. Historical tables without a reviewed layout continue to use their generated cluster converters.
+
+Maintainers can invoke `$koreni-map-layout` with a PR number or table ID, and can run the check directly with `node scripts/transform-mentions/check-contribution.mjs <table-id>`.
+
+After the workflows are available on `main` and the check has run, require **Structured contribution** in the GitHub rules for `main` and require reviewer approval for conversion changes. [GitHub required checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
+
+If a normalization commit leaves the new run waiting for approval, approve it from the PR before merging. [GitHub workflow trigger behavior](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)

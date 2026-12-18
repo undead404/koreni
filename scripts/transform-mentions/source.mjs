@@ -30,6 +30,22 @@ export function columnReference(header) {
   });
 }
 
+export function technicalColumnNames(header) {
+  const normalized = header.map((column) => normalizedHeader(column));
+  const reserved = new Set(normalized.filter(Boolean));
+  const used = new Set();
+  return normalized.map((label, index) => {
+    const base = label || '_column_' + (index + 1);
+    let name = base;
+    let suffix = 2;
+    if (!label || used.has(label)) {
+      while (reserved.has(name) || used.has(name)) name = base + '_' + suffix++;
+    }
+    used.add(name);
+    return name;
+  });
+}
+
 function compareText(left, right) {
   return left < right ? -1 : Number(left > right);
 }
@@ -63,16 +79,23 @@ export function listTables() {
   });
 }
 
+export class InvalidSourceError extends Error {}
+
 export function readSource(table) {
   const buffer = readFileSync(path.resolve(root, table.metadata.tableFilePath));
-  const contents = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+  let contents;
+  try {
+    contents = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+  } catch (error) {
+    throw new InvalidSourceError('The source CSV must be valid UTF-8.', { cause: error });
+  }
   const isLegacyMixedQuotes = table.metadata.id === 'DAKO-384-12-Khyzhnia';
   // The Khyzhnia export wraps some rows as comma CSV around a four-field semicolon layout.
   // The three semicolons are consistent. Preserve the folio and comment payload verbatim.
   const { data, errors, meta } = isLegacyMixedQuotes ? {
     data: contents.split(/\r?\n/u).filter((line) => line.trim()).map((line) => {
       const cells = line.split(';');
-      if (cells.length !== 4) throw new Error('Unexpected Khyzhnia source row width');
+      if (cells.length !== 4) throw new InvalidSourceError('Unexpected Khyzhnia source row width');
       cells[0] = cells[0].replace(/^"/u, '');
       return cells;
     }),
@@ -80,7 +103,7 @@ export function readSource(table) {
   } : Papa.parse(contents, { skipEmptyLines: true });
   const blockingErrors = errors.filter(({ type }) => type !== 'Delimiter');
   if (blockingErrors.length > 0 || data.length === 0) {
-    throw new Error('Could not parse ' + table.metadata.tableFilePath + ' ' + JSON.stringify(errors.slice(0, 4)));
+    throw new InvalidSourceError('Could not parse ' + table.metadata.tableFilePath + ' ' + JSON.stringify(errors.slice(0, 4)));
   }
   const [header, ...rows] = data;
   return {
@@ -95,11 +118,12 @@ export function discoverClusters(tables) {
   const result = new Map();
   for (const table of tables) {
     const source = readSource(table);
+    const member = { ...table, header: source.header };
     const existing = result.get(source.cluster);
     if (existing) {
-      existing.tables.push(table);
+      existing.tables.push(member);
     } else {
-      result.set(source.cluster, { header: source.header, tables: [table] });
+      result.set(source.cluster, { tables: [member] });
     }
   }
   return new Map([...result].toSorted(([left], [right]) => compareText(left, right)));
