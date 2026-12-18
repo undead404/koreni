@@ -18,6 +18,9 @@ on:
       - 'tsconfig.json'
       - 'vitest.config.mts'
       - 'vitest.setup.ts'
+      - 'scripts/search-preview/**'
+      - 'scripts/start-development.mjs'
+      - 'scripts/transform-mentions/**'
       - 'src/app/**'
       - 'src/server/**'
       - 'src/shared/**'
@@ -105,6 +108,7 @@ jobs:
       - name: Run frontend tests
         run: yarn test --run
         env:
+          NEXT_PUBLIC_API_SITE: https://api.example.test
           NEXT_PUBLIC_GITHUB_OWNER: owner
           NEXT_PUBLIC_GITHUB_REPO: repo
           NEXT_PUBLIC_GISCUS_REPO_ID: repo-id

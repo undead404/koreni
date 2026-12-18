@@ -2,10 +2,12 @@ name: Validate Data Contribution
 on:
   pull_request:
     paths:
-      - 'data/**'
+      - 'data/csv/**'
+      - 'data/records/**'
 
 jobs:
   validate-and-normalize:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -31,7 +33,7 @@ jobs:
       - name: Commit normalized data
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
-          commit_message: 'chore: normalize contributed data [skip ci]'
+          commit_message: 'chore: normalize contributed data'
           file_pattern: '.'
           commit_user_name: 'GitHub Action'
           commit_user_email: 'action@github.com'

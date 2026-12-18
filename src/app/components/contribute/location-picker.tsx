@@ -1,7 +1,7 @@
 import type { Marker as LMarker } from 'leaflet';
 import { usePostHog } from 'posthog-js/react';
 import { memo, useMemo, useRef } from 'react';
-import { MapContainer, Marker, TileLayer, useMapEvents } from 'react-leaflet';
+import { Circle, MapContainer, Marker, TileLayer, useMapEvents } from 'react-leaflet';
 
 import { filledIcon } from '@/app/map-icons';
 
@@ -30,7 +30,7 @@ const MemoizedMarker = memo(function MemoizedMarker({
         dragend: () => {
           const marker = markerReference.current;
           if (marker) {
-            const newPos = marker.getLatLng();
+            const newPos = marker.getLatLng().wrap();
             posthog.capture('location_marker_dragged', {
               coordinates: `${newPos.lat},${newPos.lng}`,
             });
@@ -45,7 +45,8 @@ const MemoizedMarker = memo(function MemoizedMarker({
 function MapClickHandler({ onChange }: { onChange: (value: string) => void }) {
   useMapEvents({
     click(event) {
-      onChange(`${event.latlng.lat},${event.latlng.lng}`);
+      const { lat, lng } = event.latlng.wrap();
+      onChange(`${lat},${lng}`);
     },
   });
   return null;
@@ -54,9 +55,11 @@ function MapClickHandler({ onChange }: { onChange: (value: string) => void }) {
 export default function LocationPicker({
   value,
   onChange,
+  radiusMeters,
 }: {
   value: string;
   onChange: (value: string) => void;
+  radiusMeters?: number;
 }) {
   const coordinates = useMemo(() => {
     const parsed = coordinatesStringAsTupleSchema.safeParse(value);
@@ -70,13 +73,17 @@ export default function LocationPicker({
       zoom={coordinates ? 13 : 5}
       style={{ height: '100%', width: '100%' }}
     >
-      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-      <MapUpdater center={coordinates} />
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
+      <MapUpdater center={coordinates} radiusMeters={radiusMeters} />
       <MapClickHandler onChange={onChange} />
 
       {coordinates && (
         <MemoizedMarker position={coordinates} onChange={onChange} />
       )}
+      {coordinates && radiusMeters !== undefined && <Circle center={coordinates} radius={radiusMeters} />}
     </MapContainer>
   );
 }

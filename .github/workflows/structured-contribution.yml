@@ -1,0 +1,95 @@
+name: Check Structured Data Contribution
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: structured-contribution-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  structured-contribution:
+    name: Structured contribution
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # Run the required check on all PRs, even those without a new data table.
+      - name: Identify a new contribution
+        id: contribution
+        run: |
+          git diff --no-renames --diff-filter=A --name-only -z HEAD^1 HEAD -- data/records data/csv > "$RUNNER_TEMP/new-data"
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              data/records/*.yaml|data/csv/*.csv)
+                echo "found=true" >> "$GITHUB_OUTPUT"
+                break
+                ;;
+            esac
+          done < "$RUNNER_TEMP/new-data"
+
+      - name: Set up tools via Mise
+        if: steps.contribution.outputs.found == 'true'
+        uses: jdx/mise-action@v4
+
+      - name: Install dependencies
+        if: steps.contribution.outputs.found == 'true'
+        run: yarn install --immutable
+
+      - name: Validate metadata and preview the conversion
+        if: steps.contribution.outputs.found == 'true'
+        run: |
+          report="$RUNNER_TEMP/structured-review.json"
+          if ! yarn data:validate HEAD^1; then
+            printf '%s\n' '{"status":"invalid","details":"Check the contribution validation log for the files or metadata to correct."}' > "$report"
+            exit 1
+          fi
+          git diff --name-only -z HEAD^1 HEAD -- data/records > "$RUNNER_TEMP/record-changes"
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              data/records/*.yaml)
+                table_id="${file##*/}"
+                node scripts/transform-mentions/check-contribution.mjs "${table_id%.yaml}" "$report"
+                break
+                ;;
+            esac
+          done < "$RUNNER_TEMP/record-changes"
+          test -s "$report"
+
+      - name: Record the outcome
+        if: always() && !cancelled() && steps.contribution.outputs.found == 'true'
+        run: |
+          report="$RUNNER_TEMP/structured-review.json"
+          if [ ! -s "$report" ]; then printf '%s\n' '{"status":"failed"}' > "$report"; fi
+          {
+            status=$(jq -r '.status' "$report")
+            case "$status" in
+              unsupported|ambiguous) printf '## Needs a layout mapping\n' ;;
+              invalid) printf '## Contribution data needs a correction\n' ;;
+              ready|standard) printf '## Ready for review\n' ;;
+              *) printf '## Conversion check failed\n' ;;
+            esac
+            printf '\n'
+            jq -r '(.details // "")[0:12000] | split("\n")[] | "    " + .' "$report"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload feedback for the PR comment
+        if: always() && !cancelled() && steps.contribution.outputs.found == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: structured-review-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/structured-review.json
+          if-no-files-found: error
+          retention-days: 3

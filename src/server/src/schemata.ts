@@ -1,6 +1,35 @@
 import { z } from 'zod';
 
 export const nonEmptyString = z.string().min(1);
+export const submissionIdAvailabilityQuerySchema = z.object({
+  id: z
+    .string()
+    .min(5)
+    .max(128)
+    .regex(/^[a-z0-9-]+$/i),
+});
+export type SubmissionIdAvailabilityQuery = z.infer<
+  typeof submissionIdAvailabilityQuerySchema
+>;
+export const submissionIdAvailabilityResponseSchema =
+  submissionIdAvailabilityQuerySchema.extend({
+    available: z.boolean(),
+  });
+export type SubmissionIdAvailabilityResponse = z.infer<
+  typeof submissionIdAvailabilityResponseSchema
+>;
+export const submissionReferenceSchema = z.object({
+  ref: nonEmptyString,
+  object: z.object({ sha: nonEmptyString }),
+});
+export const submissionRecordSchema = z.object({
+  type: z.literal('file'),
+  path: nonEmptyString,
+});
+export const githubReadinessReferenceSchema = z.object({
+  ref: z.literal('refs/heads/main'),
+  object: z.object({ type: z.literal('commit'), sha: nonEmptyString }),
+});
 export const importPayloadSchema = z.object({
   archiveItems: z.array(nonEmptyString).min(1),
   authorGithubUsername: z.string().optional(),
@@ -27,24 +56,58 @@ export const importPayloadSchema = z.object({
 
 export type ImportPayload = z.infer<typeof importPayloadSchema>;
 
-export const projectCreatePayloadSchema = z.object({
-  id: nonEmptyString.regex(/^[a-z0-9-]+$/i),
-  isHandwritten: z.boolean(),
-  location: z.tuple([
-    z.number().min(-90).max(90),
-    z.number().min(-180).max(180),
-  ]),
-  sources: z.array(z.string()),
-  tableLocale: z.enum(['pl', 'ru', 'uk']),
-  title: nonEmptyString,
-  type: z.string().optional(),
-  yearsRange: z.union([
-    z.tuple([z.number(), z.number()]),
-    z.tuple([z.number()]),
-  ]),
+export const githubWorkflowDispatchExceptionSchema = z.object({
+  message: z.unknown().optional(),
+  response: z.unknown().optional(),
+  status: z.unknown().optional(),
 });
 
-export type ProjectCreatePayload = z.infer<typeof projectCreatePayloadSchema>;
+export type GithubWorkflowDispatchException = z.infer<
+  typeof githubWorkflowDispatchExceptionSchema
+>;
+
+export const githubWorkflowDispatchResponseSchema = z.object({
+  data: z.unknown().optional(),
+  headers: z.unknown().optional(),
+  status: z.unknown().optional(),
+});
+
+export type GithubWorkflowDispatchResponse = z.infer<
+  typeof githubWorkflowDispatchResponseSchema
+>;
+
+export const githubWorkflowDispatchResponseHeadersSchema = z.record(
+  z.string(),
+  z.unknown(),
+);
+
+export type GithubWorkflowDispatchResponseHeaders = z.infer<
+  typeof githubWorkflowDispatchResponseHeadersSchema
+>;
+
+export const githubWorkflowDispatchHttpStatusSchema = z
+  .number()
+  .int()
+  .min(100)
+  .max(599);
+
+export type GithubWorkflowDispatchHttpStatus = z.infer<
+  typeof githubWorkflowDispatchHttpStatusSchema
+>;
+
+export const githubWorkflowDispatchResponseMessageSchema = z.object({
+  message: z.string().trim().min(1),
+});
+
+export type GithubWorkflowDispatchResponseMessage = z.infer<
+  typeof githubWorkflowDispatchResponseMessageSchema
+>;
+
+export const githubWorkflowDispatchRequestIdSchema = z.string().min(1).max(128);
+
+export type GithubWorkflowDispatchRequestId = z.infer<
+  typeof githubWorkflowDispatchRequestIdSchema
+>;
 
 export const turnstilePayloadSchema = z.object({
   turnstileToken: nonEmptyString.optional(),
@@ -185,3 +248,39 @@ export const karmaLookupResponseSchema = z.object({
 });
 
 export type KarmaLookupResponse = z.infer<typeof karmaLookupResponseSchema>;
+
+export const emailVisibilitySchema = z.strictObject({
+  show_email: z.boolean(),
+});
+
+export const emailVisibilityUpdateResponseSchema = z.strictObject({
+  rebuild_status: z.enum(['queued', 'dispatch_failed']),
+  show_email: z.boolean(),
+});
+
+export const emailVisibilityPolicyResponseSchema = z.strictObject({
+  suppressed_emails: z.array(z.email()),
+});
+
+export type EmailVisibility = z.infer<typeof emailVisibilitySchema>;
+export type EmailVisibilityUpdateResponse = z.infer<
+  typeof emailVisibilityUpdateResponseSchema
+>;
+export type EmailVisibilityPolicyResponse = z.infer<
+  typeof emailVisibilityPolicyResponseSchema
+>;
+
+export {
+  type ProjectCreatePayload,
+  projectCreatePayloadSchema,
+} from './schemas/project-create.js';
+export {
+  structuredMeiliErrorSchema,
+  structuredMeiliFacetsSchema,
+  structuredMeiliResultSchema,
+  structuredMeiliSchema,
+  structuredSearchFields,
+  type StructuredSearchQuery,
+  structuredSearchQuerySchema,
+  structuredTablesSchema,
+} from './schemas/structured-search.js';

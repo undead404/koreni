@@ -15,6 +15,21 @@ const rateLimiterApiKey = new RateLimiterMemory({
   duration: 60 * 60,
 });
 
+const structuredSearchLimiter = new RateLimiterMemory({ points: 180, duration: 60 });
+const localAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+
+export const structuredSearchRateLimitMiddleware = createMiddleware(async (c, next) => {
+  const remote = getConnInfo(c).remote.address ?? 'unknown';
+  const forwarded = localAddresses.has(remote) ? c.req.header('x-real-ip') : undefined;
+  try {
+    await structuredSearchLimiter.consume(forwarded || remote);
+  } catch {
+    c.header('Retry-After', '60');
+    return c.json({ error: 'Забагато запитів. Зачекайте хвилину й спробуйте знову.' }, 429);
+  }
+  await next();
+});
+
 export const rateLimitMiddleware = createMiddleware(
   async (c: Context, next: Next) => {
     try {

@@ -2,6 +2,22 @@
   width: 100%;
 }
 
+.fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fields:disabled {
+  opacity: 0.5;
+}
+
+.availability {
+  margin-bottom: 1rem;
+  color: var(--foreground);
+}
+
 .header {
   margin-bottom: 2.5rem; /* mb-10 */
 }
@@ -19,14 +35,6 @@
   font-size: 0.875rem; /* text-sm */
   line-height: 1.625; /* leading-relaxed */
   color: var(--muted-foreground); /* text-muted-foreground */
-}
-
-.stageMessage {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--primary);
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 .inputError {
@@ -51,15 +59,4 @@
 .container select:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.5;
-  }
 }

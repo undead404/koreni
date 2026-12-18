@@ -1,15 +1,8 @@
 import { uniqBy } from 'es-toolkit';
 
-import combinedPoints from './map-points';
+import { sourceLocations } from './map-points';
 
-const knownLocations = uniqBy(
-  combinedPoints.flatMap((point) =>
-    point.linkedRecords.map((record) => ({
-      coordinates: point.coordinates,
-      title: record.title,
-    })),
-  ),
-  (point) => point.coordinates.join(','),
-);
+const knownLocations = uniqBy(sourceLocations, (point) => point.coordinates.join(','))
+  .map(({ coordinates, title }) => ({ coordinates, title }));
 
 export default knownLocations;

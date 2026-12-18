@@ -1,17 +1,18 @@
 # AI Coding Conventions
 
-## 1. Architecture & Next.js 15 Constraints
+## 1. Next.js App Router
 
 - **App Router Paradigm**: Default absolutely to React Server Components (RSC).
 - **Client Components**: Add the `'use client'` directive at the very top of the file ONLY if the component requires `useState`, `useEffect`, `useSearchParams`, DOM APIs, or interactive event listeners.
 - **Data Fetching**: Execute data fetching asynchronously within Server Components (`async function Page()`). Never fetch data in Client Components unless explicitly instructed.
-- **Async Params**: In Next.js 15, `params` and `searchParams` in pages/layouts are asynchronous. Always `await` them before destructuring or reading.
+- **Async Params**: Await `params` and `searchParams` before reading them in pages. Await `params` in layouts.
 
 ## 2. TypeScript & Type Definitions
 
 - **Strict Typing**: Never use `any`. Define explicit interfaces or types for all variables, function parameters, and return values.
 - **Component Props**: Name prop interfaces explicitly as `[ComponentName]Properties` (e.g., `ArchiveItemProperties`). Avoid inline typing for anything more complex than a single primitive.
 - **Zod Schemas**: Define validation in `src/**/schemas/` or `schemata.ts`. Always export inferred types alongside the schema using `export type X = z.infer<typeof XSchema>`.
+- Keep runtime imports from the Hono workspace limited to explicitly allowed browser-safe modules. Import the project creation schema directly from `@/server/src/schemas/project-create` and keep that module independent of the API's runtime code.
 - Never use `as` or other type assertions in TypeScript, except for `as unknown` when necessary. All uncertain values must be parsed with Zod.
 
 ## 3. File Structure & Naming Rules

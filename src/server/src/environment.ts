@@ -9,6 +9,7 @@ dotenv.config();
 const environmentSchema = z.object({
   BUGSNAG_API_API_KEY: nonEmptyString.optional(),
   BUILD_REVISION: nonEmptyString.optional().default('development'),
+  EMAIL_VISIBILITY_SYNC_TOKEN: nonEmptyString.optional(),
   GITHUB_REPO: nonEmptyString,
   GITHUB_TOKEN: nonEmptyString,
   KARMA_DATA_ROOT: nonEmptyString.optional(),
@@ -32,6 +33,8 @@ const environmentSchema = z.object({
   PORT: z.string().optional().default('4000'),
   POSTHOG_KEY: nonEmptyString,
   POSTHOG_HOST: nonEmptyString,
+  STRUCTURED_SEARCH_PORT: z.coerce.number().int().min(1024).max(65_535).default(7700),
+  STRUCTURED_SEARCH_READ_KEY: nonEmptyString.optional(),
   TURNSTILE_SECRET_KEY: nonEmptyString,
   TURSO_DATABASE_URL: z.string().default('file:local.db'),
   TURSO_DATABASE_TOKEN: nonEmptyString.optional(),
@@ -53,6 +56,7 @@ const environmentSchema = z.object({
 const environment = environmentSchema.parse({
   BUGSNAG_API_API_KEY: process.env.BUGSNAG_API_API_KEY,
   BUILD_REVISION: process.env.BUILD_REVISION,
+  EMAIL_VISIBILITY_SYNC_TOKEN: process.env.EMAIL_VISIBILITY_SYNC_TOKEN,
   GITHUB_REPO: process.env.GITHUB_REPO,
   GITHUB_TOKEN: process.env.GITHUB_TOKEN,
   KARMA_DATA_ROOT: process.env.KARMA_DATA_ROOT,
@@ -68,6 +72,8 @@ const environment = environmentSchema.parse({
   PORT: process.env.PORT,
   POSTHOG_KEY: process.env.POSTHOG_KEY,
   POSTHOG_HOST: process.env.POSTHOG_HOST,
+  STRUCTURED_SEARCH_PORT: process.env.STRUCTURED_SEARCH_PORT || undefined,
+  STRUCTURED_SEARCH_READ_KEY: process.env.STRUCTURED_SEARCH_READ_KEY || undefined,
   TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
   TURSO_DATABASE_URL: process.env.TURSO_DATABASE_URL,
   TURSO_DATABASE_TOKEN: process.env.TURSO_DATABASE_TOKEN,

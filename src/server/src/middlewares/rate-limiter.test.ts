@@ -1,12 +1,13 @@
 import { Hono } from 'hono';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { rateLimitMiddleware } from './rate-limiter.js';
+import { rateLimitMiddleware, structuredSearchRateLimitMiddleware } from './rate-limiter.js';
 
-const { mockConsumeIp, mockConsumeApiKey } = vi.hoisted(() => {
+const { mockConsumeIp, mockConsumeApiKey, mockConsumeSearch } = vi.hoisted(() => {
   return {
     mockConsumeIp: vi.fn().mockResolvedValue({}),
     mockConsumeApiKey: vi.fn().mockResolvedValue({}),
+    mockConsumeSearch: vi.fn().mockResolvedValue({}),
   };
 });
 
@@ -20,9 +21,7 @@ vi.mock('rate-limiter-flexible', () => {
           consume: mockConsumeIp,
         };
       }
-      return {
-        consume: mockConsumeApiKey,
-      };
+      return { consume: instancesCreated === 2 ? mockConsumeApiKey : mockConsumeSearch };
     }),
   };
 });
@@ -111,5 +110,21 @@ describe('rateLimitMiddleware', () => {
     expect(await response.json()).toEqual({
       error: 'Too many requests. Please try again later.',
     });
+  });
+
+  it('uses an independent IP quota for live search even when a key header is supplied', async () => {
+    const search = new Hono();
+    search.post('/search', structuredSearchRateLimitMiddleware, (c) => c.json({ success: true }));
+    mockConsumeSearch.mockRejectedValueOnce(new Error('Rate Limit Exceeded'));
+
+    const response = await search.request('/search', {
+      method: 'POST', headers: { 'x-real-ip': '203.0.113.195', 'x-api-key': 'supplied-key' },
+    });
+
+    expect(response.status).toBe(429);
+    expect(response.headers.get('Retry-After')).toBe('60');
+    expect(mockConsumeSearch).toHaveBeenCalledWith('203.0.113.195');
+    expect(mockConsumeIp).not.toHaveBeenCalled();
+    expect(mockConsumeApiKey).not.toHaveBeenCalled();
   });
 });

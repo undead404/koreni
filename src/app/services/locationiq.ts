@@ -1,4 +1,3 @@
-import { debounce } from 'es-toolkit/compat';
 import posthog from 'posthog-js';
 import { z } from 'zod';
 
@@ -25,12 +24,16 @@ const errorResponseSchema = z.object({
 
 const options = { method: 'GET', headers: { accept: 'application/json' } };
 
-async function autocompleteBounced(
+export function isLocationIqConfigured() {
+  return Boolean(environment.NEXT_PUBLIC_LOCATIONIQ_KEY.trim());
+}
+
+export async function autocomplete(
   query: string,
   abortController: AbortController,
 ) {
   try {
-    if (!environment.NEXT_PUBLIC_LOCATIONIQ_KEY) {
+    if (!isLocationIqConfigured()) {
       return;
     }
     const response = await fetch(
@@ -39,6 +42,7 @@ async function autocompleteBounced(
       )}&limit=5&format=json`,
       { ...options, signal: abortController.signal },
     );
+    if (response.status === 404) return [];
     if (!response.ok) {
       const errorData = (await response.json()) as unknown;
       const errorResponse = errorResponseSchema.safeParse(errorData);
@@ -52,7 +56,7 @@ async function autocompleteBounced(
     const autocompleteData = locationiqAutocompleteResponseSchema.parse(data);
     return autocompleteData;
   } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') {
+    if (abortController.signal.aborted || (error instanceof Error && error.name === 'AbortError')) {
       return;
     }
     initBugsnag().notify(error as Error);
@@ -60,8 +64,6 @@ async function autocompleteBounced(
     return;
   }
 }
-
-export const autocomplete = debounce(autocompleteBounced, 500);
 
 export async function reverseGeocode(
   coordinates: [number, number],

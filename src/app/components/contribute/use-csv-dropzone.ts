@@ -4,7 +4,6 @@ import { usePostHog } from 'posthog-js/react';
 import {
   type ChangeEvent,
   type DragEvent,
-  type KeyboardEvent,
   useCallback,
   useEffect,
   useRef,
@@ -34,7 +33,6 @@ export interface UseCsvDropzoneResult {
   handleDragLeave: (event: DragEvent<HTMLDivElement>) => void;
   handleDragOver: (event: DragEvent<HTMLDivElement>) => void;
   handleDrop: (event: DragEvent<HTMLDivElement>) => void;
-  handleKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
   handleRemove: () => void;
   parseError: string | null;
   parsedFile: ParsedFile | null;
@@ -92,11 +90,45 @@ export function useCsvDropzone(): UseCsvDropzoneResult {
       try {
         const data = await parseCsvToTuples(file);
 
+        const headers = data[0] ?? [];
+        let columnCount = headers.length;
+        for (const row of data) {
+          columnCount = Math.max(columnCount, row.length);
+        }
+
         if (
-          data.length > 0 &&
-          data[0].some((header) => !header || !header.trim())
-        )
-          throw new Error('EMPTY_HEADER');
+          columnCount > headers.length ||
+          headers.some((header) => !header.trim())
+        ) {
+          if (
+            !globalThis.confirm(
+              'Виявлено колонки без заголовків. Додати до них автоматичні заголовки?',
+            )
+          ) {
+            setValue('table', null);
+            setState('error-parse');
+            setParseError(
+              'Додайте заголовки до всіх колонок і оберіть файл повторно.',
+            );
+            return;
+          }
+
+          const usedHeaders = new Set(headers.map((header) => header.trim()));
+          data[0] = Array.from({ length: columnCount }, (_, index) => {
+            const header = headers.at(index);
+            if (header?.trim()) return header;
+
+            const base = `Колонка ${index + 1}`;
+            let name = base;
+            let suffix = 2;
+            while (usedHeaders.has(name)) {
+              name = `${base} (${suffix})`;
+              suffix += 1;
+            }
+            usedHeaders.add(name);
+            return name;
+          });
+        }
 
         setTableData(data);
         setParsedFile({ name: file.name, size: file.size });
@@ -107,19 +139,14 @@ export function useCsvDropzone(): UseCsvDropzoneResult {
         setValue('table', null);
         setState('error-parse');
 
-        if (error instanceof Error) {
-          if (error.message === 'EMPTY_HEADER') {
-            setParseError(
-              'Таблиця містить колонки без заголовків. Будь ласка, додайте заголовки до всіх колонок.',
-            );
-            return;
-          }
-          if (error.message.includes('Invalid byte sequence detected')) {
-            setParseError(
-              'Таблиця містить некоректне кодування символів. Будь ласка, експортуйте таблицю у форматі CSV з кодуванням UTF-8.',
-            );
-            return;
-          }
+        if (
+          error instanceof Error &&
+          error.message.includes('Invalid byte sequence detected')
+        ) {
+          setParseError(
+            'Таблиця містить некоректне кодування символів. Будь ласка, експортуйте таблицю у форматі CSV з кодуванням UTF-8.',
+          );
+          return;
         }
 
         setParseError('Помилка при читанні файлу.');
@@ -200,24 +227,6 @@ export function useCsvDropzone(): UseCsvDropzoneResult {
     [posthog, processFile, handleRemove],
   );
 
-  const handleClick = useCallback(() => {
-    if (state === 'uploading') return;
-    if (state === 'success') return;
-    inputReference.current?.click();
-  }, [state]);
-
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>) => {
-      if (!(event.key === 'Enter' || event.key === ' ')) {
-        return;
-      }
-
-      event.preventDefault();
-      handleClick();
-    },
-    [handleClick],
-  );
-
   /*
   ── Cancel handler ──
   */
@@ -249,7 +258,6 @@ export function useCsvDropzone(): UseCsvDropzoneResult {
     handleDragLeave,
     handleDragOver,
     handleDrop,
-    handleKeyDown,
     handleRemove,
     parseError,
     parsedFile,

@@ -149,6 +149,25 @@ export default [
     },
   },
   {
+    files: ['src/{app,shared}/**/*.{js,jsx,mjs,ts,tsx}'],
+    name: 'Next.js and shared code imports',
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: String.raw`^(?:@/|(?:\.\./)+)server(?:$|/(?!src/schemas/project-create$))`,
+              allowTypeImports: true,
+              message:
+                'Use a browser-safe contract module for shared runtime code.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.{jsx,tsx}'],
     name: 'NextJS + React code',
     ...pluginReact.configs.flat.recommended,
@@ -240,6 +259,7 @@ export default [
     },
     rules: {
       ...vitest.configs.recommended.rules,
+      'max-lines': 'off',
       '@next/next/no-img-element': 'off',
       '@typescript-eslint/consistent-type-assertions': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
