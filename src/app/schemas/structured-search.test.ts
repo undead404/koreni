@@ -4,8 +4,13 @@ import { readStructuredAttributes } from './structured-search';
 
 describe('structured attributes', () => {
   it('preserves contributed column labels and text', () => {
-    expect(readStructuredAttributes('{"Аркуш":"27зв","Примітка":"Два\nрядки"}'.replace('\n', String.raw`\n`)))
-      .toStrictEqual([['Аркуш', '27зв'], ['Примітка', 'Два\nрядки']]);
+    const attributes = JSON.stringify({
+      Аркуш: '27зв',
+      Примітка: 'Текст\nу трьох\nрядках',
+    });
+
+    expect(readStructuredAttributes(attributes))
+      .toStrictEqual([['Аркуш', '27зв'], ['Примітка', 'Текст\nу трьох\nрядках']]);
   });
 
   it('ignores malformed attribute data', () => {
