@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import environment from '../environment';
 import {
@@ -8,6 +8,7 @@ import {
   type StructuredSearchResponse,
   structuredSearchResponseSchema,
 } from '../schemas/structured-search';
+import type { SourceLocation } from '../services/map-points';
 
 import { translateQuery } from './translate-query';
 
@@ -27,6 +28,8 @@ export type SearchFilter = Exclude<SearchControl, 'query' | 'year_from' | 'year_
 const controls = Object.keys(defaults).filter((key): key is SearchControl => Object.hasOwn(defaults, key));
 const unavailable = 'Пошук тимчасово недоступний.';
 const debounceMs = 400;
+const radians = Math.PI / 180;
+const titles = new Intl.Collator('uk-UA');
 
 interface SearchRequest {
   draft: SearchDraft;
@@ -80,6 +83,13 @@ function normalizedDraft(draft: SearchDraft, applied: SearchDraft) {
   return { ...draft, query: draft.query.trim(), near, radius: near ? radius : defaults.radius };
 }
 
+function distanceKm([lat, lng]: [number, number], [tableLat, tableLng]: [number, number]) {
+  const latitude = Math.sin((tableLat - lat) * radians / 2);
+  const longitude = Math.sin((tableLng - lng) * radians / 2);
+  const arc = latitude ** 2 + Math.cos(lat * radians) * Math.cos(tableLat * radians) * longitude ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(Math.min(1, arc)));
+}
+
 async function fetchSearch({ draft, page }: SearchRequest, signal: AbortSignal) {
   const url = new URL('/api/mentions-lab-7k4p/search', environment.NEXT_PUBLIC_API_SITE || globalThis.location.origin);
   const center = structuredSearchCenterSchema.safeParse(draft.near);
@@ -112,11 +122,12 @@ async function fetchSearch({ draft, page }: SearchRequest, signal: AbortSignal) 
   return structuredSearchResponseSchema.parse(data);
 }
 
-export function useStructuredSearch(initialParameters: string) {
+export function useStructuredSearch(initialParameters: string, sourceLocations: SourceLocation[]) {
   const [request, setRequest] = useState(() => readSearch(initialParameters));
   const [draft, setDraft] = useState(request.draft);
   const [outcome, setOutcome] = useState<SearchOutcome>();
   const [hasValidatedRadius, setHasValidatedRadius] = useState(false);
+  const [removedTable, setRemovedTable] = useState<string>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const inFlight = useRef<AbortController>(undefined);
 
@@ -128,6 +139,7 @@ export function useStructuredSearch(initialParameters: string) {
       setDraft(next.draft);
       setRequest(next);
       setHasValidatedRadius(false);
+      setRemovedTable(undefined);
     }
     globalThis.addEventListener('popstate', restoreSearch);
     return () => {
@@ -154,8 +166,20 @@ export function useStructuredSearch(initialParameters: string) {
     return () => { controller.abort(); };
   }, [request]);
 
-  function commit(next: SearchDraft, page = 1, mode: 'replace' | 'push' = 'replace', shouldRetry = false) {
+  function commit(candidate: SearchDraft, page = 1, mode: 'replace' | 'push' = 'replace', shouldRetry = false) {
     clearTimeout(timer.current);
+    let next = candidate;
+    const hasChangedArea = next.near !== request.draft.near || Number(next.radius) !== Number(request.draft.radius);
+    if (hasChangedArea || next.table_id !== request.draft.table_id) setRemovedTable(undefined);
+    if (hasChangedArea && next.near && next.table_id) {
+      const center = structuredSearchCenterSchema.safeParse(next.near);
+      const table = sourceLocations.find(({ id }) => id === candidate.table_id);
+      if (table && center.success && distanceKm(center.data, table.coordinates) > Number(next.radius)) {
+        next = { ...next, table_id: '' };
+        setDraft((current) => ({ ...current, table_id: '' }));
+        setRemovedTable(table.title);
+      }
+    }
     const url = new URL(globalThis.location.href);
     for (const key of controls) {
       if (next[key] === defaults[key]) url.searchParams.delete(key);
@@ -208,10 +232,18 @@ export function useStructuredSearch(initialParameters: string) {
   const validation = validateYears(draft);
   const normalized = normalizedDraft(draft, request.draft);
   const radiusMeters = normalized.near && normalized.near === draft.near ? Number(normalized.radius) * 1000 : undefined;
+  const nearbyTables = useMemo(() => {
+    const center = structuredSearchCenterSchema.safeParse(draft.near);
+    if (radiusMeters === undefined || !center.success) return [];
+    return sourceLocations.map((table) => ({ table, distance: distanceKm(center.data, table.coordinates) }))
+      .filter(({ distance }) => distance * 1000 <= radiusMeters)
+      .toSorted((left, right) => left.distance - right.distance || titles.compare(left.table.title, right.table.title))
+      .map(({ table }) => table);
+  }, [draft.near, radiusMeters, sourceLocations]);
   const hasDraftChanges = controls.some((key) => normalized[key] !== request.draft[key]);
   const hasQuery = Boolean(normalized.query);
   return {
-    draft, applied: request.draft, change, clearFilters, validation, radiusMeters, hasQuery,
+    draft, applied: request.draft, change, clearFilters, validation, radiusMeters, hasQuery, nearbyTables, removedTable,
     showRadiusError: Boolean(draft.near) && hasValidatedRadius && isInvalidRadius(draft),
     validateRadius: () => { setHasValidatedRadius(true); },
     result: hasQuery && request.draft.query ? outcome?.result : undefined,

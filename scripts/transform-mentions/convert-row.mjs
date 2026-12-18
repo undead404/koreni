@@ -4,6 +4,8 @@ const unknown = /^(?:[?—–.\u{2D}]+|н\/?д|н\/?в|невідомо|неиз
 const confessionHeading = /^(?:(?:духовные|крестьяне|отставные солдаты|военные поселяне|дворяне|государственные крестьяне)(?: (?:и их домашние|с их домашними))?|(?:их )?домашние|итого(?: .+)?|дети их|дочери их|сыны их|всего(?: .+)?)\.?$/iu;
 const nameWord = /^[\p{L}\p{M}][\p{L}\p{M}'’.\-?]*$/u;
 const patronymic = /(?:ович|евич|їч|йович|ич|овна|евна|івна|ївна|ична|ович[ауе]|евич[ауе]|овн[ыуе]|евн[ыуе]|ев|ов|ева|ова|ин|ина|ів)$/iu;
+const declarantPatronymic = /(?:ич|іч|їч|овна|евна|івна|ївна|ична)\??$/iu;
+const unnamedDeclarant = /^(?:вдов[аеи]|вдов[еі]ць|вдова\s*\(не заміжня\)|не\s*заміжня|заміжня|(?:не)?одружен(?:а|ий)|дівиця|батько|мати|чоловік|дружина)[.!?]?$/iu;
 const kinshipPrefix = /^(?:(?:первая|вторая|второбрачная|первобрачная) )?(?:жена|дочь|дщерь|сын|дочери|сыны|дети|брат|сестра|мать|племянник|племянница|внук|внучка|зять|невестка)(?:\s+(?:его|их|ея|её|ее|обоих|ихъ|ево|единокровный|родной))?(?=\s|$)/iu;
 const officePrefix = /^(?:(?:приходск(?:ий|ой)|указн(?:ый|ой)|заштатный)\s+)?(?:священникъ?|псаломщикъ?|дьяч[ео]къ?|диаконъ?|дьяконъ?|пономар[ьъ]?|протоиерей|пресвитеръ?|дворникъ?|сотникъ?|овчаръ?|пасечникъ?|графъ?)(?=\s|$)/iu;
 const roleAliases = new Map([
@@ -86,6 +88,18 @@ function fromParts(words, order) {
 function parseName(value, mode, order) {
   if (!isNameText(value)) return null;
   if (mode === 'free-name' || mode === 'written-name') return { unresolvedName: true };
+  if (mode === 'declarant-name') {
+    if (unnamedDeclarant.test(value)) return null;
+    const words = value.split(/\s+/u);
+    if (words.some((word) => !nameWord.test(word))) return { unresolvedName: true };
+    if (order === 'surname-first' && words.length === 2) return fromParts(words, order);
+    const patronymicIndex = order === 'surname-first' ? 2 : 1;
+    const otherIndex = patronymicIndex === 1 ? 2 : 1;
+    if (words.length === 3 && declarantPatronymic.test(words[patronymicIndex]) && !declarantPatronymic.test(words[otherIndex])) {
+      return fromParts(words, order);
+    }
+    return { unresolvedName: true };
+  }
   if (mode === 'case-title') {
     const prosecution = /(?:по обвинению|по делу о привлечении|в отношении)\s+([\p{L}'’-]+)\s+([\p{L}'’-]+)\s+([\p{L}'’-]+)/iu.exec(value);
     if (!prosecution || !/(?:ич[ау]|ич|овн[уы]|евн[уы]|овна|евна)$/iu.test(prosecution[3])) return null;
@@ -224,7 +238,8 @@ export function createConverter(header, mapping, tableId) {
       }
       let rawRole = find(fields.role);
       const found = [surname, given, middle];
-      const parsed = combined.value ? parseName(combined.value, person.combinedMode ?? 'standard', person.nameOrder ?? 'surname-first') : null;
+      const nameOrder = person.nameOrderByTable?.[tableId] ?? person.nameOrder ?? 'surname-first';
+      const parsed = combined.value ? parseName(combined.value, person.combinedMode ?? 'standard', nameOrder) : null;
       const name = {
         surname: isNameText(surname.value) ? surname.value : parsed?.surname ?? null,
         given_name: isNameText(given.value) ? given.value : parsed?.given_name ?? null,
@@ -237,14 +252,16 @@ export function createConverter(header, mapping, tableId) {
         name.surname = null;
       }
       if (!Object.values(name).some(Boolean) && !parsed?.unresolvedName) continue;
-      const relationship = person.primary ?
+      const assignedRelationship = find(fields.relationship);
+      const relationship = assignedRelationship.value ?? (person.primary ?
         localRelationship.value ?? polishRelationship ?? parsed?.relationship ?? kinshipPrefix.exec(rawRole.value ?? '')?.[0] ?? null :
-        parsed?.relationship ?? null;
+        parsed?.relationship ?? null);
       const fallbackRole = eventType && /^(?:смерть|поховання|захоронение|погребение|death|burial)$/iu.test(eventType) ? 'померла особа' : null;
       const personRole = normalizeRole(rawRole.value ?? parsed?.role ?? person.role ?? relationship ?? fallbackRole);
       const consumed = new Set(found.flatMap(({ column, value }, index) =>
         value && Object.values(name)[index] === value ? [column] : []));
       if (rawRole.column !== undefined && personRole === rawRole.value) consumed.add(rawRole.column);
+      if (assignedRelationship.column !== undefined) consumed.add(assignedRelationship.column);
       candidates.push({ person, name, role: personRole, relationship, consumed, status: parsed?.unresolvedName && !Object.values(name).some(Boolean) ? 'name-as-written' : null });
     }
 

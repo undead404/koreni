@@ -63,8 +63,8 @@ describe('unlisted structured search', () => {
       return HttpResponse.json(response);
     }));
     render(<StructuredSearch knownLocations={[
-      { title: 'Львів 1901 – метрична книга', coordinates: [49.84, 24.03] },
-      { title: 'Київ 1905 – метрична книга', coordinates: [50.45, 30.52] },
+      { id: 'lviv', title: 'Львів 1901 – метрична книга', coordinates: [49.84, 24.03] },
+      { id: 'kyiv', title: 'Київ 1905 – метрична книга', coordinates: [50.45, 30.52] },
     ]} />);
     openFilters();
 
@@ -99,6 +99,84 @@ describe('unlisted structured search', () => {
     await waitFor(() => {
       expect(requests.at(-1)).toStrictEqual({ ...koval, geo: { lat: 50.45, lng: 30.52, radiusKm: 50 }, page: 1 });
     });
+  });
+
+  it('lets users choose nearby tables before searching and clears a table when a valid radius excludes it', async () => {
+    environment.NEXT_PUBLIC_LOCATIONIQ_KEY = '';
+    const requests: unknown[] = [];
+    server.use(http.post(endpoint, async ({ request }) => {
+      requests.push(await request.json());
+      return HttpResponse.json(blank);
+    }));
+    render(<StructuredSearch knownLocations={[
+      { id: 'far', title: 'Вінниця, смерті', coordinates: [49.2, 28.4] },
+      { id: 'near', title: 'Шаргород, шлюби', coordinates: [48.75, 28.08] },
+      { id: 'middle', title: 'Клекотина, народження', coordinates: [48.95, 28.08] },
+      { id: 'near-other', title: 'Шаргород, народження', coordinates: [48.75, 28.08] },
+    ]} />);
+    openFilters();
+    const query = screen.getByRole('searchbox');
+    const place = screen.getByRole('combobox', { name: 'Центр пошуку' });
+    const table = screen.getByRole('combobox', { name: 'Таблиця' });
+    expect(table).toBeDisabled();
+    fireEvent.change(place, { target: { value: 'Шаргород' } });
+    fireEvent.click(await screen.findByRole('option', { name: /Шаргород, шлюби/u }));
+
+    expect(query).toHaveAccessibleDescription('Щоб знайти згадки в цій зоні, введіть прізвище, ім’я або інший текст.');
+    expect(table).toBeEnabled();
+    expect(within(table).getAllByRole('option').map((option) => option.textContent)).toStrictEqual([
+      'Усі', 'Шаргород, народження', 'Шаргород, шлюби', 'Клекотина, народження',
+    ]);
+    const tableTitle = screen.getByRole('textbox', { name: 'Фільтр за назвою таблиці' });
+    fireEvent.change(tableTitle, { target: { value: ' КЛЕКОТИНА ' } });
+    expect(within(table).getAllByRole('option').map((option) => option.textContent)).toStrictEqual([
+      'Усі', 'Клекотина, народження',
+    ]);
+    fireEvent.change(table, { target: { value: 'middle' } });
+    await screen.findByRole('button', { name: 'Прибрати фільтр «Таблиця · Клекотина, народження»' });
+    expect(requests).toStrictEqual([]);
+
+    fireEvent.change(tableTitle, { target: { value: '' } });
+    fireEvent.change(query, { target: { value: 'Koval' } });
+    await screen.findByText('Збігів із цими фільтрами немає.');
+    expect(requests).toStrictEqual([{ ...koval, table_id: 'middle', geo: { lat: 48.75, lng: 28.08, radiusKm: 50 }, page: 1 }]);
+    expect(within(table).getByRole('option', { name: 'Шаргород, шлюби' })).toBeInTheDocument();
+
+    const radius = screen.getByLabelText('Радіус');
+    fireEvent.change(radius, { target: { value: '' } });
+    fireEvent.blur(radius);
+    expect(table).toHaveValue('middle');
+    expect(await screen.findByText('Введіть ціле число від 1 до 500.')).toBeVisible();
+    fireEvent.change(radius, { target: { value: '5' } });
+    expect(table).toHaveValue('middle');
+    await screen.findByText('Таблиця «Клекотина, народження» поза зоною пошуку. Фільтр за таблицею скинуто.');
+    await waitFor(() => {
+      expect(requests).toStrictEqual([
+        { ...koval, table_id: 'middle', geo: { lat: 48.75, lng: 28.08, radiusKm: 50 }, page: 1 },
+        { ...koval, geo: { lat: 48.75, lng: 28.08, radiusKm: 5 }, page: 1 },
+      ]);
+    });
+    expect(new URLSearchParams(location.search).has('table_id')).toBe(false);
+  });
+
+  it('keeps a chosen table when removing a shared center and cancels a queued radius change on Back', async () => {
+    environment.NEXT_PUBLIC_LOCATIONIQ_KEY = '';
+    history.replaceState(null, '', path + '?near=48.75%2C28.08&table_id=middle');
+    history.pushState(null, '', location.href);
+    render(<StructuredSearch knownLocations={[
+      { id: 'middle', title: 'Клекотина, народження', coordinates: [48.95, 28.08] },
+    ]} />);
+    // This center has no source table at its exact coordinates.
+    openFilters();
+    const table = screen.getByRole('combobox', { name: 'Таблиця' });
+    expect(table).toHaveValue('middle');
+    const radius = screen.getByLabelText('Радіус');
+    fireEvent.change(radius, { target: { value: '5' } });
+    history.back();
+    await waitFor(() => expect(radius).toHaveValue('50'));
+    fireEvent.click(screen.getByRole('button', { name: 'Очистити місце' }));
+    expect(screen.getByRole('button', { name: 'Прибрати фільтр «Таблиця · Клекотина, народження»' })).toBeVisible();
+    expect(location.search).toBe('?table_id=middle');
   });
 
   it('uses LocationIQ to select a center by keyboard, validates the radius, and clears the filter', async () => {
@@ -232,7 +310,7 @@ describe('unlisted structured search', () => {
       return HttpResponse.json({ display_name: address });
     }));
     render(<StructuredSearch knownLocations={[
-      { title: 'Київ 1905 – метрична книга', coordinates: [50.4500001, 30.5200001] },
+      { id: 'kyiv', title: 'Київ 1905 – метрична книга', coordinates: [50.4500001, 30.5200001] },
     ]} />);
     expect(screen.getByRole('button', { name: 'Прибрати фільтр «Київ 1905 – метрична книга · 10 км»' })).toBeVisible();
     openFilters();
@@ -280,8 +358,8 @@ describe('unlisted structured search', () => {
     expect(location.search).toBe('?query=%D0%A0%D1%83%D0%B4%D0%B8%D1%86%D1%8F&field=note');
     expect(query).toHaveValue('Рудиця ');
     expect(screen.getByText('Заяву зробив Кузьма Рудиця')).toBeInTheDocument();
-    const contextLink = screen.getByRole('link', { name: 'Переглянути в контексті, рядок 2 у таблиці «Кошари»' });
-    expect(contextLink).toHaveTextContent('Переглянути в контексті');
+    const contextLink = screen.getByRole('link', { name: 'Переглянути в таблиці «Кошари», рядок 2' });
+    expect(contextLink).toHaveTextContent('Переглянути в таблиці');
     expect(contextLink).toHaveAttribute('href', '/table/1?show_row=table-2');
     expect(screen.getByText('Інші відомості з рядка').closest('details')).not.toHaveAttribute('open');
   });
@@ -325,6 +403,32 @@ describe('unlisted structured search', () => {
       { ...koval, from: 1910, field: 'surname', page: 1 },
       { ...koval, from: 1910, field: 'surname', table_id: 'table', page: 1 },
     ]);
+  });
+
+  it('shows a declarant as written and links both people to the same source row', async () => {
+    history.replaceState(null, '', path + '?query=Koval');
+    server.use(http.post(endpoint, () => HttpResponse.json({
+      ...response,
+      hits: [
+        ...response.hits,
+        {
+          id: 'declarant', table_id: 'table', source_row: 2, record_kind: 'name_as_written',
+          role: 'заявник', relationship: 'батько',
+          attribute_details: JSON.stringify({ 'ПІБ заявителя': 'Василь Іванович Подбернаго / Подберня?' }),
+        },
+      ],
+      total: 2,
+    })));
+    render(<StructuredSearch knownLocations={[]} />);
+    const declarantHeading = await screen.findByRole('heading', { name: 'Василь Іванович Подбернаго / Подберня?' });
+    const declarant = declarantHeading.closest('article');
+    const deceased = screen.getByRole('heading', { name: 'Коблик Іван' }).closest('article');
+    if (!declarant || !deceased) throw new Error('Missing result card');
+    expect(within(declarant).getByText('заявник')).toBeVisible();
+    expect(within(declarant).getByText('батько')).toBeVisible();
+    expect(within(deceased).queryByText('батько')).not.toBeInTheDocument();
+    const links = screen.getAllByRole('link', { name: 'Переглянути в таблиці «Кошари», рядок 2' });
+    expect(links.map((link) => link.getAttribute('href'))).toStrictEqual(['/table/1?show_row=table-2', '/table/1?show_row=table-2']);
   });
 
   it('removes filters from collapsed controls and resets a filtered empty search without clearing the query', async () => {

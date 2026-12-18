@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { type SubmitEvent, useRef, useState } from 'react';
 
-import type { Location } from '../components/contribute/types';
 import guessPageFromRowId from '../helpers/guess-page-from-row-id';
 import { readStructuredAttributes, type StructuredHit, type StructuredTable } from '../schemas/structured-search';
+import type { SourceLocation } from '../services/map-points';
 
 import GeoFilter from './geo-filter';
 import { useSearchPlaceLabels } from './use-search-place-labels';
@@ -17,7 +17,7 @@ import styles from './structured-search.module.css';
 
 const number = new Intl.NumberFormat('uk-UA');
 const languages = new Map([['uk', 'Українська'], ['pl', 'Польська'], ['ru', 'Російська']]);
-const facets = [['role', 'Роль'], ['locale', 'Мова таблиці'], ['table_id', 'Таблиця']] as const;
+const facets = [['role', 'Роль'], ['locale', 'Мова таблиці']] as const;
 
 interface MentionProperties {
   hit: StructuredHit;
@@ -52,8 +52,8 @@ function Mention({ hit, table }: MentionProperties) {
       <div className={styles.citation}>
         <p>{tableTitle}</p>
         {Boolean(table?.archiveItems.length) && <p>{table?.archiveItems.join(', ')}</p>}
-        <Link href={sourceUrl} prefetch={false} aria-label={`Переглянути в контексті, рядок ${hit.source_row} у таблиці «${tableTitle}»`}>
-          Переглянути в контексті
+        <Link href={sourceUrl} prefetch={false} aria-label={`Переглянути в таблиці «${tableTitle}», рядок ${hit.source_row}`}>
+          Переглянути в таблиці
         </Link>
       </div>
       {attributes.length > 0 && (
@@ -69,20 +69,28 @@ function Mention({ hit, table }: MentionProperties) {
 }
 
 interface StructuredSearchProperties {
-  knownLocations: Location[];
+  knownLocations: SourceLocation[];
 }
 
 export default function StructuredSearch({ knownLocations }: StructuredSearchProperties) {
   const parameters = useSearchParams();
   const {
     draft, applied, change, clearFilters, validation, radiusMeters, showRadiusError, validateRadius,
-    hasQuery, result, tables, error, pending, search, paginate,
-  } = useStructuredSearch(parameters.toString());
+    hasQuery, result, tables, error, pending, search, paginate, nearbyTables, removedTable,
+  } = useStructuredSearch(parameters.toString(), knownLocations);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [tableTitleFilter, setTableTitleFilter] = useState('');
   const { placeLabel, rememberPlace } = useSearchPlaceLabels(draft.near, knownLocations);
   const filterButton = useRef<HTMLButtonElement>(null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
-  const hasFacets = Boolean(result);
+  const hasQueryHint = Boolean(draft.near) && !hasQuery;
+  const titleQuery = tableTitleFilter.trim().toLocaleLowerCase('uk-UA');
+  const tableOptions = draft.near
+    ? new Map(nearbyTables.filter(({ title }) => title.toLocaleLowerCase('uk-UA').includes(titleQuery))
+      .map(({ id, title }) => [id, title]))
+    : new Map(Object.entries(result?.facets.table_id ?? {}).map(([id, count]) => [
+      id, `${tableTitle(id)} (${number.format(count)})`,
+    ]));
 
   const { year_from: yearFrom, year_to: yearTo } = applied;
   let yearsLabel = '';
@@ -97,6 +105,7 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
       const value = applied[name];
       return [name, value ? `${label} · ${facetLabel(name, value)}` : ''];
     }),
+    ['table_id', applied.table_id ? `Таблиця · ${tableTitle(applied.table_id)}` : ''],
     ['near', applied.near ? `${placeLabel(applied.near, 'short')} · ${applied.radius} км` : ''],
   ];
   const activeFilters = filters.filter(([, label]) => label);
@@ -114,9 +123,11 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
   }
 
   function facetLabel(facet: (typeof facets)[number][0], value: string) {
-    if (facet === 'locale') return languages.get(value) ?? value;
-    if (facet === 'table_id') return tables?.[value]?.title ?? value;
-    return value;
+    return facet === 'locale' ? (languages.get(value) ?? value) : value;
+  }
+
+  function tableTitle(id: string) {
+    return tables?.[id]?.title ?? knownLocations.find((table) => table.id === id)?.title ?? id;
   }
 
   function removeFilter(filter?: SearchFilter) {
@@ -132,11 +143,15 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
           <label>
             <span>Пошуковий запит</span>
             <input name="query" type="search" maxLength={200} value={draft.query}
+              aria-describedby={hasQueryHint ? 'structured-query-hint' : undefined}
               onChange={(event) => { change('query', event.currentTarget.value); }}
               placeholder="Коблик або Рудиця" />
           </label>
           <button type="submit" className={styles.submit}>Знайти</button>
         </div>
+        {hasQueryHint && <p className={styles.facetHint} id="structured-query-hint">
+          Щоб знайти згадки в цій зоні, введіть прізвище, ім’я або інший текст.
+        </p>}
         <div className={styles.filterBar}>
           <button type="button" ref={filterButton} className={styles.filterToggle} aria-expanded={filtersOpen}
             aria-controls="structured-filters" aria-labelledby="structured-filter-label" aria-describedby="structured-filter-hint"
@@ -147,6 +162,11 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
           </button>
           {!filtersOpen && validation.message && <p className={styles.message} role="alert">{validation.message}</p>}
         </div>
+        {removedTable && (
+          <p className={styles.facetHint} role="status">
+            Таблиця «{removedTable}» поза зоною пошуку. Фільтр за таблицею скинуто.
+          </p>
+        )}
         {hasFilters && (
           <div className={styles.appliedFilters}>
             <ul aria-label="Застосовані фільтри" className={styles.filterChips}>
@@ -185,8 +205,7 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
             </div>
             {validation.message && <p id="structured-year-error" className={styles.message}>{validation.message}</p>}
           </fieldset>
-          <fieldset className={styles.filterGroup} disabled={!hasFacets}
-            aria-describedby={hasFacets ? undefined : 'structured-facet-hint'}>
+          <fieldset className={styles.filterGroup} aria-describedby={result ? undefined : 'structured-facet-hint'}>
             <legend>Таблиця та роль</legend>
             <div className={styles.tableFilters}>
               {facets.map(([name, label]) => {
@@ -194,7 +213,7 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
                 const current = draft[name];
                 return (
                   <label key={name}>{label}
-                    <select name={name} value={current} disabled={options.size === 0 && !current}
+                    <select name={name} value={current} disabled={!result || (options.size === 0 && !current)}
                       onChange={(event) => { change(name, event.currentTarget.value); }}>
                       <option value="">Усі</option>
                       {current && !options.has(current) && <option value={current}>{facetLabel(name, current)}</option>}
@@ -205,8 +224,37 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
                   </label>
                 );
               })}
+              <div className={styles.tableChoice}>
+                {draft.near && (
+                  <label>Фільтр за назвою таблиці
+                    <input type="text" value={tableTitleFilter}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault();
+                      }}
+                      onChange={(event) => { setTableTitleFilter(event.currentTarget.value); }} />
+                  </label>
+                )}
+                <label>Таблиця
+                  <select name="table_id" value={draft.table_id}
+                    disabled={(!draft.near && !result) || (tableOptions.size === 0 && !draft.table_id)}
+                    onChange={(event) => { change('table_id', event.currentTarget.value); }}>
+                    <option value="">Усі</option>
+                    {draft.table_id && !tableOptions.has(draft.table_id) && (
+                      <option value={draft.table_id}>{tableTitle(draft.table_id)}</option>
+                    )}
+                    {[...tableOptions].map(([id, title]) => <option key={id} value={id}>{title}</option>)}
+                  </select>
+                </label>
+                {draft.near && radiusMeters !== undefined && tableOptions.size === 0 && (
+                  <p className={styles.facetHint} role="status">
+                    {nearbyTables.length > 0 ? 'У цій зоні немає таблиць із такою назвою.' : 'У цій зоні немає таблиць.'}
+                  </p>
+                )}
+              </div>
             </div>
-            {!hasFacets && <p className={styles.facetHint} id="structured-facet-hint">Доступні після пошуку</p>}
+            {!result && <p className={styles.facetHint} id="structured-facet-hint">
+              {draft.near ? 'Роль і мова таблиці доступні після пошуку.' : 'Доступні після пошуку'}
+            </p>}
           </fieldset>
           <GeoFilter
             knownLocations={knownLocations}

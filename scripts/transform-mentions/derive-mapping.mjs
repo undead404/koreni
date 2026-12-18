@@ -99,6 +99,9 @@ const custom = {
 const numberedPeople = new Set(['00c3523ab11d', 'c2b05acc3ce3', '0725e89f9345', '52b42e4eeaea', '95d87a21b2be']);
 const religionGrids = new Set(['36dd9c1ad858','64ff9634e6a6','e3ed7a93fe32','681b054df78c','e6dac38bb2fa']);
 const christeningColumns = /^(?:імена|имена) (?:родившихся|народжених)\.?$/u;
+// In these death registers the relationship column describes the declarant.
+const deathDeclarantLayouts = new Set(['0997c22a7fdb', '1d397f76e6bc']);
+const deceasedAttributes = new Set(['стать', 'звідки', 'соц. стан', 'вік', 'р.н.', 'причина']);
 
 function assignField(object, key, reference) {
   (object[key] ??= []).push(reference);
@@ -112,6 +115,7 @@ export function deriveMapping(id, header, tables) {
   const columns = columnReference(header);
   const names = header.map((value) => normalizedHeader(value));
   const settings = custom[id] ?? {};
+  const hasDeathDeclarant = deathDeclarantLayouts.has(id);
   const main = {};
   const slots = new Map();
   const relationshipColumns = [];
@@ -198,6 +202,10 @@ export function deriveMapping(id, header, tables) {
       addSlot(...assignment, reference);
       continue;
     }
+    if (hasDeathDeclarant && (name === 'піб заявителя' || name === "родинний зв'язок")) {
+      addSlot('заявник', name === 'піб заявителя' ? 'combined' : 'relationship', reference);
+      continue;
+    }
     if (confessionName === reference || settings.combined === name) { assignField(main,'combined',reference); continue; }
     if (settings.surname === name) { assignField(main,'surname',reference); continue; }
     if (role.test(name)) { assignField(main,'role',reference); continue; }
@@ -242,10 +250,21 @@ export function deriveMapping(id, header, tables) {
     return pattern.test(name) ? [columns[position]] : [];
   }))].filter(Boolean));
   const people = slots.values().filter(({ fields }) => fields.surname || fields.given_name || fields.middle_name || fields.combined).toArray();
+  if (hasDeathDeclarant) {
+    Object.assign(slots.get('заявник'), {
+      combinedMode: 'declarant-name',
+      nameOrderByTable: {
+        'DAKheO-259-28-17-Kozachi-Laheri-death': 'given-patronymic-surname',
+        'DAKheO-259-28-18-Kozachi-Laheri-death': 'given-patronymic-surname',
+      },
+    });
+  }
   if (main.given_name || main.surname || main.middle_name || main.combined) {
     people.unshift({
       role: settings.implicitRole ?? (directVoter ? 'виборець' : (birthTemplate || people.some((person) => person.role === 'батько') && tables.every(({ metadata }) => /народж|хрещ/iu.test(metadata.title))) ? 'дитина' : null),
-      fields: main, attributes: [], primary: true,
+      fields: main,
+      attributes: hasDeathDeclarant ? columns.filter((_, index) => deceasedAttributes.has(names[index])) : [],
+      primary: true,
       combinedMode: settings.combinedMode ?? (confessionName ? 'confession' : main.combined && names.includes('name') ? 'free-name' : 'standard'),
       nameOrder: settings.nameOrder ?? 'surname-first',
     });

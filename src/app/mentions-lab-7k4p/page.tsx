@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { sourceLocations } from '../services/known-locations';
+import { sourceLocations } from '../services/map-points';
 
 import StructuredSearch from './structured-search';
 

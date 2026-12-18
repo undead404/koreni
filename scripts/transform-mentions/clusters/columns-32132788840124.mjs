@@ -32,15 +32,36 @@ export const mapping = {
         ],
         "middle_name": [
           "[\"по-батькові\",1]"
-        ],
-        "combined": [
-          "[\"піб заявителя\",1]"
         ]
       },
-      "attributes": [],
+      "attributes": [
+        "[\"стать\",1]",
+        "[\"звідки\",1]",
+        "[\"соц. стан\",1]",
+        "[\"р.н.\",1]",
+        "[\"вік\",1]",
+        "[\"причина\",1]"
+      ],
       "primary": true,
       "combinedMode": "standard",
       "nameOrder": "surname-first"
+    },
+    {
+      "role": "заявник",
+      "fields": {
+        "combined": [
+          "[\"піб заявителя\",1]"
+        ],
+        "relationship": [
+          "[\"родинний зв'язок\",1]"
+        ]
+      },
+      "attributes": [],
+      "combinedMode": "declarant-name",
+      "nameOrderByTable": {
+        "DAKheO-259-28-17-Kozachi-Laheri-death": "given-patronymic-surname",
+        "DAKheO-259-28-18-Kozachi-Laheri-death": "given-patronymic-surname"
+      }
     }
   ],
   "dateColumns": [
@@ -49,9 +70,7 @@ export const mapping = {
     "[\"рік\",1]"
   ],
   "notes": [],
-  "relationshipColumns": [
-    "[\"родинний зв'язок\",1]"
-  ],
+  "relationshipColumns": [],
   "eventColumns": [],
   "polishOccupation": null
 };
