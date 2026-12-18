@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
-import { Toaster } from 'sonner';
 
+import NotificationProvider from './account/notification-provider';
 import CookieBanner from './components/cookie-banner';
 import Footer from './components/footer';
 import Header from './components/header';
+import SharhorootsPrompt from './components/sharhoroots-prompt';
+import SiteControls from './components/site-controls';
 import ErrorBoundary from './providers/error-boundary';
 import NoRussians from './providers/no-russians';
 import { PostHogProvider } from './providers/posthog';
+import UnsavedChangesProvider from './providers/unsaved-changes-provider';
 import environment from './environment';
 
 import './globals.css';
@@ -48,29 +51,34 @@ export default function RootLayout({
     <html lang="uk">
       <body suppressHydrationWarning>
         <ErrorBoundary>
-          <PostHogProvider>
-            <NoRussians />
-            <div className={styles.page}>
-              <Header />
-              <main className={styles.main}>{children}</main>
-              <Footer />
-              <CookieBanner />
-            </div>
-            <Toaster position="bottom-right" richColors />
-          </PostHogProvider>
+          <UnsavedChangesProvider>
+            <PostHogProvider>
+              <NoRussians />
+              <div className={styles.page}>
+                <SiteControls>
+                  <Header />
+                </SiteControls>
+                <main className={styles.main}>{children}</main>
+                <SiteControls>
+                  <Footer />
+                  <CookieBanner />
+                  <SharhorootsPrompt />
+                </SiteControls>
+              </div>
+              <SiteControls>
+                <NotificationProvider />
+              </SiteControls>
+            </PostHogProvider>
+          </UnsavedChangesProvider>
         </ErrorBoundary>
-        <Script
-          src="https://uptime.betterstack.com/widgets/announcement.js"
-          data-id="237385"
-          async
-          type="text/javascript"
-        ></Script>
-        <Script
-          src="https://descriptor-strider-ai.vercel.app/widget.js"
-          data-partner-key="blkch_5dc94a37b758a30568da4b621f056deef5d32c40f66adf442bdbe942d26ce127"
-          data-partner-id="koreni"
-          strategy="afterInteractive"
-        />
+        <SiteControls>
+          <Script
+            src="https://uptime.betterstack.com/widgets/announcement.js"
+            data-id="237385"
+            async
+            type="text/javascript"
+          ></Script>
+        </SiteControls>
       </body>
     </html>
   );

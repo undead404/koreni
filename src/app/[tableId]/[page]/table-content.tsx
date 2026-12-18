@@ -1,20 +1,20 @@
 import Link from 'next/link';
 
+import type { IndexationTable } from '@koreni/shared/schemas/indexation-table';
 import ArchiveItem from '@/app/components/archive-item';
 import Comments from '@/app/components/comments/comments';
 import Details from '@/app/components/details';
-import IndexTable from '@/app/components/index-table';
+import IndexTableWithParameters from '@/app/components/index-table-with-parameters';
 import MapWrapper from '@/app/components/map-wrapper';
 import Pagination from '@/app/components/pagination';
 import SourceLink from '@/app/components/source-link';
 import { PER_PAGE } from '@/app/constants';
 import slugifyUkrainian from '@/app/helpers/slugify-ukrainian';
 import combinedPoints from '@/app/services/map-points';
-import { IndexationTable } from '@/shared/schemas/indexation-table';
 
 import styles from './table-content.module.css';
 
-interface TableContentProperties {
+export interface TableContentProperties {
   tableMetadata: IndexationTable;
   tableData: Record<string, unknown>[];
   page: number;
@@ -90,7 +90,7 @@ export default function TableContent({
             urlBuilder={(p: number) => `/${tableId}/${p}`}
           />
           <div role="region" className={styles.tableContainer}>
-            <IndexTable
+            <IndexTableWithParameters
               data={tableData}
               locale={tableLocale}
               page={page}
@@ -98,8 +98,15 @@ export default function TableContent({
             />
           </div>
         </section>
+        <aside className={styles.researchReminder}>
+          <p>
+            Перш ніж звертатися по допомогу, вивчіть уважно цю індексацію,
+            доступні посилання на джерела й архівні посилання. За можливості
+            пошукайте наведені архівні шифри в Качиному інспекторі.
+          </p>
+        </aside>
       </article>
-      <Comments />
+      <Comments context="indexation" />
       {jsonLd && (
         <script
           type="application/ld+json"

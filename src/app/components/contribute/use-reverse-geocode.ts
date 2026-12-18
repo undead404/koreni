@@ -18,24 +18,28 @@ export function useReverseGeocode(locationValue?: string | null) {
       return;
     }
 
+    const abortController = new AbortController();
     setStatus('loading');
     const timeoutId = setTimeout(() => {
       try {
         const coords = coordinatesStringAsTupleSchema.parse(locationValue);
-        reverseGeocode(coords)
-          .then((result) => {
+        const loadLocation = async () => {
+          try {
+            const result = await reverseGeocode(coords, abortController);
+            if (abortController.signal.aborted) return;
             setLocation(result || locationValue);
             setStatus('idle');
-            return;
-          })
-          .catch((error: unknown) => {
+          } catch (error: unknown) {
+            if (abortController.signal.aborted) return;
             initBugsnag().notify(error as Error);
             posthog.capture('locationiq_reverse_geocode_error', {
               error: error instanceof Error ? error.message : String(error),
             });
             setLocation(locationValue);
             setStatus('error');
-          });
+          }
+        };
+        void loadLocation();
       } catch {
         setLocation(locationValue);
         setStatus('error');
@@ -43,6 +47,7 @@ export function useReverseGeocode(locationValue?: string | null) {
     }, 500);
 
     return () => {
+      abortController.abort();
       clearTimeout(timeoutId);
     };
   }, [locationValue, posthog]);

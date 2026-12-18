@@ -9,9 +9,10 @@ location:
   - 28.876485
 size: 298
 sources: []
-tableFilePath: public/csv/i904-24-206-narodzhennia.csv
+tableFilePath: data/csv/i904-24-206-narodzhennia.csv
 tableLocale: ru
 title: Зеленянка (Крижопільська) – народження, 1916-1923
 yearsRange:
   - 1916
   - 1923
+tableStructure: columns-d4646bae2fa6c9ab

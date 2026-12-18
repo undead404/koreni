@@ -7,7 +7,6 @@
 .yarn/*
 !.yarn/patches
 !.yarn/plugins
-!.yarn/releases
 !.yarn/versions
 
 # testing
@@ -16,6 +15,7 @@
 # next.js
 /.next/
 /out/
+/.email-visibility-policy.json
 
 # production
 /build
@@ -57,3 +57,12 @@ next-env.d.ts
 
 # GitHub App credentials
 gha-creds-*.json
+
+/src/server/local.db
+
+# Reproducible structured search output
+/data/structured/mentions/
+/data/structured/unresolved/
+/data/structured/tables/
+/data/structured/manifest.json
+/data/structured/verification.json

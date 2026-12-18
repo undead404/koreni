@@ -1,7 +1,8 @@
 import type { Graph } from 'schema-dts';
 
-import type { IndexationTable } from '@/shared/schemas/indexation-table';
+import type { IndexationTable } from '@koreni/shared/schemas/indexation-table';
 
+import serializeJsonLd from './helpers/serialize-json-ld';
 import environment from './environment';
 
 export default function JsonLdHome({
@@ -38,6 +39,7 @@ export default function JsonLdHome({
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         potentialAction: {
           '@type': 'SearchAction',
+          // eslint-disable-next-line unicorn/no-incorrect-template-string-interpolation
           target: `${site}/?query={search_term_string}`,
           'query-input': 'required name=search_term_string',
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -73,7 +75,7 @@ export default function JsonLdHome({
           url: `${site}/tables/`,
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } as any,
-        ...(latestDate ? { datePublished: latestDate.toISOString() } : {}),
+        ...(latestDate && { datePublished: latestDate.toISOString() }),
       },
     ],
   };
@@ -81,7 +83,7 @@ export default function JsonLdHome({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(json) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(json) }}
     />
   );
 }

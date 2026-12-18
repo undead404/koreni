@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import _ from 'lodash';
+import { partition } from 'es-toolkit';
 import { usePostHog } from 'posthog-js/react';
 import type { FC } from 'react';
 
@@ -63,32 +63,28 @@ const SearchResults: FC<ResultsProperties> = ({
     const parsed = resultSchema.safeParse(result);
     if (parsed.success) {
       return parsed.data;
-    } else {
-      initBugsnag().notify(
-        new Error('Invalid search result schema'),
-        (event) => {
-          event.addMetadata('searchResult', {
-            search_value: searchValue,
-            result_id: result.document.id,
-            result_title: result.document.title,
-            result_year: result.document.year,
-            validation_errors: parsed.error.issues,
-          });
-        },
-      );
-      posthog.capture('invalid_search_result', {
+    }
+    initBugsnag().notify(new Error('Invalid search result schema'), (event) => {
+      event.addMetadata('searchResult', {
         search_value: searchValue,
         result_id: result.document.id,
         result_title: result.document.title,
         result_year: result.document.year,
+        validation_errors: parsed.error.issues,
       });
+    });
+    posthog.capture('invalid_search_result', {
+      search_value: searchValue,
+      result_id: result.document.id,
+      result_title: result.document.title,
+      result_year: result.document.year,
+    });
 
-      return null;
-    }
+    return null;
   }); // Replace 'any' with inferred schema type if exported
 
   // Separate search results into "strict" and "fuzzy" categories
-  const [strictResults, fuzzyResults] = _.partition(
+  const [strictResults, fuzzyResults] = partition(
     validResults,
     (result) => result?.text_match_info.typo_prefix_score === 0,
   );

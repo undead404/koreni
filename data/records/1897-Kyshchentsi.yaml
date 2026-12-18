@@ -15,4 +15,5 @@ yearsRange:
   - 1897
 authorName: Володимир Цибульський
 authorEmail: unclelado@ukr.net
-tableFilePath: public/csv/1897-Kyshchentsi.csv
+tableFilePath: data/csv/1897-Kyshchentsi.csv
+tableStructure: columns-ffec801d26b3161c

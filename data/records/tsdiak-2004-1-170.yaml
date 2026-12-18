@@ -3,7 +3,7 @@ title: Біловоди 1741 МК
 authorName: Спільнота Cobook
 authorEmail: juralubimuy@gmail.com
 date: 2025-09-05
-tableFilePath: public/csv/bilovody-1741.csv
+tableFilePath: data/csv/bilovody-1741.csv
 archiveItems:
   - ЦДІАК-2004-1-170
 location:
@@ -16,3 +16,4 @@ yearsRange:
   - 1741
 sources:
   - https://docs.google.com/document/d/1ze4TJBgXfnxZQEbvRVaFKAyrhcgMqxlB/edit?usp=sharing&ouid=114907398647553971216&rtpof=true&sd=true
+tableStructure: columns-cfb5a124306bca7a

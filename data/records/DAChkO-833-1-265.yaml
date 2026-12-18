@@ -9,10 +9,11 @@ location:
   - 30.3841587
 size: 75
 sources: []
-tableFilePath: public/csv/zapys-iz-inventaria-selian-obokh-statei-yaki-vtekly-z-sela-nova-hreblia-za-rozporiadzhenniam-tsym-selom-pana-piontkovskoho.csv
+tableFilePath: data/csv/zapys-iz-inventaria-selian-obokh-statei-yaki-vtekly-z-sela-nova-hreblia-za-rozporiadzhenniam-tsym-selom-pana-piontkovskoho.csv
 tableLocale: uk
 title: Запис із Інвентаря селян обох статей, які втекли з села Нова Гребля, за
   розпорядженням цим селом пана Піонтковського
 yearsRange:
   - 1830
   - 1840
+tableStructure: columns-b7c1c722b66433a9

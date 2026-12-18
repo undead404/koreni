@@ -1,7 +1,7 @@
 archiveItems:
   - ДАЖО-178-3-224
 authorName: Юрій Оксюківський
-authorEmail: axsellviv@ukr.net
+authorEmail: yriyaxsel@gmail.com
 date: 2026-04-13
 id: DAZhO-178-3-224-1890
 location:
@@ -9,8 +9,9 @@ location:
   - 28.5333286
 size: 169
 sources: []
-tableFilePath: public/csv/troianiv-1890-mk-narodzhennia-dazho-178-3-224-kostel.csv
+tableFilePath: data/csv/troianiv-1890-mk-narodzhennia-dazho-178-3-224-kostel.csv
 tableLocale: uk
 title: Троянів 1890 народження, костел
 yearsRange:
   - 1890
+tableStructure: columns-68378207452acabd

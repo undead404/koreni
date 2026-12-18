@@ -10,9 +10,10 @@ location:
 size: 25
 sources:
   - https://uk.wikisource.org/wiki/%D0%90%D1%80%D1%85%D1%96%D0%B2:%D0%94%D0%90%D0%9E%D0%9E/6/1/239
-tableFilePath: public/csv/berestove-pereselentsi-z-atiush-krolevetskoho-pov-1806.csv
+tableFilePath: data/csv/berestove-pereselentsi-z-atiush-krolevetskoho-pov-1806.csv
 tableLocale: uk
 title: Берестове, Бердянський пов. Таврійська губ. | Переселенці з Атюш,
   Кролевецького пов. Чернігівської губ. (1806)
 yearsRange:
   - 1806
+tableStructure: columns-5e5782b8d81234a1

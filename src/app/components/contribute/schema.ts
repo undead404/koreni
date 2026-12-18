@@ -1,6 +1,15 @@
 import z, { type ZodArray, type ZodNumber } from 'zod';
 
-import { nonEmptyString } from '@/shared/schemas/non-empty-string';
+import { nonEmptyString } from '@koreni/shared/schemas/non-empty-string';
+
+export const submissionIdSchema = z
+  .string()
+  .min(5, { message: 'Ідентифікатор має містити щонайменше 5 символів' })
+  .max(128, { message: 'Ідентифікатор має містити не більше 128 символів' })
+  .regex(/^[a-z0-9-]+$/i, {
+    message: 'Лише латинські літери, цифри та дефіси',
+  });
+export type SubmissionId = z.infer<typeof submissionIdSchema>;
 
 export const contributeFormSchema = z.object({
   archiveItems: z
@@ -26,15 +35,7 @@ export const contributeFormSchema = z.object({
   authorName: z.string().min(1, {
     message: "Будь ласка, введіть своє ім'я, або хоча б псевдонім",
   }),
-  id: z
-    .string()
-    .min(1, {
-      message:
-        'Введіть ідентифікатор таблиці, що містить лише латинські літери, цифри та дефіси',
-    })
-    .regex(/^[a-z0-9-]+$/i, {
-      message: 'Лише латинські літери, цифри та дефіси',
-    }),
+  id: submissionIdSchema,
   location: z
     .string()
     .min(1, {
@@ -83,8 +84,7 @@ export const contributeFormSchema = z.object({
     message: 'Введіть назву таблиці',
   }),
   yearsRange: z.preprocess<unknown, ZodArray<ZodNumber>, number[]>(
-    (value: unknown): unknown =>
-      value === null || value === undefined ? [] : value,
+    (value: unknown): unknown => value ?? [],
     z
       .array(
         z.number().min(1500, {
@@ -112,10 +112,7 @@ export const coordinatesStringAsTupleSchema = z
   .regex(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/)
   .transform((value) => {
     const [latString, longString] = value.split(',').map((s) => s.trim());
-    const result = [
-      Number.parseFloat(latString),
-      Number.parseFloat(longString),
-    ] as [number, number];
+    const result = [Number(latString), Number(longString)] as [number, number];
     if (Number.isNaN(result[0]) || Number.isNaN(result[1])) {
       throw new TypeError('Invalid coordinates');
     }

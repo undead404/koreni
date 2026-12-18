@@ -1,6 +1,35 @@
 import { z } from 'zod';
 
 export const nonEmptyString = z.string().min(1);
+export const submissionIdAvailabilityQuerySchema = z.object({
+  id: z
+    .string()
+    .min(5)
+    .max(128)
+    .regex(/^[a-z0-9-]+$/i),
+});
+export type SubmissionIdAvailabilityQuery = z.infer<
+  typeof submissionIdAvailabilityQuerySchema
+>;
+export const submissionIdAvailabilityResponseSchema =
+  submissionIdAvailabilityQuerySchema.extend({
+    available: z.boolean(),
+  });
+export type SubmissionIdAvailabilityResponse = z.infer<
+  typeof submissionIdAvailabilityResponseSchema
+>;
+export const submissionReferenceSchema = z.object({
+  ref: nonEmptyString,
+  object: z.object({ sha: nonEmptyString }),
+});
+export const submissionRecordSchema = z.object({
+  type: z.literal('file'),
+  path: nonEmptyString,
+});
+export const githubReadinessReferenceSchema = z.object({
+  ref: z.literal('refs/heads/main'),
+  object: z.object({ type: z.literal('commit'), sha: nonEmptyString }),
+});
 export const importPayloadSchema = z.object({
   archiveItems: z.array(nonEmptyString).min(1),
   authorGithubUsername: z.string().optional(),
@@ -27,6 +56,59 @@ export const importPayloadSchema = z.object({
 
 export type ImportPayload = z.infer<typeof importPayloadSchema>;
 
+export const githubWorkflowDispatchExceptionSchema = z.object({
+  message: z.unknown().optional(),
+  response: z.unknown().optional(),
+  status: z.unknown().optional(),
+});
+
+export type GithubWorkflowDispatchException = z.infer<
+  typeof githubWorkflowDispatchExceptionSchema
+>;
+
+export const githubWorkflowDispatchResponseSchema = z.object({
+  data: z.unknown().optional(),
+  headers: z.unknown().optional(),
+  status: z.unknown().optional(),
+});
+
+export type GithubWorkflowDispatchResponse = z.infer<
+  typeof githubWorkflowDispatchResponseSchema
+>;
+
+export const githubWorkflowDispatchResponseHeadersSchema = z.record(
+  z.string(),
+  z.unknown(),
+);
+
+export type GithubWorkflowDispatchResponseHeaders = z.infer<
+  typeof githubWorkflowDispatchResponseHeadersSchema
+>;
+
+export const githubWorkflowDispatchHttpStatusSchema = z
+  .number()
+  .int()
+  .min(100)
+  .max(599);
+
+export type GithubWorkflowDispatchHttpStatus = z.infer<
+  typeof githubWorkflowDispatchHttpStatusSchema
+>;
+
+export const githubWorkflowDispatchResponseMessageSchema = z.object({
+  message: z.string().trim().min(1),
+});
+
+export type GithubWorkflowDispatchResponseMessage = z.infer<
+  typeof githubWorkflowDispatchResponseMessageSchema
+>;
+
+export const githubWorkflowDispatchRequestIdSchema = z.string().min(1).max(128);
+
+export type GithubWorkflowDispatchRequestId = z.infer<
+  typeof githubWorkflowDispatchRequestIdSchema
+>;
+
 export const turnstilePayloadSchema = z.object({
   turnstileToken: nonEmptyString.optional(),
 });
@@ -38,3 +120,167 @@ export const turnstileResponseSchema = z.object({
 });
 
 export type TurnstileResponse = z.infer<typeof turnstileResponseSchema>;
+
+export const authSchema = z.object({
+  credential: z.string(),
+});
+
+export const jwtSchema = z.object({
+  exp: z.number(),
+  iat: z.number(),
+  isAdmin: z.boolean().optional().default(false),
+  sub: z.string(),
+  v: z.number(),
+});
+
+export type Jwt = z.infer<typeof jwtSchema>;
+
+export const karmaLinkedUserSchema = z.object({
+  contribution_email: z.email().nullable().optional(),
+  email: z.email(),
+  karma_linked_at: z.string(),
+});
+
+export const karmaLinkedUsersResponseSchema = z.object({
+  users: z.array(karmaLinkedUserSchema),
+});
+
+export type KarmaLinkedUser = z.infer<typeof karmaLinkedUserSchema>;
+export type KarmaLinkedUsersResponse = z.infer<
+  typeof karmaLinkedUsersResponseSchema
+>;
+
+export const navigatorLinkRedeemPayloadSchema = z.object({
+  code: z.string().min(1),
+  login: z.email(),
+  total: z.number().int().nonnegative().optional(),
+});
+
+export type NavigatorLinkRedeemPayload = z.infer<
+  typeof navigatorLinkRedeemPayloadSchema
+>;
+
+export const navigatorLinkRedeemResponseSchema = z.object({
+  ok: z.literal(true),
+  awarded: z.number().int().nonnegative(),
+});
+
+export type NavigatorLinkRedeemResponse = z.infer<
+  typeof navigatorLinkRedeemResponseSchema
+>;
+
+export const navigatorIngestPayloadSchema = z.object({
+  accounts: z.array(
+    z.object({
+      login: z.email(),
+      total: z.number().int().nonnegative(),
+    }),
+  ),
+});
+
+export type NavigatorIngestPayload = z.infer<
+  typeof navigatorIngestPayloadSchema
+>;
+
+export const navigatorIngestResponseSchema = z.object({
+  synced: z.number().int().nonnegative(),
+  awarded: z.number().int().nonnegative(),
+  unknown: z.array(z.string()),
+});
+
+export type NavigatorIngestResponse = z.infer<
+  typeof navigatorIngestResponseSchema
+>;
+
+export const navigatorErrorResponseSchema = z.object({
+  error: z.string(),
+});
+
+export type NavigatorErrorResponse = z.infer<
+  typeof navigatorErrorResponseSchema
+>;
+
+export const navigatorLookupPayloadSchema = z.object({
+  service: nonEmptyString,
+  users: z.array(z.string()),
+});
+
+export type NavigatorLookupPayload = z.infer<
+  typeof navigatorLookupPayloadSchema
+>;
+
+export const navigatorLookupResultItemSchema = z.object({
+  user: z.string(),
+  found: z.boolean(),
+  serviceKarma: z.number().int().nonnegative(),
+  totalKarma: z.number().int().nonnegative(),
+});
+
+export type NavigatorLookupResultItem = z.infer<
+  typeof navigatorLookupResultItemSchema
+>;
+
+export const navigatorLookupResponseSchema = z.object({
+  service: z.string(),
+  name: z.string(),
+  results: z.array(navigatorLookupResultItemSchema),
+});
+
+export type NavigatorLookupResponse = z.infer<
+  typeof navigatorLookupResponseSchema
+>;
+
+export const karmaStatusResponseSchema = z.object({
+  tables: z.number().int().nonnegative(),
+  rows: z.number().int().nonnegative(),
+  user: z.object({
+    email: z.email(),
+    karma_linked_at: z.string().nullable(),
+  }),
+});
+
+export type KarmaStatusResponse = z.infer<typeof karmaStatusResponseSchema>;
+
+export const karmaLookupResponseSchema = z.object({
+  found: z.boolean(),
+  serviceKarma: z.number().int().nonnegative(),
+  totalKarma: z.number().int().nonnegative(),
+});
+
+export type KarmaLookupResponse = z.infer<typeof karmaLookupResponseSchema>;
+
+export const emailVisibilitySchema = z.strictObject({
+  show_email: z.boolean(),
+});
+
+export const emailVisibilityUpdateResponseSchema = z.strictObject({
+  rebuild_status: z.enum(['queued', 'dispatch_failed']),
+  show_email: z.boolean(),
+});
+
+export const emailVisibilityPolicyResponseSchema = z.strictObject({
+  suppressed_emails: z.array(z.email()),
+});
+
+export type EmailVisibility = z.infer<typeof emailVisibilitySchema>;
+export type EmailVisibilityUpdateResponse = z.infer<
+  typeof emailVisibilityUpdateResponseSchema
+>;
+export type EmailVisibilityPolicyResponse = z.infer<
+  typeof emailVisibilityPolicyResponseSchema
+>;
+
+export {
+  type ProjectCreatePayload,
+  projectCreatePayloadSchema,
+} from './schemas/project-create.js';
+export {
+  structuredMeiliErrorSchema,
+  structuredMeiliFacetsSchema,
+  structuredMeiliResultSchema,
+  structuredMeiliSchema,
+  structuredSearchFields,
+  type StructuredSearchQuery,
+  structuredSearchQuerySchema,
+  structuredTablesSchema,
+} from './schemas/structured-search.js';

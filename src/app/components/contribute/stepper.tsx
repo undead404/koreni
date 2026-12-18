@@ -1,10 +1,13 @@
 'use client';
 
 import { usePostHog } from 'posthog-js/react';
-import { useCallback, useEffect, useMemo } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 
-import { useContributionStateStore } from './contribution-state';
+import {
+  type SubmissionStage,
+  useContributionStateStore,
+} from './contribution-state';
 import ContributeFormStep from './step';
 import STEPS from './steps';
 import SuccessPanel from './success-panel';
@@ -13,9 +16,15 @@ import type { ContributeFormValues, StepStatus } from './types';
 
 import styles from './stepper.module.css';
 
-/* ────────────────────────────────────────── */
-/*  Helpers                                    */
-/* ────────────────────────────────────────── */
+/*
+──────────────────────────────────────────
+*/
+/*
+Helpers
+*/
+/*
+──────────────────────────────────────────
+*/
 const getConnectorStatus = (
   index: number,
   active: number,
@@ -28,10 +37,24 @@ const getConnectorStatus = (
   return 'pending';
 };
 
-/* ────────────────────────────────────────── */
-/*  Main ContributeFormStepper                 */
-/* ────────────────────────────────────────── */
-export default function ContributeFormStepper() {
+export interface ContributeFormStepperProperties {
+  stage: SubmissionStage;
+  turnstileWidget: ReactNode;
+}
+
+/*
+──────────────────────────────────────────
+*/
+/*
+Main ContributeFormStepper
+*/
+/*
+──────────────────────────────────────────
+*/
+export default function ContributeFormStepper({
+  stage,
+  turnstileWidget,
+}: ContributeFormStepperProperties) {
   const { tableFileName } = useTableStateStore();
   const {
     formState: { errors },
@@ -44,10 +67,12 @@ export default function ContributeFormStepper() {
 
   // Reset to step 0 if no table file is selected
   useEffect(() => {
-    if (!tableFileName) {
-      posthog.capture('step_reset');
-      setActiveIndex(0);
+    if (tableFileName) {
+      return;
     }
+
+    posthog.capture('step_reset');
+    setActiveIndex(0);
   }, [tableFileName, setActiveIndex, posthog]);
 
   const statusOf = useCallback(
@@ -69,8 +94,10 @@ export default function ContributeFormStepper() {
     setActiveIndex((previous) => Math.max(previous - 1, 0));
   }, [posthog, setActiveIndex]);
 
-  /* allDone is strictly defined by submission success */
-  const allDone = useMemo(() => !!prUrl, [prUrl]);
+  /*
+  allDone is strictly defined by submission success
+  */
+  const isAllDone = useMemo(() => !!prUrl, [prUrl]);
   const nameValue = useWatch({ control, name: 'authorName' });
 
   // Stable validation effect: only move backward if a previous step becomes invalid
@@ -99,27 +126,43 @@ export default function ContributeFormStepper() {
       aria-live="polite"
     >
       {STEPS.map((step, index) => {
-        const status: StepStatus = allDone ? 'completed' : statusOf(index);
+        const status: StepStatus = isAllDone ? 'completed' : statusOf(index);
         const nextConnectorStatus = getConnectorStatus(
           index,
           activeIndex,
-          allDone,
+          isAllDone,
           STEPS.length,
         );
+
+        const stepProperties = {
+          def: step,
+          index,
+          status,
+          onActivate: () => {
+            setActiveIndex(index);
+          },
+          onContinue: handleContinue,
+          onBack: handleBack,
+          nextConnectorStatus,
+        };
+
+        if (!isAllDone && index === STEPS.length - 1) {
+          return (
+            <ContributeFormStep
+              key={step.label}
+              {...stepProperties}
+              isLast
+              turnstileWidget={turnstileWidget}
+              stage={stage}
+            />
+          );
+        }
 
         return (
           <ContributeFormStep
             key={step.label}
-            def={step}
-            index={index}
-            status={status}
-            isLast={index === STEPS.length - 1 && !allDone}
-            onActivate={() => {
-              setActiveIndex(index);
-            }}
-            onContinue={handleContinue}
-            onBack={handleBack}
-            nextConnectorStatus={nextConnectorStatus}
+            {...stepProperties}
+            isLast={false}
           />
         );
       })}

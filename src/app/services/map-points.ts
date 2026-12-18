@@ -1,15 +1,23 @@
-import getTablesMetadata from '@/shared/get-tables-metadata';
+import getTablesMetadata from '@koreni/shared/get-tables-metadata';
 
 import combinePoints from '../helpers/combine-points';
 
 const tablesMetadata = await getTablesMetadata();
 
-const points = tablesMetadata.map((tableMetadata) => ({
-  coordinates: tableMetadata.location,
+export const sourceLocations = tablesMetadata.map(({ id, location, title }) => ({
+  id,
+  coordinates: location,
+  title,
+}));
+
+export type SourceLocation = (typeof sourceLocations)[number];
+
+const points = sourceLocations.map(({ id, coordinates, title }) => ({
+  coordinates,
   linkedRecords: [
     {
-      link: `/${tableMetadata.id}/1`,
-      title: tableMetadata.title,
+      link: `/${id}/1`,
+      title,
     },
   ],
 }));

@@ -16,4 +16,5 @@ yearsRange:
   - 1897
 authorName: Володимир Цибульський
 authorEmail: unclelado@ukr.net
-tableFilePath: public/csv/1897-Yanivka.csv
+tableFilePath: data/csv/1897-Yanivka.csv
+tableStructure: columns-3bde254f3a96df2f

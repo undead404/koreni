@@ -16,5 +16,6 @@ yearsRange:
   - 1832
 authorName: Володимир Цибульський
 authorEmail: unclelado@ukr.net
-tableFilePath: public/csv/1832 Однодворці Махнівського повіту - ДАКО ф.280, оп.
+tableFilePath: data/csv/1832 Однодворці Махнівського повіту - ДАКО ф.280, оп.
   2, спр.405.xlsx - Обробка.csv
+tableStructure: columns-602c81c8dcf8b5bf

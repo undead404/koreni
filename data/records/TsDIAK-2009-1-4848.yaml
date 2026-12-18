@@ -10,9 +10,10 @@ location:
 size: 71
 sources:
   - https://www.familysearch.org/ark:/61903/3:1:33SQ-GGY7-9D4V?view=explore&groupId=M9K4-47Z&grid=on&lang=en
-tableFilePath: public/csv/tsdiak-2009-1-4848.csv
+tableFilePath: data/csv/tsdiak-2009-1-4848.csv
 tableLocale: ru
 title: МК і СР Білгородської єпархії (1770-1773)
 yearsRange:
   - 1770
   - 1773
+tableStructure: columns-02ba1c2a5e89e909

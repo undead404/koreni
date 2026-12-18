@@ -9,8 +9,9 @@ location:
   - 25.23291
 size: 77
 sources: []
-tableFilePath: public/csv/boholiuby-deportovani-z-polshchi-1946.csv
+tableFilePath: data/csv/boholiuby-deportovani-z-polshchi-1946.csv
 tableLocale: uk
 title: Боголюби, Луцький р-н, Волинська обл. | Депортовані з Польщі (1946)
 yearsRange:
   - 1946
+tableStructure: columns-721d2673d0d37fae

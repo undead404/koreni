@@ -30,4 +30,5 @@ yearsRange:
   - 1897
 authorName: Володимир Цибульський
 authorEmail: unclelado@ukr.net
-tableFilePath: public/csv/Розважівська волость прізвища.xlsm - Розважів.csv
+tableFilePath: data/csv/Розважівська волость прізвища.xlsm - Розважів.csv
+tableStructure: columns-bc0935477c0cde66

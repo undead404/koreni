@@ -9,8 +9,9 @@ location:
   - 27.520069
 size: 2763
 sources: []
-tableFilePath: public/csv/spovidkanovoselytsiakazanska1913-rik.csv
+tableFilePath: data/csv/spovidkanovoselytsiakazanska1913-rik.csv
 tableLocale: ru
 title: Новоселиця (Казанська) – сповідка, 1913 рік
 yearsRange:
   - 1913
+tableStructure: columns-76c1de5f63ca1f4c

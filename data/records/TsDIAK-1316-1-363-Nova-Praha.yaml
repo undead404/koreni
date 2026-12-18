@@ -15,4 +15,5 @@ yearsRange:
   - 1863
 authorName: Вячеслав Хаврусь
 authorEmail: vhavrus@gmail.com
-tableFilePath: public/csv/NovaPraha1863-нп.csv
+tableFilePath: data/csv/NovaPraha1863-нп.csv
+tableStructure: columns-e29a7883b47cb47c

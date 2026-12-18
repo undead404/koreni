@@ -1,7 +1,6 @@
-import _ from 'lodash';
 import type { MetadataRoute } from 'next';
 
-import getTablesMetadata from '@/shared/get-tables-metadata';
+import getTablesMetadata from '@koreni/shared/get-tables-metadata';
 
 import slugifyUkrainian from './helpers/slugify-ukrainian';
 import { PER_PAGE } from './constants';
@@ -12,13 +11,20 @@ export const dynamic = 'force-static';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const tablesMetadata = await getTablesMetadata();
   const knownSlugs = new Set();
-  const volunteers = _.map(
-    _.groupBy(tablesMetadata, 'authorName'),
-    (tables, name) => {
+
+  // Group tables by authorName
+  const groupedByAuthor = Object.groupBy(
+    tablesMetadata,
+    (table) => table.authorName,
+  );
+
+  const volunteers = Object.entries(groupedByAuthor)
+    .map(([name, tables]) => {
+      if (!tables) return null;
       let slug = slugifyUkrainian(name);
       let index = 2;
       while (knownSlugs.has(slug)) {
-        slug = `${slug}-${index}`;
+        slug += `-${index}`;
         index++;
       }
       knownSlugs.add(slug);
@@ -35,43 +41,41 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           (accumulator, table) => accumulator + table.size,
           0,
         ),
-        url: new URL(
-          `/volunteers/${slug}/`,
-          environment.NEXT_PUBLIC_SITE,
-        ).toString(),
+        url: new URL(`/volunteers/${slug}/`, environment.NEXT_PUBLIC_SITE).href,
       };
-    },
-  ).sort((a, b) => b.power - a.power);
+    })
+    .filter((v) => v !== null)
+    .toSorted((a, b) => b.power - a.power);
   return [
     {
       changeFrequency: 'yearly',
       lastModified: new Date(),
-      url: new URL(environment.NEXT_PUBLIC_SITE).toString(),
+      url: new URL(environment.NEXT_PUBLIC_SITE).href,
     },
     {
       changeFrequency: 'weekly',
       lastModified: new Date(),
-      url: new URL('/map/', environment.NEXT_PUBLIC_SITE).toString(),
+      url: new URL('/map/', environment.NEXT_PUBLIC_SITE).href,
     },
     {
       changeFrequency: 'daily',
       lastModified: new Date(),
-      url: new URL('/tables/', environment.NEXT_PUBLIC_SITE).toString(),
+      url: new URL('/tables/', environment.NEXT_PUBLIC_SITE).href,
     },
     {
       changeFrequency: 'monthly',
       lastModified: new Date(),
-      url: new URL('/about/', environment.NEXT_PUBLIC_SITE).toString(),
+      url: new URL('/about/', environment.NEXT_PUBLIC_SITE).href,
     },
     {
       changeFrequency: 'yearly',
       lastModified: new Date(),
-      url: new URL('/license/', environment.NEXT_PUBLIC_SITE).toString(),
+      url: new URL('/license/', environment.NEXT_PUBLIC_SITE).href,
     },
     {
       changeFrequency: 'yearly',
       lastModified: new Date(2026, 1, 11),
-      url: new URL('/privacy/', environment.NEXT_PUBLIC_SITE).toString(),
+      url: new URL('/privacy/', environment.NEXT_PUBLIC_SITE).href,
     },
     ...tablesMetadata.flatMap((tableMetadata) => {
       const numberOfPages = Math.ceil(tableMetadata.size / PER_PAGE);
@@ -83,7 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         return {
           changeFrequency: 'monthly' as const,
           lastModified: tableMetadata.date,
-          url: url.toString(),
+          url: url.href,
         };
       });
     }),
@@ -96,7 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'yearly' as const,
       lastModified: new Date(2026, 2, 28),
       priority: 0.5,
-      url: new URL('/contribute/', environment.NEXT_PUBLIC_SITE).toString(),
+      url: new URL('/contribute/', environment.NEXT_PUBLIC_SITE).href,
     },
   ];
 }

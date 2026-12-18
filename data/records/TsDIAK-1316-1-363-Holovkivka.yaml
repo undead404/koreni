@@ -15,4 +15,5 @@ yearsRange:
   - 1863
 authorName: Віталій Перегончук
 authorEmail: brute18@gmail.com
-tableFilePath: public/csv/NovaPraha1863-головківка.csv
+tableFilePath: data/csv/NovaPraha1863-головківка.csv
+tableStructure: columns-e29a7883b47cb47c

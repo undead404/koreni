@@ -10,8 +10,9 @@ location:
 size: 61
 sources:
   - https://www.familysearch.org/ark:/61903/3:1:3QHK-KQY1-BTB5?view=explore&groupId=TH-7787-133196-56363-5&lang=en
-tableFilePath: public/csv/mk-sl-petrovska-1734-petra-i-pavla.csv
+tableFilePath: data/csv/mk-sl-petrovska-1734-petra-i-pavla.csv
 tableLocale: ru
 title: МК сл. Петровська 1734 (Петра і Павла)
 yearsRange:
   - 1734
+tableStructure: columns-f1173b57613b6b1c

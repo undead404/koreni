@@ -10,8 +10,9 @@ location:
 size: 35
 sources:
   - https://www.familysearch.org/ark:/61903/3:1:3QHJ-W77N-CSKM-F?view=explore&groupId=TH-7750-140023-2321-77&lang=uk
-tableFilePath: public/csv/dazho-1-76-89-levkivmerriage.csv
+tableFilePath: data/csv/dazho-1-76-89-levkivmerriage.csv
 tableLocale: ru
 title: Левків (Глибочицький) – шлюб, православні, 1846
 yearsRange:
   - 1846
+tableStructure: columns-14f8e2eddcf9558d

@@ -9,9 +9,10 @@ location:
   - 27.520069
 size: 4076
 sources: []
-tableFilePath: public/csv/novoselytsianarodzhennia1839-1891.csv
+tableFilePath: data/csv/novoselytsianarodzhennia1839-1891.csv
 tableLocale: ru
 title: Новоселиця_народження_1839-1891
 yearsRange:
   - 1839
   - 1891
+tableStructure: columns-9fb7bf64a3927ad4

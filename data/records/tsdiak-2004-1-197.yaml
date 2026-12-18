@@ -3,7 +3,7 @@ title: Біловоди 1743 МК
 authorName: Спільнота Cobook
 authorEmail: juralubimuy@gmail.com
 date: 2025-09-05
-tableFilePath: public/csv/bilovody-1743.csv
+tableFilePath: data/csv/bilovody-1743.csv
 archiveItems:
   - ЦДІАК-2004-1-197
 location:
@@ -16,3 +16,4 @@ yearsRange:
   - 1743
 sources:
   - https://docs.google.com/document/d/1tTJCwYV9gW7cDsOxGLqwSZCa1BEN2FmS/edit?usp=sharing&ouid=114907398647553971216&rtpof=true&sd=true
+tableStructure: columns-7800d9fb792f8781

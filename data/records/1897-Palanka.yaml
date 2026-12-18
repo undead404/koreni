@@ -18,4 +18,5 @@ yearsRange:
   - 1897
 authorName: Володимир Цибульський
 authorEmail: unclelado@ukr.net
-tableFilePath: public/csv/1897-Palanka.csv
+tableFilePath: data/csv/1897-Palanka.csv
+tableStructure: columns-16c36c5b06467b6c

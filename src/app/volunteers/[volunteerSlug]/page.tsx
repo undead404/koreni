@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { object } from 'zod';
 
+import { nonEmptyString } from '@koreni/shared/schemas/non-empty-string';
 import Comments from '@/app/components/comments/comments';
 import ContactGate from '@/app/components/contact-gate';
 import environment from '@/app/environment';
 import getVolunteers from '@/app/helpers/get-volunteers';
 import JsonLdTables from '@/app/tables/table-json-ld';
-import { nonEmptyString } from '@/shared/schemas/non-empty-string';
 
 import { getRank } from '../ranks';
 
@@ -88,9 +88,9 @@ export default async function VolunteerPage({
 
           <h1 className={styles.name}>{volunteer.name}</h1>
           {volunteer.emails.length > 0 && (
-            <p className={styles.contact}>
+            <div className={styles.contact}>
               Електронна пошта: <ContactGate contact={volunteer.emails} />
-            </p>
+            </div>
           )}
 
           <div className={styles.stats}>
@@ -117,12 +117,12 @@ export default async function VolunteerPage({
           <ul className={clsx(styles.list, 'no-disc')}>
             {volunteer.tables.map((tableMetadata) => (
               <li key={tableMetadata.id} className={styles.listItem}>
-                <a
+                <Link
                   href={`/${tableMetadata.id}/1/`}
                   className={styles.tableLink}
                 >
                   {tableMetadata.title}
-                </a>
+                </Link>
                 <span className={styles.tableMeta}>
                   {tableMetadata.size} записів
                 </span>

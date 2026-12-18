@@ -1,0 +1,17 @@
+archiveItems:
+  - ДАВіО-Р4422-1-42
+authorName: Віталій Перегончук
+authorEmail: brute18@gmail.com
+date: 2026-12-13
+id: DAViO-R4422-1-42-6
+location:
+  - 48.76196011498627
+  - 28.069553375244144
+size: 26
+sources:
+  - https://drive.google.com/drive/folders/1ZEZzM3Q3OtweSzO1HhKteNowQLcfn0L4?usp=drive_link
+tableFilePath: data/csv/DAViO-R4422-1-42-6.csv
+tableLocale: uk
+title: Шостаківка (Шаргород) – список інвалідів війни, 1949
+yearsRange:
+  - 1949

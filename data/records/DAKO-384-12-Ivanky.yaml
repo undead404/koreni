@@ -17,4 +17,5 @@ yearsRange:
   - 1897
 authorName: Володимир Цибульський
 authorEmail: unclelado@ukr.net
-tableFilePath: public/csv/Юд Іваньки.xlsm - Іваньки.csv
+tableFilePath: data/csv/Юд Іваньки.xlsm - Іваньки.csv
+tableStructure: columns-df34fbfdb8a22070

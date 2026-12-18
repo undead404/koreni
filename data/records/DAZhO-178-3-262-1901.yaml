@@ -1,7 +1,7 @@
 archiveItems:
   - ДАЖО-178-3-262
 authorName: Юрій Оксюківський
-authorEmail: axsellviv@ukr.net
+authorEmail: yriyaxsel@gmail.com
 date: 2026-04-20
 id: DAZhO-178-3-262-1901
 location:
@@ -9,8 +9,9 @@ location:
   - 28.5333286
 size: 60
 sources: []
-tableFilePath: public/csv/troianiv-1901-mk-shliub-dazho-178-3-262-kostel.csv
+tableFilePath: data/csv/troianiv-1901-mk-shliub-dazho-178-3-262-kostel.csv
 tableLocale: uk
 title: Троянів 1901 шлюб, костел
 yearsRange:
   - 1901
+tableStructure: columns-68378207452acabd

@@ -16,4 +16,5 @@ yearsRange:
   - 1897
 authorName: Володимир Цибульський
 authorEmail: unclelado@ukr.net
-tableFilePath: public/csv/1897-Verbuvata.csv
+tableFilePath: data/csv/1897-Verbuvata.csv
+tableStructure: columns-4b9f14e986d374a3

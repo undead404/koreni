@@ -17,4 +17,5 @@ yearsRange:
   - 1897
 authorName: Володимир Цибульський
 authorEmail: unclelado@ukr.net
-tableFilePath: public/csv/1897-Ivanky.csv
+tableFilePath: data/csv/1897-Ivanky.csv
+tableStructure: columns-16acb865a7e1fe7a

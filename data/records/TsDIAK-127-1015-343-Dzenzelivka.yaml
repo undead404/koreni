@@ -15,4 +15,5 @@ yearsRange:
   - 1823
 authorName: Володимир Цибульський
 authorEmail: unclelado@ukr.net
-tableFilePath: public/csv/1823 Дзензелівка ЦДІАК, ф.127,оп 1015, спр 343 +.xlsx - Лист1.csv
+tableFilePath: data/csv/1823 Дзензелівка ЦДІАК, ф.127,оп 1015, спр 343 +.xlsx - Лист1.csv
+tableStructure: columns-3fb7cbb3cdf769c9

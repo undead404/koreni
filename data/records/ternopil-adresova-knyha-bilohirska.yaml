@@ -11,9 +11,10 @@ size: 38
 sources:
   - https://polona.pl/preview/925763b2-7d09-4603-b2bd-39c1ba464803
   - https://crispa.uw.edu.pl/object/files/622650/display/JPEG
-tableFilePath: public/csv/ternopil-adresova-knyha-bilohirska.csv
+tableFilePath: data/csv/ternopil-adresova-knyha-bilohirska.csv
 tableLocale: uk
 title: Тернопіль (Tarnopol) | Адресова книга, вул.Білогірська (1935-36)
 yearsRange:
   - 1935
   - 1936
+tableStructure: columns-a96dc0681c8e39b3

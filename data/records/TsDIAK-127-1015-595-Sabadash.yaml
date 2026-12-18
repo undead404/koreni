@@ -15,4 +15,5 @@ yearsRange:
   - 1840
 authorName: Володимир Цибульський
 authorEmail: unclelado@ukr.net
-tableFilePath: public/csv/Сабадаш - СпВід 1840+.xlsx - Сповідка (1).csv
+tableFilePath: data/csv/Сабадаш - СпВід 1840+.xlsx - Сповідка (1).csv
+tableStructure: columns-3fb7cbb3cdf769c9

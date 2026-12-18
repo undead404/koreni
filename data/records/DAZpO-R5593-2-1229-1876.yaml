@@ -15,4 +15,5 @@ yearsRange:
   - 1876
 authorName: Роман Скидан
 authorEmail: skydanroman2021@gmail.com
-tableFilePath: public/csv/Книга-1876.xlsx - Лист1.csv
+tableFilePath: data/csv/Книга-1876.xlsx - Лист1.csv
+tableStructure: columns-3a80d37c91942fbe

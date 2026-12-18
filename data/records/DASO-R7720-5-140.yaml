@@ -10,8 +10,9 @@ location:
 size: 147
 sources:
   - https://docs.google.com/spreadsheets/d/1cR04bHZykckY0nZZzhxtQrrds_v1bsR3/edit?usp=sharing&ouid=114907398647553971216&rtpof=true&sd=true
-tableFilePath: public/csv/DASO-R7720-5-140.csv
+tableFilePath: data/csv/DASO-R7720-5-140.csv
 tableLocale: uk
 title: "[ШІ] Бондарі (Бочечківські) та Грузьке (Дубов'язівське) – народження, 1926"
 yearsRange:
   - 1926
+tableStructure: columns-f46ed45f9a16dc77

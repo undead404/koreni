@@ -22,4 +22,5 @@ yearsRange:
   - 1897
 authorName: Володимир Цибульський
 authorEmail: unclelado@ukr.net
-tableFilePath: public/csv/1897-Mankivka.csv
+tableFilePath: data/csv/1897-Mankivka.csv
+tableStructure: columns-6e5610faad91ec2f

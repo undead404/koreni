@@ -16,4 +16,5 @@ yearsRange:
   - 1831
 authorName: Віталій Перегончук
 authorEmail: brute18@gmail.com
-tableFilePath: public/csv/DAKhmO-315-1-7359-Berezivka-SV.csv
+tableFilePath: data/csv/DAKhmO-315-1-7359-Berezivka-SV.csv
+tableStructure: columns-a03e03b3a6f8f2b9

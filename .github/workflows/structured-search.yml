@@ -1,0 +1,74 @@
+name: Structured Search Ingestion
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/csv/**'
+      - 'data/records/**'
+      - 'public/csv/**'
+      - 'scripts/transform-mentions/**'
+      - 'scripts/search-preview/**'
+      - '.github/workflows/structured-search.yml'
+  workflow_dispatch:
+    inputs:
+      reindex_all:
+        description: 'Replace the indexed records for every source table'
+        type: boolean
+        default: false
+
+concurrency:
+  group: koreni-structured-search-ingestion
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && vars.STRUCTURED_SEARCH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      KORENI_STRUCTURED_OUTPUT: build/structured-csv
+      KORENI_STRUCTURED_CLUSTERS: build/structured-clusters
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v4
+      - run: yarn install --immutable
+
+      - name: Generate and verify structured CSV
+        run: |
+          set -euo pipefail
+          node scripts/transform-mentions/generate-clusters.mjs
+          node scripts/transform-mentions/transform.mjs
+          node scripts/transform-mentions/verify.mjs
+
+      - name: Sync preview indexes over SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_KNOWN_HOSTS: ${{ secrets.STRUCTURED_SEARCH_KNOWN_HOSTS }}
+          SERVER_IP: ${{ vars.SERVER_IP }}
+          STRUCTURED_SEARCH_WRITE_KEY: ${{ secrets.STRUCTURED_SEARCH_WRITE_KEY }}
+          KORENI_PREVIEW_MEILI_PORT: '17700'
+          REINDEX_ALL: ${{ inputs.reindex_all }}
+        run: |
+          set -euo pipefail
+          test -n "$SSH_PRIVATE_KEY" && test -n "$SSH_USERNAME" && test -n "$SSH_KNOWN_HOSTS"
+          test -n "$SERVER_IP" && test -n "$STRUCTURED_SEARCH_WRITE_KEY"
+          ssh_dir=$(mktemp -d)
+          trap 'if [[ -n "${tunnel_pid:-}" ]]; then kill "$tunnel_pid" 2>/dev/null || true; fi; rm -f "$ssh_dir/key" "$ssh_dir/known_hosts"; rmdir "$ssh_dir"' EXIT
+          umask 077
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          ssh -N -T -i "$ssh_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
+            -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 \
+            -L 127.0.0.1:17700:127.0.0.1:7700 -- "$SSH_USERNAME@$SERVER_IP" &
+          tunnel_pid=$!
+          curl --fail --silent --show-error --retry 8 --retry-connrefused --max-time 8 http://127.0.0.1:17700/health
+          args=()
+          if [[ "$REINDEX_ALL" == true ]]; then args+=(--all); fi
+          node scripts/search-preview/sync.mjs "${args[@]}"
