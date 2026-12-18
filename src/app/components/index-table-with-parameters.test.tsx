@@ -65,7 +65,8 @@ describe('IndexTableWithParameters component', () => {
         show_row: 'test-table-1',
       }),
     );
-    Element.prototype.scrollIntoView = vi.fn();
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
 
     const { container } = render(
       <IndexTableWithParameters {...defaultProperties} />,
@@ -80,10 +81,27 @@ describe('IndexTableWithParameters component', () => {
     // Verify the mark is rendered
     const mark = container.querySelector('mark');
     expect(mark?.textContent).toBe('John');
+    expect(scrollIntoView.mock.contexts).toStrictEqual([mark]);
 
     // Verify the target row is marked
     const targetRow = container.querySelector('tr#row-test-table-1');
     expect(targetRow).toBeInTheDocument();
+  });
+
+  it('scrolls to the row requested by show_row alone', () => {
+    useSearchParametersMock.mockReturnValue(
+      createMockSearchParameters({ show_row: 'test-table-2' }),
+    );
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+
+    const { getByRole } = render(
+      <IndexTableWithParameters {...defaultProperties} />,
+    );
+
+    expect(scrollIntoView.mock.contexts).toStrictEqual([
+      getByRole('row', { name: 'Jane 25' }),
+    ]);
   });
 
   it('should handle multiple matched tokens', async () => {

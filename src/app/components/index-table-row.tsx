@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import scrollOnce from '../helpers/scroll-once';
+
 import IndexTableCell from './index-table-cell';
 
 export interface IndexTableRowProperties {
@@ -17,24 +19,22 @@ export default function IndexTableRow({
   matchedTokens,
   onScrollMissed,
 }: IndexTableRowProperties) {
-  const hasMarkReference = useRef(false);
+  const rowReference = useRef<HTMLTableRowElement>(null);
+  const reportedMissingMark = useRef(false);
 
-  // FM2: After render, check if any cell in the target row has a mark
   useEffect(() => {
-    if (!isTarget || !onScrollMissed) return;
+    const row = rowReference.current;
+    if (!isTarget || !row || row.querySelector('mark')) return;
 
-    // Check if any mark element exists in this row
-    const rowElement = document.querySelector(`#${id}`);
-    const hasAnyMark = rowElement?.querySelector('mark') !== null;
-
-    if (!hasAnyMark && !hasMarkReference.current) {
-      hasMarkReference.current = true;
+    scrollOnce(row);
+    if (onScrollMissed && matchedTokens.length > 0 && !reportedMissingMark.current) {
+      reportedMissingMark.current = true;
       onScrollMissed();
     }
-  }, [isTarget, onScrollMissed, id, matchedTokens]);
+  }, [isTarget, matchedTokens, onScrollMissed]);
 
   return (
-    <tr id={id}>
+    <tr id={id} ref={rowReference}>
       {Object.values(data).map((value, index) => (
         <IndexTableCell
           key={index}

@@ -52,7 +52,7 @@ function Mention({ hit, table }: MentionProperties) {
       <div className={styles.citation}>
         <p>{tableTitle}</p>
         {Boolean(table?.archiveItems.length) && <p>{table?.archiveItems.join(', ')}</p>}
-        <Link href={sourceUrl} prefetch={false} aria-label={`Переглянути в таблиці «${tableTitle}», рядок ${hit.source_row}`}>
+        <Link href={sourceUrl} prefetch={false} scroll={false} aria-label={`Переглянути в таблиці «${tableTitle}», рядок ${hit.source_row}`}>
           Переглянути в таблиці
         </Link>
       </div>
