@@ -1,0 +1,19 @@
+archiveItems:
+  - ДАКрО-139-1-8
+authorName: Олександр Шульга
+authorEmail: shulgalex@gmail.com
+date: 2026-12-21
+id: 1900-1904-novoukrainka-pokrovy-dakro-139-1-8
+location:
+  - 48.3250616
+  - 31.522047
+size: 2123
+sources:
+  - https://uaroots.com.ua/open/394
+tableFilePath: data/csv/1900-1904-novoukrainka-pokrovy-dakro-139-1-8.csv
+tableLocale: ru
+title: "[ШІ] Новоукраїнка, церква Покрови: метрична книга 1900, 1903, 1904
+  (народження, шлюби, смерті)"
+yearsRange:
+  - 1900
+  - 1904
