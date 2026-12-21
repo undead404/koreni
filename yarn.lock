@@ -7005,7 +7005,7 @@ __metadata:
     lucide-react: "npm:^0.577.0"
     msw: "npm:^3.0.2"
     next: "npm:16.4.5"
-    papaparse: "npm:~5.5.2"
+    papaparse: "npm:~5.7.1"
     posthog-js: "npm:~1.417.1"
     prettier: "npm:^3.9.6"
     react: "npm:~19.0.0"
@@ -8465,10 +8465,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"papaparse@npm:~5.5.2":
-  version: 5.5.3
-  resolution: "papaparse@npm:5.5.3"
-  checksum: 623aae6a35703308fd5a39d616fb3837231ebc70697346355ea508154d3f24df75b6554b736afc1924192205518a5db14e75f5e1cf35d154326050a37cdd9447
+"papaparse@npm:~5.7.1":
+  version: 5.7.1
+  resolution: "papaparse@npm:5.7.1"
+  checksum: 623319ba95fb35b3d1b105810649545e2e615b842c4ed2fb76217640a0e3343f51ef09163b32bff8df9f47efaa7e528457773da5b434fbf95beee742f3854a1b
   languageName: node
   linkType: hard
 
