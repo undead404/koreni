@@ -1,0 +1,19 @@
+archiveItems:
+  - ДАОО-898-1а-146
+authorName: Олександр Шульга
+authorEmail: shulgalex@gmail.com
+date: 2026-12-21
+id: 1911-1918-borsuky-dmytrivska-daoo-898-1a-146
+location:
+  - 48.040047
+  - 29.422029
+size: 984
+sources:
+  - https://uaroots.com.ua/open/1451
+tableFilePath: data/csv/1911-1918-borsuky-dmytrivska-daoo-898-1a-146.csv
+tableLocale: ru
+title: "[ШІ] Борсуки, Дмитрівська церква: метрична книга 1911–1918 (народження,
+  шлюби, смерті)"
+yearsRange:
+  - 1911
+  - 1918
