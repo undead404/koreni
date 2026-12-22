@@ -1,0 +1,17 @@
+archiveItems:
+  - ДАКО-384-5-245
+  - ДАКО-384-5-267
+authorName: Володимир Цибульський
+authorEmail: unclelado@ukr.net
+date: 2026-12-03
+id: rodychi-i-svoiaky-bloshchynskoi-volosty-vasylkivskoho-povitu
+location:
+  - 49.822524421103495
+  - 30.423984361908378
+size: 167
+sources: []
+tableFilePath: data/csv/rodychi-i-svoiaky-bloshchynskoi-volosty-vasylkivskoho-povitu.csv
+tableLocale: uk
+title: Родичі і свояки Блощинської волости Васильківського повіту
+yearsRange:
+  - 1897
