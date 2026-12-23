@@ -6131,10 +6131,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"hono@npm:^4.13.16":
-  version: 4.13.16
-  resolution: "hono@npm:4.13.16"
-  checksum: 8a06f1d49bb98fd38a2bc4d5c1f5410b4c5a9fbe2dff85fbad2191a1b55fde93b64b63b2deba97d3e241630aedd800c57d1f4dc539e5f93ece81809fa63cbed9
+"hono@npm:^4.13.26":
+  version: 4.13.26
+  resolution: "hono@npm:4.13.26"
+  checksum: e9487f67d6d6f38561399ada36e804f6d35855f59adbf8aebe0621834da9769768959fbcbc2b948427e07647d3f0cc5d1eb62be173c7b6ff687bc295721f007d
   languageName: node
   linkType: hard
 
@@ -7050,7 +7050,7 @@ __metadata:
     csv-stringify: "npm:^6.6.0"
     dotenv: "npm:~16.4.7"
     google-auth-library: "npm:^10.6.2"
-    hono: "npm:^4.13.16"
+    hono: "npm:^4.13.26"
     kysely: "npm:^0.29.2"
     kysely-codegen: "npm:^0.20.0"
     octokit: "npm:~5.0.5"
