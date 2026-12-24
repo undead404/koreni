@@ -32,6 +32,7 @@ function Mention({ hit, table, onOpen }: MentionProperties) {
   const title = name || context || 'Джерельний рядок';
   const date = hit.date || table?.years.join('–');
   const tableTitle = table?.title ?? hit.table_id;
+  const role = [hit.role, hit.record_kind === 'source_row' && 'Рядок без особи?'].filter(Boolean).join(' · ');
   const rowId = `${hit.table_id}-${hit.source_row}`;
   const sourceUrl = `/${encodeURIComponent(hit.table_id)}/${guessPageFromRowId(rowId)}/?show_row=${encodeURIComponent(rowId)}`;
 
@@ -41,8 +42,8 @@ function Mention({ hit, table, onOpen }: MentionProperties) {
         <h3>{title}</h3>
         {date && <span className={styles.date}>{date}{!hit.date && ' (роки таблиці)'}</span>}
       </header>
-      {(hit.role || hit.record_kind === 'source_row') && (
-        <p className={styles.role}>{hit.role || 'Рядок без виділеної особи'}</p>
+      {role && (
+        <p className={styles.role}>{role}</p>
       )}
       {(hit.relationship || hit.note) && (
         <dl className={styles.fields}>
@@ -52,7 +53,11 @@ function Mention({ hit, table, onOpen }: MentionProperties) {
       )}
       <div className={styles.citation}>
         <p>{tableTitle}</p>
-        {Boolean(table?.archiveItems.length) && <p>{table?.archiveItems.join(', ')}</p>}
+        {hit.archive_case && <p>{hit.archive_case}</p>}
+        {!hit.archive_case && Boolean(table?.archiveItems.length) && <p>{table?.archiveItems.join(', ')}</p>}
+        {hit.page && <p>{/^https?:\/\//iu.test(hit.page)
+          ? <a href={hit.page} target="_blank" rel="noopener noreferrer">Скан</a>
+          : hit.page}</p>}
         <Link onClick={onOpen} href={sourceUrl} prefetch={false} scroll={false} aria-label={`Переглянути в таблиці «${tableTitle}», рядок ${hit.source_row}`}>
           Переглянути в таблиці
         </Link>

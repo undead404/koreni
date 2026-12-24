@@ -2,7 +2,7 @@
 
 This corpus is generated from Koreni’s CSVs and table metadata under the [ODbL license](../../LICENSE.md).
 
-- `mentions/<table_id>.csv` and `unresolved/<table_id>.csv` contain UTF-8 CSV. Empty cells represent missing values. Each file declares columns once, and additional source columns start with `attribute:`.
+- `mentions/<table_id>.csv` and `unresolved/<table_id>.csv` contain UTF-8 CSV. Empty cells represent missing values. Each file declares columns once, and additional source columns start with `extra:`.
 - The filename and `source_row` identify the source table and its one-based CSV record position after the header. Quoted multiline cells are supported. Multiple mentions can share a source row.
 - `tables/<table_id>.json` preserves table-level context and counts. `manifest.json` and `verification.json` record totals and verification.
 
@@ -14,12 +14,16 @@ node scripts/transform-mentions/verify.mjs
 
 When rebuilding into a clean directory, set `KORENI_STRUCTURED_OUTPUT` and `KORENI_STRUCTURED_CLUSTERS` to new paths for all three commands. The verifier checks every parsed input row and up to five seeded random samples per table.
 
+The first two output columns are `source_row` and `mapping_status`. Blank rows are skipped without renumbering. Unsplit names and nonblank rows without a person remain searchable. Both citation fields are text. A new case clears the previous page. Blank citation cells inherit the previous value within the case. Prefer archival folios over printed pages, PDF pages, scans, filenames and direct image links. Keep missing references empty.
+
 ## New contributions
 
-The **Structured contribution** check verifies every row of a new CSV before merge. For a reviewed layout, the PR comment shows the first five source rows and their converted mentions, plus totals for the whole table. Long preview values are abbreviated. An unfamiliar or ambiguous layout requires a maintainer to review the mapping in the contribution PR. A contribution that uses the following standard one-person-per-row template receives a short confirmation.
+Missing page references and nonblank rows without an identified person appear in the PR report for review. Neither prevents conversion. Free-form `Атрибути` and notes are combined in source order, separated by a blank line. Other unmapped cells keep their original labels under `extra:`.
+
+The **Structured contribution** check verifies every row of a new CSV before merge. For a reviewed layout, the PR comment shows the first five source rows and their converted mentions, plus totals for the whole table. Long preview values are abbreviated. An unfamiliar or ambiguous layout requires a maintainer to review the mapping in the contribution PR. Contributors can use their own headings. Maintainers map them to the nine fields below. A contribution that uses the following standard one-person-per-row template receives a short confirmation.
 
 ```csv
-surname,given_name,middle_name,date,role,relationship,note
+role,surname,given_name,middle_name,relationship,date,archive_case,page,note
 ```
 
 [Reviewed layouts](../../scripts/transform-mentions/reviewed-layouts.mjs) match normalized headings in source order and may be restricted by locale or table ID. After merge, structured ingestion uses the same mapping. Historical tables without a reviewed layout continue to use their generated cluster converters.
