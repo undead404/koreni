@@ -6,6 +6,8 @@ import { z } from 'zod';
 
 import StructuredSearch from './structured-search';
 
+const posthog = vi.hoisted(() => ({ capture: vi.fn() }));
+vi.mock('posthog-js/react', () => ({ usePostHog: () => posthog }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(location.search) }));
 const environment = vi.hoisted(() => ({
   NEXT_PUBLIC_API_SITE: 'https://koreni.test', NEXT_PUBLIC_LOCATIONIQ_KEY: 'test-key',
@@ -45,6 +47,7 @@ function openFilters() {
 
 beforeAll(() => { server.listen({ onUnhandledFrame: 'error' }); });
 beforeEach(() => {
+  posthog.capture.mockClear();
   history.replaceState(null, '', path);
   environment.NEXT_PUBLIC_LOCATIONIQ_KEY = 'test-key';
 });
@@ -55,6 +58,22 @@ afterEach(() => {
 afterAll(() => { server.close(); });
 
 describe('unlisted structured search', () => {
+  it('tracks a failed search and its retry without counting a second search', async () => {
+    history.replaceState(null, '', path + '?query=Koval');
+    server.use(http.post(endpoint, () => new HttpResponse(null, { status: 429 }), { once: true }),
+      http.post(endpoint, () => HttpResponse.json(blank)));
+    render(<StructuredSearch knownLocations={[]} />);
+    await screen.findByText(/Забагато запитів/u);
+    fireEvent.click(screen.getByRole('button', { name: 'Знайти' }));
+    await waitFor(() => {
+      expect(posthog.capture).toHaveBeenCalledWith('search_results_returned',
+        expect.objectContaining({ results_count: 0, action: 'search_retried' }));
+    });
+    expect(posthog.capture.mock.calls.map(([event]) => event)).toStrictEqual([
+      'search_performed', 'search_failed', 'search_retried', 'search_results_returned',
+    ]);
+  });
+
   it('finds source locations without a LocationIQ key and reports when broader place search is unavailable', async () => {
     environment.NEXT_PUBLIC_LOCATIONIQ_KEY = '';
     const requests: unknown[] = [];
@@ -292,6 +311,14 @@ describe('unlisted structured search', () => {
     await waitFor(() => expect(radius).toHaveValue('10'));
     await screen.findByText('Сторінка 1 з 3');
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 425)); });
+    expect(posthog.capture.mock.calls.map(([event]) => event)).toStrictEqual([
+      'search_performed', 'search_results_returned', 'search_performed', 'search_results_returned',
+      'search_paginated', 'search_results_returned', 'search_performed', 'search_results_returned',
+    ]);
+    expect(posthog.capture).toHaveBeenCalledWith('search_paginated', expect.objectContaining({
+      search_surface: 'mentions_lab', query: 'Koval', translations: koval.translations,
+      near: '48.750000,28.080000', radius_km: 10, page: 2,
+    }));
     expect(requests.slice(1)).toStrictEqual([1, 2, 1].map((page) => ({
       ...koval, geo: { lat: 48.75, lng: 28.08, radiusKm: 10 }, page,
     })));
@@ -428,6 +455,13 @@ describe('unlisted structured search', () => {
     expect(within(declarant).getByText('батько')).toBeVisible();
     expect(within(deceased).queryByText('батько')).not.toBeInTheDocument();
     const links = screen.getAllByRole('link', { name: 'Переглянути в таблиці «Кошари», рядок 2' });
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'New' } });
+    links[1].addEventListener('click', (event) => { event.preventDefault(); }, { once: true });
+    fireEvent.click(links[1]);
+    expect(posthog.capture).toHaveBeenCalledWith('search_result_clicked', expect.objectContaining({
+      search_surface: 'mentions_lab', search_query: 'Koval', result_position: 1,
+      table_id: 'table', row_id: 'table-2', source_row: 2, hit_id: 'declarant',
+    }));
     expect(links.map((link) => link.getAttribute('href'))).toStrictEqual(['/table/1?show_row=table-2', '/table/1?show_row=table-2']);
   });
 

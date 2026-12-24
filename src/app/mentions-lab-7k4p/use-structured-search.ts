@@ -1,3 +1,4 @@
+import { usePostHog } from 'posthog-js/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import environment from '../environment';
@@ -33,6 +34,7 @@ const radians = Math.PI / 180;
 const titles = new Intl.Collator('uk-UA');
 
 interface SearchRequest {
+  action: 'search_performed' | 'search_paginated' | 'search_retried';
   draft: SearchDraft;
   page: number;
 }
@@ -72,7 +74,7 @@ function readSearch(raw: string): SearchRequest {
     draft.radius = defaults.radius;
   }
   const page = Number(parameters.get('page'));
-  return { draft, page: Number.isSafeInteger(page) && page >= 1 && page <= 500 ? page : 1 };
+  return { action: 'search_performed', draft, page: Number.isSafeInteger(page) && page >= 1 && page <= 500 ? page : 1 };
 }
 
 function normalizedDraft(draft: SearchDraft, applied: SearchDraft) {
@@ -85,6 +87,24 @@ function distanceKm([lat, lng]: [number, number], [tableLat, tableLng]: [number,
   const longitude = Math.sin((tableLng - lng) * radians / 2);
   const arc = latitude ** 2 + Math.cos(lat * radians) * Math.cos(tableLat * radians) * longitude ** 2;
   return 6371 * 2 * Math.asin(Math.sqrt(Math.min(1, arc)));
+}
+
+function searchProperties({ draft, page }: SearchRequest) {
+  return {
+    search_surface: 'mentions_lab',
+    query: draft.query,
+    query_length: draft.query.length,
+    translations: draft.field === 'date' ? undefined : translateQuery(draft.query),
+    field: draft.field,
+    role: draft.role,
+    locale: draft.locale,
+    filter_table_id: draft.table_id,
+    year_from: draft.year_from,
+    year_to: draft.year_to,
+    near: draft.near,
+    radius_km: draft.near ? Number(draft.radius) : undefined,
+    page,
+  };
 }
 
 async function fetchSearch({ draft, page }: SearchRequest, signal: AbortSignal) {
@@ -120,6 +140,8 @@ async function fetchSearch({ draft, page }: SearchRequest, signal: AbortSignal) 
 }
 
 export function useStructuredSearch(initialParameters: string, sourceLocations: SourceLocation[]) {
+  const posthog = usePostHog();
+  const trackedRequest = useRef<SearchRequest>(undefined);
   const [request, setRequest] = useState(() => readSearch(initialParameters));
   const [draft, setDraft] = useState(request.draft);
   const [outcome, setOutcome] = useState<SearchOutcome>();
@@ -147,6 +169,10 @@ export function useStructuredSearch(initialParameters: string, sourceLocations: 
 
   useEffect(() => {
     if (!request.draft.query) return;
+    if (trackedRequest.current !== request) {
+      trackedRequest.current = request;
+      posthog.capture(request.action, searchProperties(request));
+    }
     const controller = new AbortController();
     inFlight.current = controller;
     async function load() {
@@ -161,7 +187,19 @@ export function useStructuredSearch(initialParameters: string, sourceLocations: 
     }
     void load();
     return () => { controller.abort(); };
-  }, [request]);
+  }, [request, posthog]);
+
+  const trackedOutcome = useRef<SearchOutcome>(undefined);
+  useEffect(() => {
+    if (!outcome || outcome.request !== request || trackedOutcome.current === outcome) return;
+    trackedOutcome.current = outcome;
+    const properties = { ...searchProperties(request), action: request.action };
+    if (outcome.result) {
+      posthog.capture('search_results_returned', { ...properties, results_count: outcome.result.total });
+    } else {
+      posthog.capture('search_failed', { ...properties, error_message: outcome.error });
+    }
+  }, [outcome, posthog, request]);
 
   function commit(candidate: SearchDraft, page = 1, mode: 'replace' | 'push' = 'replace', shouldRetry = false) {
     clearTimeout(timer.current);
@@ -190,7 +228,8 @@ export function useStructuredSearch(initialParameters: string, sourceLocations: 
       if (mode === 'push') globalThis.history.pushState(null, '', url);
       else globalThis.history.replaceState(null, '', url);
     }
-    setRequest({ draft: next, page });
+    const action = mode === 'push' ? 'search_paginated' : 'search_performed';
+    setRequest({ draft: next, page, action: shouldRetry ? 'search_retried' : action });
   }
 
   function change(key: SearchControl, value: string) {
@@ -244,12 +283,27 @@ export function useStructuredSearch(initialParameters: string, sourceLocations: 
     showRadiusError: Boolean(draft.near) && hasValidatedRadius && isInvalidRadius(draft),
     validateRadius: () => { setHasValidatedRadius(true); },
     result: hasQuery && request.draft.query ? outcome?.result : undefined,
+    trackResultClick: (index: number) => {
+      const hit = outcome?.result?.hits[index];
+      if (!hit || !outcome.result) return;
+      posthog.capture('search_result_clicked', {
+        ...searchProperties(outcome.request),
+        search_query: outcome.request.draft.query,
+        result_position: index,
+        table_id: hit.table_id,
+        table_title: outcome.result.tables[hit.table_id].title,
+        row_id: `${hit.table_id}-${hit.source_row}`,
+        source_row: hit.source_row,
+        hit_id: hit.id,
+      });
+    },
     tables: outcome?.result?.tables,
     error: hasQuery && !hasDraftChanges && outcome?.request === request ? outcome.error : undefined,
     pending: hasQuery && ((Boolean(request.draft.query) && outcome?.request !== request) || (!validation.message && hasDraftChanges)),
     search: () => {
       setHasValidatedRadius(true);
-      if (!validation.message) commit(normalized, 1, 'replace', Boolean(outcome?.error));
+      const shouldRetry = outcome?.request === request && Boolean(outcome.error) && !hasDraftChanges && request.page === 1;
+      if (!validation.message) commit(normalized, 1, 'replace', shouldRetry);
     },
     paginate: (page: number) => { commit(request.draft, page, 'push'); },
   };
