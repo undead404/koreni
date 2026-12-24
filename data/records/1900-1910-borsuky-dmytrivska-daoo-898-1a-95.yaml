@@ -1,0 +1,19 @@
+archiveItems:
+  - ДАОО-898-1а-95
+authorName: Олександр Шульга
+authorEmail: shulgalex@gmail.com
+date: 2026-12-21
+id: 1900-1910-borsuky-dmytrivska-daoo-898-1a-95
+location:
+  - 48.040047
+  - 29.422029
+size: 1521
+sources:
+  - https://uaroots.com.ua/open/1449
+tableFilePath: data/csv/1900-1910-borsuky-dmytrivska-daoo-898-1a-95.csv
+tableLocale: ru
+title: "[ШІ] Борсуки, Дмитрівська церква: метрична книга 1900–1910 (народження,
+  шлюби, смерті)"
+yearsRange:
+  - 1900
+  - 1910
