@@ -1,4 +1,10 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 
@@ -58,6 +64,7 @@ describe('SearchPage component', () => {
   // Cleanup after each test
   afterEach(() => {
     cleanup();
+    vi.unstubAllEnvs();
     vi.clearAllMocks();
   });
 
@@ -75,6 +82,32 @@ describe('SearchPage component', () => {
     const { getByPlaceholderText } = render(<SearchPage recordsNumber={10} />);
 
     expect(getByPlaceholderText('Мельник')).toBeInTheDocument();
+  });
+
+  it('links to the latest search before the homepage URL updates and resets pagination', async () => {
+    vi.stubEnv('__NEXT_TRAILING_SLASH', 'true');
+    (useSearchParams as Mock).mockReturnValue(
+      new URLSearchParams('query=test&page=2&year_from=1800'),
+    );
+    render(<SearchPage recordsNumber={1000} />);
+    await waitFor(() => {
+      expect(search).toHaveBeenCalled();
+    });
+    const link = screen.getByRole('link', { name: 'Спробувати новий пошук' });
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: ' Мельник & Коваль ' },
+    });
+    fireEvent.change(screen.getByLabelText('Рік до'), {
+      target: { value: '1900' },
+    });
+    const parameters = new URLSearchParams({
+      query: 'Мельник & Коваль',
+      year_from: '1800',
+      year_to: '1900',
+    });
+    expect(link).toHaveAttribute('href', `/mentions-lab-7k4p/?${parameters}`);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } });
+    expect(link).toHaveAttribute('href', '/mentions-lab-7k4p/');
   });
 
   it('triggers router.replace to retreat when on an empty page beyond total results', async () => {

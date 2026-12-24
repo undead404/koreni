@@ -4,7 +4,12 @@
   gap: 12px;
   width: 100%;
   max-width: 800px; /* Expanded slightly to accommodate inline layout */
-  margin: 0 auto 24px;
+  margin: 0 auto;
+}
+
+.invitation {
+  margin: 8px auto 24px;
+  text-align: center;
 }
 
 @media (width >= 640px) {

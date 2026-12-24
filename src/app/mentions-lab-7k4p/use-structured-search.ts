@@ -10,6 +10,7 @@ import {
 } from '../schemas/structured-search';
 import type { SourceLocation } from '../services/map-points';
 
+import { isYear, normalizeSearchYears } from './search-years';
 import { translateQuery } from './translate-query';
 
 export const searchFields = [
@@ -42,10 +43,6 @@ interface SearchOutcome {
   error?: string;
 }
 
-function isYear(value: string) {
-  return value === '' || /^(?:1\d{3}|20\d{2})$/u.test(value);
-}
-
 function validateYears(draft: SearchDraft) {
   const isFromInvalid = !isYear(draft.year_from);
   const isToInvalid = !isYear(draft.year_to);
@@ -67,9 +64,9 @@ function readSearch(raw: string): SearchRequest {
   draft.query = draft.query.trim();
   if (searchFields.every(([field]) => field !== draft.field)) draft.field = defaults.field;
   if (!['uk', 'ru', 'pl'].includes(draft.locale)) draft.locale = '';
-  if (!isYear(draft.year_from)) draft.year_from = '';
-  if (!isYear(draft.year_to)) draft.year_to = '';
-  if (draft.year_from && draft.year_to && draft.year_from > draft.year_to) draft.year_to = '';
+  const years = normalizeSearchYears(draft.year_from, draft.year_to);
+  draft.year_from = years.yearFrom;
+  draft.year_to = years.yearTo;
   if (!structuredSearchCenterSchema.safeParse(draft.near).success || !structuredSearchRadiusSchema.safeParse(draft.radius).success) {
     draft.near = '';
     draft.radius = defaults.radius;
