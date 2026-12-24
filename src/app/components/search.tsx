@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import useSearch from '../hooks/use-search';
+import useSearchHealth from '../hooks/use-search-health';
 
 import SearchControls from './search-controls';
 import SearchPagination from './search-pagination';
@@ -15,7 +16,15 @@ export function SearchPage({ recordsNumber }: { recordsNumber: number }) {
   const searchParameters = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
-  const { error, handleSearch, ...rest } = useSearch();
+  const { status, reportFailure } = useSearchHealth();
+  const { error, handleSearch, ...rest } = useSearch(reportFailure);
+  const isAvailable = status === 'ready' || status === 'rechecking';
+  const notice =
+    status === 'checking'
+      ? 'Перевіряємо доступність пошуку…'
+      : status === 'unavailable'
+        ? 'Пошук тимчасово недоступний.'
+        : undefined;
 
   const [filters, setFilters] = useState({
     query: searchParameters.get('query') || '',
@@ -33,14 +42,24 @@ export function SearchPage({ recordsNumber }: { recordsNumber: number }) {
 
   // The URL is the single source of truth for fetching data.
   useEffect(() => {
+    if (!isAvailable) return;
     void handleSearch(activeQuery, activeYearFrom, activeYearTo, currentPage);
-  }, [activeQuery, activeYearFrom, activeYearTo, currentPage, handleSearch]);
+  }, [
+    isAvailable,
+    activeQuery,
+    activeYearFrom,
+    activeYearTo,
+    currentPage,
+    handleSearch,
+  ]);
 
   // Auto-retreat from empty pages caused by Typesense found-count over-approximation.
   // When a page > 1 returns empty hits but the corrected ceiling is lower,
   // silently redirect to the last valid page (page - 1).
   useEffect(() => {
     if (
+      !isAvailable ||
+      error ||
       rest.resultsNumber <= 0 ||
       currentPage <= totalPages ||
       rest.isLoading
@@ -54,6 +73,8 @@ export function SearchPage({ recordsNumber }: { recordsNumber: number }) {
       scroll: false,
     });
   }, [
+    isAvailable,
+    error,
     rest.resultsNumber,
     currentPage,
     totalPages,
@@ -143,30 +164,36 @@ export function SearchPage({ recordsNumber }: { recordsNumber: number }) {
   return (
     <section className={styles.section} aria-label="Пошук по записах">
       <SearchControls
+        notice={notice}
         filters={filters}
         onQueryChange={handleQueryChange}
         onYearCommit={handleYearCommit}
       />
 
-      {error && (
+      {isAvailable && error && (
         <div className={styles.errorMessage} role="alert" aria-live="assertive">
           {error}
         </div>
       )}
 
-      <SearchResults
-        recordsNumber={recordsNumber}
-        searchValue={searchParameters.get('query') || ''}
-        {...rest}
-      />
-      {/* Pagination Controls */}
-      {rest.resultsNumber > PER_PAGE && !rest.isLoading && (
-        <SearchPagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={handlePageChange}
+      {isAvailable && !error && (
+        <SearchResults
+          recordsNumber={recordsNumber}
+          searchValue={searchParameters.get('query') || ''}
+          {...rest}
         />
       )}
+      {/* Pagination Controls */}
+      {isAvailable &&
+        !error &&
+        rest.resultsNumber > PER_PAGE &&
+        !rest.isLoading && (
+          <SearchPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        )}
     </section>
   );
 }

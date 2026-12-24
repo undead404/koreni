@@ -37,6 +37,10 @@ for (const table of sourceFiles) {
   const samples = verifyRows(source, mentions, unresolved, convert);
   assert.equal(published.counts.sourceRows, source.rows.length);
   assert.equal(published.counts.mentions, mentions.length);
+  const blank = source.rows.filter((row) => row.every((cell) => !cell.trim())).length;
+  assert.equal(published.counts.blankSourceRows, blank);
+  const { bothReferences, caseOnly, pageOnly, neitherReference } = published.counts;
+  assert.equal(bothReferences + caseOnly + pageOnly + neitherReference + blank, source.rows.length);
   assert.equal(published.counts.unresolvedRows, unresolved.length);
   verification.push({ table_id: id, cluster: source.cluster, samples });
   checkedSamples += samples.length;
