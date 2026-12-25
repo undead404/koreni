@@ -1,0 +1,24 @@
+archiveItems:
+  - ДАХеО-328-3-21
+  - ДАХеО-328-3-22
+  - ДАХеО-328-3-23
+  - ДАХеО-328-3-24
+  - ДАХеО-328-3-25
+  - ДАХеО-328-3-30
+  - ДАХеО-328-3-31
+authorName: Анастасія К.
+authorEmail: klimenkovanastya@gmail.com
+date: 2026-12-25
+id: nikopoltsi-v-khersoni-dakheo-328-3-21-31
+location:
+  - 46.6401295
+  - 32.6143922
+size: 14
+sources: []
+tableFilePath: data/csv/nikopoltsi-v-khersoni-dakheo-328-3-21-31.csv
+tableLocale: ru
+title: Нікопольці в Херсоні, 1902–1919 — вихідці з Нікополя (Катеринославська
+  губ.) у метричних книгах Святодухівської церкви м. Херсон [ШІ]
+yearsRange:
+  - 1902
+  - 1919
