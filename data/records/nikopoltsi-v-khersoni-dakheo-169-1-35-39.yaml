@@ -1,0 +1,22 @@
+archiveItems:
+  - ДАХеО-169-1-35
+  - ДАХеО-169-1-36
+  - ДАХеО-169-1-37
+  - ДАХеО-169-1-38
+  - ДАХеО-169-1-39
+authorName: Анастасія К.
+authorEmail: klimenkovanastya@gmail.com
+date: 2026-12-24
+id: nikopoltsi-v-khersoni-dakheo-169-1-35-39
+location:
+  - 46.6401295
+  - 32.6143922
+size: 16
+sources: []
+tableFilePath: data/csv/nikopoltsi-v-khersoni-dakheo-169-1-35-39.csv
+tableLocale: ru
+title: Нікопольці в Херсоні, 1905–1909 — вихідці з Нікополя (Катеринославська
+  губ.) у метричних книгах Успенського собору м. Херсон [ШІ]
+yearsRange:
+  - 1905
+  - 1909
