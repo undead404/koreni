@@ -4,6 +4,7 @@ import { argv, pid, stdout } from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 import { encodeMentions } from './csv.mjs';
+import { sourceReferences } from './page.mjs';
 import { matchReviewedLayout } from './reviewed-layouts.mjs';
 import { clusterScriptName, clustersFolder, discoverClusters, listTables, outputFolder, readSource } from './source.mjs';
 
@@ -30,7 +31,25 @@ export async function loadTableConverter(source, match = matchReviewedLayout(sou
     throw new Error('Multiple reviewed layouts match ' + source.metadata.id + ': ' + match.matches.map(({ id }) => id).join(', '));
   }
   const { createTableConverter } = match.layout ?? await loadCluster(source.cluster);
-  return createTableConverter(source.header, source.metadata.id);
+  const convert = match.layout ? createTableConverter(source.header) : createTableConverter(source.header, source.metadata.id);
+  const references = sourceReferences(source.header, source.rows, source.metadata);
+  return (row, number) => {
+    const result = convert(row, number);
+    const citation = references(row, number);
+    const records = result.unresolved ? [result.unresolved] : result.mentions;
+    for (const record of records) {
+      record.table_id = source.metadata.id;
+      record.archive_case = citation.archive_case;
+      record.page = citation.page;
+      if (match.layout?.standard) {
+        const { archive_case: originalCase, page: originalPage, ...other } = record.attributes;
+        record.attributes = other;
+        if (originalCase && originalCase !== record.archive_case) other.archive_case = originalCase;
+        if (originalPage && originalPage !== record.page) other.page = originalPage;
+      }
+    }
+    return result;
+  };
 }
 
 export async function transform() {
@@ -45,7 +64,7 @@ export async function transform() {
   const summary = {
     tables: 0, clusters: clusters.size, sourceRows: 0, declaredRows: 0,
     mentions: 0, namedMentions: 0, namesAsWritten: 0, unresolvedRows: 0,
-    blankSourceRows: 0, sourceRowsWithMentions: 0, widthMismatches: 0,
+    blankSourceRows: 0, bothReferences: 0, caseOnly: 0, pageOnly: 0, neitherReference: 0, sourceRowsWithMentions: 0, widthMismatches: 0,
     tablesWithCountMismatch: 0, unresolvedByCluster: {},
   };
 
@@ -57,9 +76,20 @@ export async function transform() {
       const convert = await loadTableConverter(source, match);
       const mentions = [];
       const unresolved = [];
-      const counts = { sourceRows: source.rows.length, sourceRowsWithMentions: 0, mentions: 0, namedMentions: 0, namesAsWritten: 0, unresolvedRows: 0, blankSourceRows: 0, widthMismatches: source.widthMismatches };
+      const counts = {
+        sourceRows: source.rows.length, sourceRowsWithMentions: 0, mentions: 0, namedMentions: 0,
+        namesAsWritten: 0, unresolvedRows: 0, blankSourceRows: 0, widthMismatches: source.widthMismatches,
+        bothReferences: 0, caseOnly: 0, pageOnly: 0, neitherReference: 0,
+      };
       for (const [index, row] of source.rows.entries()) {
         const result = convert(row, index + 1);
+        const citation = result.unresolved ?? result.mentions[0];
+        if (citation?.archive_case) {
+          if (citation.page) counts.bothReferences += 1;
+          else counts.caseOnly += 1;
+        } else if (citation?.page) counts.pageOnly += 1;
+        else if (citation) counts.neitherReference += 1;
+        else counts.blankSourceRows += 1;
         mentions.push(...result.mentions);
         counts.sourceRowsWithMentions += Number(result.mentions.length > 0);
         for (const mention of result.mentions) {
@@ -68,7 +98,6 @@ export async function transform() {
         }
         if (result.unresolved) {
           unresolved.push(result.unresolved);
-          if (result.unresolved.attributes.mapping_status === 'blank-source-row') counts.blankSourceRows += 1;
         }
       }
       counts.mentions = mentions.length;
