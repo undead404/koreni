@@ -21,16 +21,18 @@ const facets = [['role', 'Роль'], ['locale', 'Мова таблиці']] as 
 
 interface MentionProperties {
   hit: StructuredHit;
+  onOpen: () => void;
   table?: StructuredTable;
 }
 
-function Mention({ hit, table }: MentionProperties) {
+function Mention({ hit, table, onOpen }: MentionProperties) {
   const attributes = readStructuredAttributes(hit.attribute_details);
   const name = [hit.surname, hit.given_name, hit.middle_name].filter(Boolean).join(' ');
   const context = attributes.find(([label]) => /^(?:п[.іиб]|ф[іи]о|name$|текст$|прізвище.*ім)/iu.test(label))?.[1];
   const title = name || context || 'Джерельний рядок';
   const date = hit.date || table?.years.join('–');
   const tableTitle = table?.title ?? hit.table_id;
+  const role = [hit.role, hit.record_kind === 'source_row' && 'Рядок без особи?'].filter(Boolean).join(' · ');
   const rowId = `${hit.table_id}-${hit.source_row}`;
   const sourceUrl = `/${encodeURIComponent(hit.table_id)}/${guessPageFromRowId(rowId)}/?show_row=${encodeURIComponent(rowId)}`;
 
@@ -40,8 +42,8 @@ function Mention({ hit, table }: MentionProperties) {
         <h3>{title}</h3>
         {date && <span className={styles.date}>{date}{!hit.date && ' (роки таблиці)'}</span>}
       </header>
-      {(hit.role || hit.record_kind === 'source_row') && (
-        <p className={styles.role}>{hit.role || 'Рядок без виділеної особи'}</p>
+      {role && (
+        <p className={styles.role}>{role}</p>
       )}
       {(hit.relationship || hit.note) && (
         <dl className={styles.fields}>
@@ -51,8 +53,12 @@ function Mention({ hit, table }: MentionProperties) {
       )}
       <div className={styles.citation}>
         <p>{tableTitle}</p>
-        {Boolean(table?.archiveItems.length) && <p>{table?.archiveItems.join(', ')}</p>}
-        <Link href={sourceUrl} prefetch={false} scroll={false} aria-label={`Переглянути в таблиці «${tableTitle}», рядок ${hit.source_row}`}>
+        {hit.archive_case && <p>{hit.archive_case}</p>}
+        {!hit.archive_case && Boolean(table?.archiveItems.length) && <p>{table?.archiveItems.join(', ')}</p>}
+        {hit.page && <p>{/^https?:\/\//iu.test(hit.page)
+          ? <a href={hit.page} target="_blank" rel="noopener noreferrer">Скан</a>
+          : hit.page}</p>}
+        <Link onClick={onOpen} href={sourceUrl} prefetch={false} scroll={false} aria-label={`Переглянути в таблиці «${tableTitle}», рядок ${hit.source_row}`}>
           Переглянути в таблиці
         </Link>
       </div>
@@ -76,7 +82,7 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
   const parameters = useSearchParams();
   const {
     draft, applied, change, clearFilters, validation, radiusMeters, showRadiusError, validateRadius,
-    hasQuery, result, tables, error, pending, search, paginate, nearbyTables, removedTable,
+    hasQuery, result, tables, error, pending, search, paginate, trackResultClick, nearbyTables, removedTable,
   } = useStructuredSearch(parameters.toString(), knownLocations);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [tableTitleFilter, setTableTitleFilter] = useState('');
@@ -298,8 +304,8 @@ export default function StructuredSearch({ knownLocations }: StructuredSearchPro
           <div aria-busy={pending}>
             {Boolean(result?.hits.length) && (
               <ul className={styles.resultsList}>
-                {result?.hits.map((hit) => (
-                  <li key={hit.id}><Mention hit={hit} table={result.tables[hit.table_id]} /></li>
+                {result?.hits.map((hit, index) => (
+                  <li key={hit.id}><Mention onOpen={() => { trackResultClick(index); }} hit={hit} table={result.tables[hit.table_id]} /></li>
                 ))}
               </ul>
             )}

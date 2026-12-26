@@ -48,11 +48,21 @@ export async function checkContribution(source) {
   const mentions = [];
   const unresolved = [];
   const preview = [];
+  const missingPages = [];
+  let blank = 0;
+  let cases = 0;
   for (const [index, row] of source.rows.entries()) {
     const result = convert(row, index + 1);
+    const record = result.unresolved ?? result.mentions[0];
+    if (!record) {
+      blank += 1;
+      continue;
+    }
+    if (!record.page) missingPages.push(index + 1);
+    if (record.archive_case) cases += 1;
     mentions.push(...result.mentions);
     if (result.unresolved) unresolved.push(result.unresolved);
-    if (index < previewSize && !match.layout.standard) {
+    if (preview.length < previewSize && !match.layout.standard) {
       preview.push({
         sourceRow: index + 1,
         source: Object.fromEntries(row.map((cell, column) => [names[column], cell])),
@@ -61,13 +71,24 @@ export async function checkContribution(source) {
     }
   }
   verifyRows(source, mentions, unresolved, convert);
-  const counts = [counted(source.rows.length, 'source row'), counted(mentions.length, 'mention'),
+  const populated = source.rows.length - blank;
+  const counts = [counted(populated, 'source row'), counted(mentions.length, 'mention'),
     counted(unresolved.length, 'unresolved row')].join(' · ');
   return {
     status: match.layout.standard ? 'standard' : 'ready',
-    details: [counts, ...preview.flatMap(({ sourceRow, source: input, converted }) => [
-      '', 'Source row ' + sourceRow, 'Input     ' + previewValue(input), 'Converted ' + previewValue(converted),
-    ])].join('\n'),
+    details: [
+      counts,
+      counted(blank, 'blank row') + ' skipped',
+      'Archive cases: ' + cases + '/' + populated + ' · Page references: ' + (populated - missingPages.length) + '/' + populated,
+      ...(populated > 0 && missingPages.length === populated ? ['No page references found. No contributor changes required.'] : []),
+      ...(missingPages.length > 0 ? ['Missing page references on source rows ' + missingPages.slice(0, 5).join(', ') +
+        '. No contributor changes required.'] : []),
+      ...(unresolved.length > 0 ? ['Could not identify a person on source rows ' +
+        unresolved.slice(0, 5).map((record) => record.attributes.source_row).join(', ') +
+        '. These rows remain searchable. No contributor changes required.'] : []),
+      ...preview.flatMap(({ sourceRow, source: input, converted }) => [
+        '', 'Source row ' + sourceRow, 'Input     ' + previewValue(input), 'Converted ' + previewValue(converted),
+      ])].join('\n'),
   };
 }
 
