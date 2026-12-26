@@ -62,8 +62,9 @@ export function createTableConverter(header, tableId) {
     const person = row[subjectIndex]?.trim();
     const relatives = row[familyIndex]?.trim();
     switch (row[eventIndex]?.trim()) {
-      case 'Народження':
+      case 'Народження': {
         return /^\p{Lu}\p{L}+$/u.test(person ?? '') ? birth(row, sourceRow) : unknown(row, sourceRow);
+      }
       case 'Шлюб': {
         const result = marriage(row, sourceRow);
         for (const mention of result.mentions) {
@@ -73,11 +74,12 @@ export function createTableConverter(header, tableId) {
       }
       case 'Смерть': {
         const result = death(row, sourceRow);
-        if (result.mentions.length) extractName(result.mentions[0], person);
+        if (result.mentions.length > 0) extractName(result.mentions[0], person);
         return result;
       }
-      default:
+      default: {
         return unknown(row, sourceRow);
+      }
     }
   };
 }
