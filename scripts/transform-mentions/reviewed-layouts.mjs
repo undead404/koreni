@@ -72,6 +72,22 @@ export const reviewedLayouts = [
       };
     },
   },
+  {
+    id: 'metric-participants-with-origin',
+    columns: [
+      'Прізвище', "Ім'я", 'По батькові', 'Стан/звання', 'Населений пункт', 'Волость', 'Повіт', 'Губернія',
+      'Роль у записі', 'Подія', 'Дата', 'Аркуш', '№ запису', 'Примітка',
+    ],
+    build(header) {
+      const [surname, givenName, middleName, , , , , , role, event, date, , , note] = columnReference(header);
+      return createConverter(header, {
+        people: [{ primary: true, fields: { surname: [surname], given_name: [givenName], middle_name: [middleName], role: [role] } }],
+        eventColumns: [event],
+        dateColumns: [date],
+        notes: [note],
+      });
+    },
+  },
 ].map((layout) => reviewedLayout(layout));
 
 export function matchReviewedLayout(source, layouts = reviewedLayouts) {

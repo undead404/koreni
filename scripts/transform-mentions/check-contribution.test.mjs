@@ -12,6 +12,41 @@ const surnameAndConfession = ['Прізвище', 'Віросповідання'
 const table = (header, rows) => ({ header, rows, metadata, widthMismatches: 0 });
 
 describe('structured data contributions', () => {
+  it('retains uncertain roles and partial dates for individual register participants', async () => {
+    const header = [
+      'Прізвище', "Ім'я", 'По батькові', 'Стан/звання', 'Населений пункт', 'Волость', 'Повіт', 'Губернія',
+      'Роль у записі', 'Подія', 'Дата', 'Аркуш', '№ запису', 'Примітка',
+    ];
+    const source = table(header, []);
+    const convert = await loadTableConverter(source, matchReviewedLayout(source));
+    const mother = [
+      'Аникина', 'Евдокия', 'Григорьева', 'жена крестьянина', '', 'Михайловская', '', 'Таврическая',
+      'мати?', 'народження', '?.11', '102 зв.', '', '',
+    ];
+    expect(convert(mother, 1)).toStrictEqual({
+      mentions: [{
+        table_id: metadata.id, surname: 'Аникина', given_name: 'Евдокия', middle_name: 'Григорьева',
+        role: 'мати?', relationship: null, date: null, page: '102 зв.', archive_case: null, note: null,
+        attributes: {
+          source_row: 1, 'Стан/звання': 'жена крестьянина', 'Волость': 'Михайловская',
+          'Губернія': 'Таврическая', 'Подія': 'народження', 'Дата': '?.11', 'Аркуш': '102 зв.',
+        },
+      }],
+      unresolved: null,
+    });
+    const deceased = [
+      'Сорокин', '?', '', 'сын крестьянина Герасима Сорокина', '', '', 'Ковровский', 'Владимирская',
+      'помер', 'смерть', '?.07', '176 зв.', '', "Им'я дитини не прочитано",
+    ];
+    const [mention] = convert(deceased, 2).mentions;
+    expect(mention).toMatchObject({
+      surname: 'Сорокин', given_name: null, role: 'помер', note: deceased[13],
+      attributes: { "Ім'я": '?', 'Подія': 'смерть' },
+    });
+    expect(() => convert(mother.slice(1), 3)).toThrow('expected 14 cells');
+    expect(matchReviewedLayout(table(header.toReversed(), [])).status).toBe('unsupported');
+  });
+
   it('keeps Novoukrainka participants separate and dates them by event', async () => {
     const header = [
       'Рік', 'Подія', 'Дата події', 'Дата акту', 'Номер запису', 'Роль', 'Прізвище', "Ім'я",
