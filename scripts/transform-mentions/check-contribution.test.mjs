@@ -65,6 +65,30 @@ describe('structured data contributions', () => {
     expect(unnamed.unresolved.attributes).toMatchObject({ source_row: 10, 'Роль': 'Батько' });
   });
 
+  it('binds reordered parish headings without scans and keeps act dates separate', async () => {
+    const header = [
+      'Роль', 'Подія', 'Дата події', 'Дата акту', 'Номер запису', 'Рік', 'Прізвище', "Ім'я",
+      'По батькові', 'Стать', 'Вік/дата', 'Стан', 'Сімейний стан', 'Сумнів', 'Примітка', 'Текст запису',
+    ];
+    const convert = await loadTableConverter({ ...table(header, []), metadata: { id: 'register', tableLocale: 'ru' } });
+    const child = ['Основна', 'Смерть', '1884-03-11', '1884-03-13', 'ж5', '1884', 'Чуркина', 'Дарья', '', 'Ж', '2р', '', '', '', '', 'текст'];
+    expect(convert(child, 2)).toStrictEqual({
+      mentions: [{
+        table_id: 'register', surname: 'Чуркина', given_name: 'Дарья', middle_name: null, role: null,
+        date: '1884-03-11', relationship: null, page: null, archive_case: null, note: null,
+        attributes: {
+          source_row: 2, 'Роль': 'Основна', 'Подія': 'Смерть', 'Дата акту': '1884-03-13', 'Номер запису': 'ж5',
+          'Рік': '1884', 'Стать': 'Ж', 'Вік/дата': '2р', 'Текст запису': 'текст',
+        },
+      }],
+      unresolved: null,
+    });
+    const mother = ['Мати', 'Народження', '', '1884-05-10', 'ж13', '1884', 'Карелина', 'Синклитикия', 'Михайлова', 'Ж', '', '', '', '', '', ''];
+    expect(convert(mother, 3).mentions).toMatchObject([{
+      role: 'мати', date: '1884', middle_name: 'Михайлова', attributes: { 'Дата акту': '1884-05-10' },
+    }]);
+  });
+
   it('prefers folios, carries them through blanks, and resets them on a case change', () => {
     const header = [...surnameAndConfession, 'Архівна справа', 'Аркуш', 'Скан'];
     const rows = [
