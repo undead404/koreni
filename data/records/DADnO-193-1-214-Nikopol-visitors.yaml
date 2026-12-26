@@ -3,7 +3,7 @@ archiveItems:
 authorName: Анастасія К.
 authorEmail: klimenkovanastya@gmail.com
 date: 2026-12-24
-id: zahuliaky-nikopol-dadno-193-1-214
+id: DADnO-193-1-214-Nikopol-visitors
 location:
   - 47.5692061
   - 34.3917272
@@ -11,7 +11,7 @@ size: 77
 sources: []
 tableFilePath: data/csv/zahuliaky-nikopol-dadno-193-1-214.csv
 tableLocale: ru
-title: Загуляки в Нікополі, 1878 — приїжджі (не мешканці Нікополя) у метричній
-  книзі Покровської церкви [ШІ]
+title: "[ШІ] Загуляки в Нікополі (Нікопольська), 1878 — приїжджі (не мешканці Нікополя) у метричній
+  книзі Покровської церкви"
 yearsRange:
   - 1878
