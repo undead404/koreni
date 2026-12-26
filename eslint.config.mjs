@@ -295,5 +295,12 @@ export default [
       'unicorn/prefer-top-level-await': 'off',
     },
   },
+  {
+    files: ['scripts/transform-mentions/**/*.mjs'],
+    rules: {
+      // Layouts skip CSV columns while preserving their physical positions.
+      'unicorn/no-unreadable-array-destructuring': 'off',
+    },
+  },
   eslintConfigPrettier, // align prettier rules with eslint rules
 ];

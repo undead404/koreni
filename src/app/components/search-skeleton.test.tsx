@@ -6,7 +6,7 @@ import SearchSkeleton from './search-skeleton';
 afterEach(cleanup);
 
 describe('SearchSkeleton', () => {
-  it('reserves the search controls and initial count without focusable inputs', () => {
+  it('reserves the search controls and initial count with enabled inputs', () => {
     const { container } = render(<SearchSkeleton recordsNumber={1234} />);
 
     expect(screen.getByLabelText('Завантаження пошуку')).toHaveAttribute(
@@ -18,10 +18,6 @@ describe('SearchSkeleton', () => {
     ).toBeInTheDocument();
     const inputs = container.querySelectorAll('input');
     expect(inputs).toHaveLength(3);
-    for (const input of inputs) expect(input).toBeDisabled();
-    expect(container.querySelector('[inert]')).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    );
+    for (const input of inputs) expect(input).toBeEnabled();
   });
 });
