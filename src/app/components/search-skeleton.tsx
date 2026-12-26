@@ -15,13 +15,12 @@ export default function SearchSkeleton({
       aria-label="Завантаження пошуку"
       aria-busy="true"
     >
-      <div className={controlsStyles.container} aria-hidden="true" inert>
+      <div className={controlsStyles.container}>
         <div className={controlsStyles.inputGroup}>
           <input
             className={controlsStyles.input}
             type="search"
             placeholder="Мельник"
-            disabled
           />
         </div>
         <div className={controlsStyles.yearFilters}>
@@ -29,14 +28,12 @@ export default function SearchSkeleton({
             className={controlsStyles.yearInput}
             type="number"
             placeholder="Рік від"
-            disabled
           />
           <span className={controlsStyles.separator}>-</span>
           <input
             className={controlsStyles.yearInput}
             type="number"
             placeholder="Рік до"
-            disabled
           />
         </div>
       </div>

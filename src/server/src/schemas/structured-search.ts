@@ -44,6 +44,8 @@ const structuredHitSchema = z.object({
   role: optionalText,
   relationship: optionalText,
   date: optionalText,
+  archive_case: optionalText,
+  page: optionalText,
   note: optionalText,
   attribute_details: z.string(),
 });
