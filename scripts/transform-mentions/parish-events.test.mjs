@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { columns as scanColumns, createTableConverter as createScanConverter } from './clusters/columns-101282515728984.mjs';
 import { columns, createTableConverter } from './clusters/columns-10397761718052.mjs';
+import { columns as scanColumns, createTableConverter as createScanConverter } from './clusters/columns-101282515728984.mjs';
 import { loadTableConverter } from './transform.mjs';
 
 function convert(values) {
@@ -51,21 +51,21 @@ describe('mixed parish events', () => {
   });
 });
 
+function scanRow(event, subject, scan) {
+  const header = scanColumns.toReversed();
+  return header.map((heading) => {
+    if (heading === 'Подія') return event;
+    if (heading === 'Скан (зображення)') return scan;
+    if (heading === 'Особа (дитина / наречений / померлий)') return subject;
+    return '';
+  });
+}
+
+function convertScan(...values) {
+  return createScanConverter(scanColumns.toReversed(), 'register')(scanRow(...values), 1);
+}
+
 describe('parish events with a scan filename', () => {
-  function scanRow(event, subject, scan) {
-    const header = scanColumns.toReversed();
-    return header.map((heading) => {
-      if (heading === 'Подія') return event;
-      if (heading === 'Скан (зображення)') return scan;
-      if (heading === 'Особа (дитина / наречений / померлий)') return subject;
-      return '';
-    });
-  }
-
-  function convertScan(...values) {
-    return createScanConverter(scanColumns.toReversed(), 'register')(scanRow(...values), 1);
-  }
-
   it('retains the scan and the uncertain reading of a deceased child', () => {
     const subject = 'Отставнаго солдата Феодосия Софрониева Кицука сын Прокопий (?)';
     const { mentions } = convertScan('Смерть', subject, 'image_088.jpg');

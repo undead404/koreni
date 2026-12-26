@@ -33,7 +33,7 @@ function qualifyCase(code, fallback, prefix) {
 }
 
 // Resolve once per row so sampled rows can be replayed out of order.
-export function sourceReferences(header, rows, metadata, { inheritPage = true } = {}) {
+export function sourceReferences(header, rows, metadata, { shouldInheritPage = true } = {}) {
   const names = header.map((label) => normalizedHeader(label));
   const indexOf = (...labels) => names.findIndex((name) => labels.includes(name));
   const caseIndex = names.findIndex((name) => caseNames.has(name));
@@ -90,7 +90,7 @@ export function sourceReferences(header, rows, metadata, { inheritPage = true } 
     const linksInRow = [...values, ...urls.map((index) => row[index]?.trim())];
     const link = linksInRow.map((value) => directImage(value)).find(Boolean);
     const pageText = supplied && !/^https?:/iu.test(supplied) ? supplied : null;
-    page = folio || pageText || explicit || location?.[1] || link || (inheritPage ? page : null);
+    page = folio || pageText || explicit || location?.[1] || link || (shouldInheritPage ? page : null);
     return { archive_case: currentCase, page };
   }
 
