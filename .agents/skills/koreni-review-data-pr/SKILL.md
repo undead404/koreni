@@ -16,14 +16,14 @@ Use only on explicit request. Read AGENTS.md and applicable conventions. Use thi
 
 Read the PR title and description, submitted metadata and CSV for explicit disclosures of AI use in producing the index. A disclosure anywhere in the submission, including an existing marker, requires exactly one `[ШІ] ` at the very start of the parsed YAML `title` (Cyrillic І and one ordinary space). Move a misplaced marker to the front, normalize variants and quote the YAML value. Preserve the rest of the wording. Before committing, verify the parsed value with `/^\[ШІ\] (?!\[ШІ\])\S/u.test(title)`. Avoid inferring AI use from style or incidental mentions in source records.
 
-Recommend this order after any required prefix. Omit inapplicable parts and their punctuation. Report stylistic suggestions and keep clear titles that use a different order.
+For a single settlement, start with its Ukrainian name in the nominative after any required prefix. Rewrite narrative openings accordingly, preserving the contributor's meaning and terminology. Omit inapplicable parts and their punctuation. Keep other clear stylistic variations.
 
 `Settlement (clarifier), population subset – nature of records, year or year range`
 
 - **Former settlement:** Always include a clarifier, even for a unique name. For a merger use the absorbing settlement's name, e.g. `Шостаківка (Шаргород) – список інвалідів війни, 1949`. For a vanished settlement without a successor use the closest modern administrative unit covering its former site.
-- **Existing settlement:** Add a clarifier only if another distinct settlement shares the name. Use `Копистирин` alone. `Лозова` needs a clarifier. Multiple indexes of one place count once.
+- **Existing settlement:** Add a clarifier when readers could reasonably confuse same-name places. A prominent city can stand alone when its namesake is a small village. Use `Копистирин` alone. `Лозова` needs a clarifier. Multiple indexes of one place count once.
 - For administrative clarifiers use the closest modern parent as an adjective, e.g. `Писарівка (Шаргородська)` for a hromada or `Жмеринський` for a raion.
-- Include a population subset only when the index covers a specific group.
+- Include a population subset only when the index covers a specific group. In genealogical indexes, `загуляки` means people recorded far from their place of registration or residence. Keep the term and omit a redundant gloss. When the group and year suffice, use the short form `[ШІ] Нікополь, загуляки – 1878` if AI use is disclosed.
 
 Check the supplied coordinates against the historical place and current settlement register. From the trusted maintainer checkout run `node --env-file-if-exists=.env .agents/skills/koreni-review-data-pr/scripts/check-place.mjs <absolute-yaml-path> "<settlement>"` with the bare Ukrainian name. This uses NEXT_PUBLIC_LOCATIONIQ_KEY for a reverse lookup and a Ukraine-wide name search. Treat the nearest feature and limited search results as leads. Verify mergers, renamings and same-name places using administrative records or maps. A missing result alone cannot establish disappearance or uniqueness. If credentials are unavailable, use the register and maps directly.
 
