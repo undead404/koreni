@@ -1,8 +1,10 @@
-import { cleanup, fireEvent, render } from '@testing-library/react';
-// import type { Client } from 'typesense';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import SearchControls, { type ControlsProperties } from './search-controls';
+
+const capture = vi.hoisted(() => vi.fn());
+vi.mock('posthog-js/react', () => ({ usePostHog: () => ({ capture }) }));
 
 const defaultProps: ControlsProperties = {
   filters: {
@@ -18,6 +20,50 @@ describe('SearchControls component', () => {
   // Cleanup after each test
   afterEach(() => {
     cleanup();
+    vi.unstubAllEnvs();
+    capture.mockReset();
+  });
+
+  it('opens a clean search for blank input and tracks activation even if capture fails', () => {
+    vi.stubEnv('__NEXT_TRAILING_SLASH', 'true');
+    render(
+      <SearchControls
+        {...defaultProps}
+        filters={{ query: ' ', yearFrom: '1800', yearTo: '' }}
+      />,
+    );
+    const link = screen.getByRole('link', { name: 'Спробувати новий пошук' });
+    expect(link).toHaveAttribute('href', '/mentions-lab-7k4p/');
+    expect(capture).not.toHaveBeenCalled();
+    capture.mockImplementationOnce(() => {
+      throw new Error('offline');
+    });
+    expect(fireEvent.click(link, { ctrlKey: true })).toBe(true);
+    expect(capture).toHaveBeenCalledExactlyOnceWith(
+      'search_lab_invitation_clicked',
+    );
+  });
+
+  it('omits incomplete or reversed years from the invitation', () => {
+    vi.stubEnv('__NEXT_TRAILING_SLASH', 'true');
+    render(
+      <SearchControls
+        {...defaultProps}
+        filters={{ query: 'test', yearFrom: '1800', yearTo: '1799' }}
+      />,
+    );
+    const link = screen.getByRole('link', { name: 'Спробувати новий пошук' });
+    expect(link).toHaveAttribute(
+      'href',
+      '/mentions-lab-7k4p/?query=test&year_from=1800',
+    );
+    fireEvent.change(screen.getByLabelText('Рік від'), {
+      target: { value: '18' },
+    });
+    expect(link).toHaveAttribute(
+      'href',
+      '/mentions-lab-7k4p/?query=test&year_to=1799',
+    );
   });
 
   it('should render the input element', () => {

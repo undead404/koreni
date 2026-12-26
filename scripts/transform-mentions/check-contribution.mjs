@@ -2,9 +2,8 @@ import { writeFileSync } from 'node:fs';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
-import { matchReviewedLayout } from './reviewed-layouts.mjs';
-import { InvalidSourceError, listTables, readSource, technicalColumnNames } from './source.mjs';
-import { loadTableConverter } from './transform.mjs';
+import { clusterId, clusterScriptName, InvalidSourceError, listTables, readSource, technicalColumnNames } from './source.mjs';
+import { loadCluster, loadTableConverter } from './transform.mjs';
 import { verifyRows } from './verify-rows.mjs';
 
 const previewSize = 5;
@@ -35,24 +34,34 @@ export async function checkContribution(source) {
         counted(source.widthMismatches, 'source row') + ' with a different number of cells than the header.',
     };
   }
-  const match = matchReviewedLayout(source);
-  const names = technicalColumnNames(source.header);
-  if (match.status !== 'supported') {
+  const id = clusterId(source.header);
+  const cluster = await loadCluster(id);
+  if (!cluster) {
     return {
-      status: match.status,
-      details: 'Normalized headers: ' + previewValue(names, 4000) +
-        (match.matches ? '\nMatching layouts: ' + match.matches.map(({ id }) => id).join(', ') : ''),
+      status: 'unsupported',
+      details: 'Missing converter: ' + clusterScriptName(id) + '\nNormalized headers: ' + previewValue(technicalColumnNames(source.header), 4000),
     };
   }
-  const convert = await loadTableConverter(source, match);
+  const names = technicalColumnNames(source.header);
+  const convert = await loadTableConverter(source);
   const mentions = [];
   const unresolved = [];
   const preview = [];
+  const missingPages = [];
+  let blank = 0;
+  let cases = 0;
   for (const [index, row] of source.rows.entries()) {
     const result = convert(row, index + 1);
+    const record = result.unresolved ?? result.mentions[0];
+    if (!record) {
+      blank += 1;
+      continue;
+    }
+    if (!record.page) missingPages.push(index + 1);
+    if (record.archive_case) cases += 1;
     mentions.push(...result.mentions);
     if (result.unresolved) unresolved.push(result.unresolved);
-    if (index < previewSize && !match.layout.standard) {
+    if (preview.length < previewSize && !cluster.isStandard) {
       preview.push({
         sourceRow: index + 1,
         source: Object.fromEntries(row.map((cell, column) => [names[column], cell])),
@@ -61,13 +70,25 @@ export async function checkContribution(source) {
     }
   }
   verifyRows(source, mentions, unresolved, convert);
-  const counts = [counted(source.rows.length, 'source row'), counted(mentions.length, 'mention'),
+  const populated = source.rows.length - blank;
+  const counts = [counted(populated, 'source row'), counted(mentions.length, 'mention'),
     counted(unresolved.length, 'unresolved row')].join(' · ');
   return {
-    status: match.layout.standard ? 'standard' : 'ready',
-    details: [counts, ...preview.flatMap(({ sourceRow, source: input, converted }) => [
-      '', 'Source row ' + sourceRow, 'Input     ' + previewValue(input), 'Converted ' + previewValue(converted),
-    ])].join('\n'),
+    status: cluster.isStandard ? 'standard' : 'ready',
+    details: [
+      'Converter: ' + clusterScriptName(id),
+      counts,
+      counted(blank, 'blank row') + ' skipped',
+      'Archive cases: ' + cases + '/' + populated + ' · Page references: ' + (populated - missingPages.length) + '/' + populated,
+      ...(populated > 0 && missingPages.length === populated ? ['No page references found. No contributor changes required.'] : []),
+      ...(missingPages.length > 0 ? ['Missing page references on source rows ' + missingPages.slice(0, 5).join(', ') +
+        '. No contributor changes required.'] : []),
+      ...(unresolved.length > 0 ? ['Could not identify a person on source rows ' +
+        unresolved.slice(0, 5).map((record) => record.attributes.source_row).join(', ') +
+        '. These rows remain searchable. No contributor changes required.'] : []),
+      ...preview.flatMap(({ sourceRow, source: input, converted }) => [
+        '', 'Source row ' + sourceRow, 'Input     ' + previewValue(input), 'Converted ' + previewValue(converted),
+      ])].join('\n'),
   };
 }
 
