@@ -4,8 +4,7 @@ import path from 'node:path';
 import { stdout } from 'node:process';
 
 import { readMentions } from './csv.mjs';
-import { matchReviewedLayout } from './reviewed-layouts.mjs';
-import { listTables, outputFolder, readSource } from './source.mjs';
+import { clusterScriptName, listTables, outputFolder, readSource } from './source.mjs';
 import { loadTableConverter } from './transform.mjs';
 import { sampleSize, seed, verifyRows } from './verify-rows.mjs';
 
@@ -29,14 +28,17 @@ for (const table of sourceFiles) {
   assert.equal(published.cluster, source.cluster);
   assert.deepEqual(published.location, source.metadata.location);
   assert.deepEqual(published.yearsRange, source.metadata.yearsRange);
-  const match = matchReviewedLayout(source);
-  assert.equal(published.reviewedLayout, match.layout?.id);
-  const convert = await loadTableConverter(source, match);
+  assert.equal(published.clusterScript, clusterScriptName(source.cluster));
+  const convert = await loadTableConverter(source);
   const mentions = readRows(path.join(outputFolder, 'mentions', id + '.csv'), id);
   const unresolved = readRows(path.join(outputFolder, 'unresolved', id + '.csv'), id);
   const samples = verifyRows(source, mentions, unresolved, convert);
   assert.equal(published.counts.sourceRows, source.rows.length);
   assert.equal(published.counts.mentions, mentions.length);
+  const blank = source.rows.filter((row) => row.every((cell) => !cell.trim())).length;
+  assert.equal(published.counts.blankSourceRows, blank);
+  const { bothReferences, caseOnly, pageOnly, neitherReference } = published.counts;
+  assert.equal(bothReferences + caseOnly + pageOnly + neitherReference + blank, source.rows.length);
   assert.equal(published.counts.unresolvedRows, unresolved.length);
   verification.push({ table_id: id, cluster: source.cluster, samples });
   checkedSamples += samples.length;

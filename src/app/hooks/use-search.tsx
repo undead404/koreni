@@ -14,7 +14,7 @@ const host = environment.NEXT_PUBLIC_TYPESENSE_HOST;
 const client = getTypesenseClient(apiKey, host);
 const PER_PAGE = 24;
 
-export function useSearch() {
+export function useSearch(onFailure?: () => void) {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [resultsNumber, setResultsNumber] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -106,6 +106,7 @@ export function useSearch() {
       } catch (error_) {
         if (requestId !== currentRequestId.current) return;
 
+        onFailure?.();
         setError('Під час пошуку сталася помилка. Будь ласка, спробуйте ще.');
 
         initBugsnag().notify(error_ as NotifiableError);
@@ -116,7 +117,7 @@ export function useSearch() {
         }
       }
     },
-    [posthog],
+    [onFailure, posthog],
   );
 
   return {
