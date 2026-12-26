@@ -1,0 +1,19 @@
+archiveItems:
+  - ДАКрО-139-1-1
+authorName: Олександр Шульга
+authorEmail: shulgalex@gmail.com
+date: 2026-12-21
+id: 1841-1848-novoukrainka-pokrovy-dakro-139-1-1
+location:
+  - 48.3250616
+  - 31.522047
+size: 2581
+sources:
+  - https://uaroots.com.ua/open/454
+tableFilePath: data/csv/1841-1848-novoukrainka-pokrovy-dakro-139-1-1.csv
+tableLocale: ru
+title: "[ШІ] Новоукраїнка, церква Покрови: метрична книга 1841-1848 (народження,
+  шлюби, смерті)"
+yearsRange:
+  - 1841
+  - 1848
