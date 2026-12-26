@@ -4,7 +4,12 @@
   gap: 12px;
   width: 100%;
   max-width: 800px; /* Expanded slightly to accommodate inline layout */
-  margin: 0 auto 24px;
+  margin: 0 auto;
+}
+
+.invitation {
+  margin: 8px auto 24px;
+  text-align: center;
 }
 
 @media (width >= 640px) {
@@ -69,4 +74,30 @@
 .separator {
   color: #666;
   font-weight: bold;
+}
+
+.frame {
+  display: grid;
+  place-items: center;
+}
+
+.frame > * {
+  grid-area: 1 / 1;
+}
+
+.container:has(input:disabled) {
+  opacity: 0.3;
+}
+
+.notice {
+  position: relative;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  background: var(--bg-color);
+  font-weight: 600;
+  text-align: center;
+}
+
+.notice:empty {
+  display: none;
 }

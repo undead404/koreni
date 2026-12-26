@@ -4,7 +4,7 @@ import { digest } from './source.mjs';
 
 export const seed = 'koreni-structured-2026-12-07';
 export const sampleSize = 5;
-const requiredKeys = ['attributes', 'date', 'given_name', 'middle_name', 'note', 'relationship', 'role', 'surname', 'table_id'];
+const requiredKeys = ['archive_case', 'attributes', 'date', 'given_name', 'middle_name', 'note', 'page', 'relationship', 'role', 'surname', 'table_id'];
 function randomRows(source) {
   const count = Math.min(sampleSize, source.rows.length);
   const selected = new Set();
@@ -30,7 +30,7 @@ function validateRecord(record, source, previousRow, isUnresolved = false) {
     if (date.length === 10) assert.equal(new Date(date).toISOString().slice(0, 10), date);
   }
   if (isUnresolved) {
-    assert.match(attributes.mapping_status, /^(?:unassigned|blank)-source-row$/u);
+    assert.match(attributes.mapping_status, /^unassigned-source-row$/u);
     assert.ok(!surname && !givenName && !middleName);
   } else {
     assert.ok(surname || givenName || middleName || attributes.mapping_status === 'name-as-written');
@@ -74,11 +74,24 @@ export function verifyRows(source, mentions, unresolved, convert) {
     const output = [];
     while (mentions[atMention]?.attributes.source_row === number) output.push(mentions[atMention++]);
     const leftover = unresolved[atUnresolved]?.attributes.source_row === number ? unresolved[atUnresolved++] : null;
+    if (input.every((cell) => !cell.trim())) {
+      assert.equal(output.length, 0);
+      assert.equal(leftover, null);
+      if (check.has(number)) samples.push({ row: number, populatedCells: 0, mentions: 0, unresolved: false });
+      continue;
+    }
     assert.ok((output.length > 0) !== Boolean(leftover), 'Missing or doubly classified source row ' + id + ' row ' + number);
-    checkRetainedCells(input, leftover ? [leftover] : output, id, number);
+    const reference = convert(input, number);
+    const citation = reference.unresolved ?? reference.mentions[0];
+    const records = leftover ? [leftover] : output;
+    for (const record of records) {
+      assert.equal(record.page, citation.page, 'Page mismatch in ' + id + ' row ' + number);
+      assert.equal(record.archive_case, citation.archive_case);
+    }
+    checkRetainedCells(input, records, id, number);
     if (check.has(number)) {
       checkSampleEvidence(input, output, id, number);
-      assert.deepEqual({ mentions: output, unresolved: leftover }, convert(input, number));
+      assert.deepEqual({ mentions: output, unresolved: leftover }, reference);
       samples.push({ row: number, populatedCells: input.filter((cell) => cell.trim()).length, mentions: output.length, unresolved: Boolean(leftover) });
     }
   }
