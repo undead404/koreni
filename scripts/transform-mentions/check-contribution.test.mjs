@@ -3,15 +3,47 @@ import { describe, expect, it } from 'vitest';
 
 import { checkContribution } from './check-contribution.mjs';
 import { sourceReferences } from './page.mjs';
-import { matchReviewedLayout, reviewedLayouts } from './reviewed-layouts.mjs';
-import { listTables, readSource, technicalColumnNames } from './source.mjs';
-import { loadCluster, loadTableConverter } from './transform.mjs';
+import { clusterId, clusterScriptName, technicalColumnNames } from './source.mjs';
+import { loadTableConverter } from './transform.mjs';
 
 const metadata = { id: 'example', tableLocale: 'uk' };
 const surnameAndConfession = ['Прізвище', 'Віросповідання'];
 const table = (header, rows) => ({ header, rows, metadata, widthMismatches: 0 });
 
 describe('structured data contributions', () => {
+  it('retains uncertain roles and partial dates for individual register participants', async () => {
+    const header = [
+      'Прізвище', "Ім'я", 'По батькові', 'Стан/звання', 'Населений пункт', 'Волость', 'Повіт', 'Губернія',
+      'Роль у записі', 'Подія', 'Дата', 'Аркуш', '№ запису', 'Примітка',
+    ];
+    const source = table(header, []);
+    const convert = await loadTableConverter(source);
+    const mother = [
+      'Аникина', 'Евдокия', 'Григорьева', 'жена крестьянина', '', 'Михайловская', '', 'Таврическая',
+      'мати?', 'народження', '?.11', '102 зв.', '', '',
+    ];
+    expect(convert(mother, 1)).toStrictEqual({
+      mentions: [{
+        table_id: metadata.id, surname: 'Аникина', given_name: 'Евдокия', middle_name: 'Григорьева',
+        role: 'мати?', relationship: null, date: null, page: '102 зв.', archive_case: null, note: null,
+        attributes: {
+          source_row: 1, 'Стан/звання': 'жена крестьянина', 'Волость': 'Михайловская',
+          'Губернія': 'Таврическая', 'Подія': 'народження', 'Дата': '?.11', 'Аркуш': '102 зв.',
+        },
+      }],
+      unresolved: null,
+    });
+    const deceased = [
+      'Сорокин', '?', '', 'сын крестьянина Герасима Сорокина', '', '', 'Ковровский', 'Владимирская',
+      'помер', 'смерть', '?.07', '176 зв.', '', "Им'я дитини не прочитано",
+    ];
+    const [mention] = convert(deceased, 2).mentions;
+    expect(mention).toMatchObject({
+      surname: 'Сорокин', given_name: null, role: 'помер', note: deceased[13],
+      attributes: { "Ім'я": '?', 'Подія': 'смерть' },
+    });
+  });
+
   it('keeps Novoukrainka participants separate and dates them by event', async () => {
     const header = [
       'Рік', 'Подія', 'Дата події', 'Дата акту', 'Номер запису', 'Роль', 'Прізвище', "Ім'я",
@@ -19,7 +51,7 @@ describe('structured data contributions', () => {
       'Скан (зображення)', 'Текст запису',
     ];
     const source = { ...table(header, []), metadata: { id: 'another-register', tableLocale: 'ru' } };
-    const convert = await loadTableConverter(source, matchReviewedLayout(source));
+    const convert = await loadTableConverter(source);
     const birth = ['1841', 'Народження', '1841-12-06', '1841-12-08', 'ж27'];
     const child = convert([...birth, 'Основна', '', 'Анна', '', 'Ж', '', '', '', '', 'note: Почерк трудночитаемый.', 'image_016', ''], 4);
     expect(child.mentions).toMatchObject([{
@@ -92,21 +124,14 @@ describe('structured data contributions', () => {
     ]);
   });
 
-  it('matches normalized headings, preserves column order, and rejects ambiguous matches', () => {
-    const layout = reviewedLayouts.find(({ id }) => id === 'surname-and-confession');
-    const normalized = table([' ПРІЗВИЩЕ ', 'віросповідання'], []);
-    expect(matchReviewedLayout(normalized)).toStrictEqual({ status: 'supported', layout });
-    expect(matchReviewedLayout(table(surnameAndConfession.toReversed(), []))).toStrictEqual({ status: 'unsupported' });
-    expect(matchReviewedLayout(normalized, [layout, { ...layout, id: 'other' }]).status).toBe('ambiguous');
-  });
-
-  it('rejects mismatched headers and row widths before converting even blank cells', () => {
-    const { layout } = matchReviewedLayout(table(surnameAndConfession, []));
-    expect(() => layout.createTableConverter(surnameAndConfession.toReversed())).toThrow('Unexpected header');
-    const convert = layout.createTableConverter(surnameAndConfession);
-    expect(() => convert([''], 2)).toThrow('row 2: expected 2 cells, got 1');
-    expect(() => convert(['K', '', 'extra'], 3)).toThrow('row 3: expected 2 cells, got 3');
-    expect(convert(['', ''], 4)).toStrictEqual({ mentions: [], unresolved: null });
+  it('uses the same converter for normalized and reordered columns in both entry points', async () => {
+    const source = table([' ВІРОСПОВІДАННЯ ', 'прізвище'], [['православне', 'Коваль']]);
+    expect(clusterId(source.header)).toBe(clusterId(surnameAndConfession));
+    const convert = await loadTableConverter(source);
+    expect(convert(source.rows[0], 1).mentions).toMatchObject([{ surname: 'Коваль' }]);
+    const report = await checkContribution(source);
+    expect(report.status).toBe('ready');
+    expect(report.details).toContain('"surname":"Коваль"');
   });
 
   it('shows the first five rows while verifying and counting the whole table', async () => {
@@ -134,28 +159,17 @@ describe('structured data contributions', () => {
     }]);
   });
 
-  it('distinguishes malformed data from a layout awaiting review', async () => {
+  it('distinguishes malformed data from a missing converter', async () => {
     const source = table(['Name', 'Name'], [['Parent', 'Witness']]);
     expect(await checkContribution(source)).toStrictEqual({
-      status: 'unsupported', details: 'Normalized headers: ["name","name_2"]',
+      status: 'unsupported', details: 'Missing converter: ' + clusterScriptName(clusterId(source.header)) + '\nNormalized headers: ["name","name_2"]',
     });
     const malformed = await checkContribution({ ...source, widthMismatches: 1 });
     expect(malformed.status).toBe('invalid');
   });
 
-  it('preserves historical output for the promoted surname and confession layout', async () => {
-    const source = readSource(listTables().find(({ metadata: record }) => record.id === '1897-Chesnopol'));
-    const { createTableConverter } = await loadCluster(source.cluster);
-    const legacy = createTableConverter(source.header, source.metadata.id);
-    const reviewed = await loadTableConverter(source);
-    for (const [index, row] of source.rows.entries()) {
-      const expected = legacy(row, index + 1);
-      const records = expected.unresolved ? [expected.unresolved] : expected.mentions;
-      for (const record of records) {
-        record.page = null;
-        record.archive_case = source.metadata.archiveItems?.[0] ?? null;
-      }
-      expect(reviewed(row, index + 1)).toStrictEqual(expected);
-    }
+  it('fails ingestion when the converter is missing', async () => {
+    const source = table(['Приклад невідомої колонки'], [['Коваль']]);
+    await expect(loadTableConverter(source)).rejects.toThrow(clusterScriptName(clusterId(source.header)));
   });
 });

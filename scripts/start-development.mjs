@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -69,21 +69,13 @@ async function privateKey(filename, generate) {
 
 async function prepareCorpus(signal) {
   if (existsSync(path.join(outputFolder, 'manifest.json'))) return;
-  const clusters = await mkdtemp(path.join(await realpath(statePath), 'clusters-'));
-  try {
-    for (const script of ['generate-clusters.mjs', 'transform.mjs']) {
-      const child = spawn(process.execPath, [path.join(root, 'scripts/transform-mentions', script)], {
-        cwd: root,
-        env: { ...env, KORENI_STRUCTURED_CLUSTERS: clusters },
-        signal,
-        stdio: 'inherit',
-      });
-      const [code] = await once(child, 'exit');
-      if (code !== 0) throw new Error(`${script} exited with code ${code}`);
-    }
-  } finally {
-    await rm(clusters, { recursive: true, force: true });
-  }
+  const child = spawn(process.execPath, [path.join(root, 'scripts/transform-mentions/transform.mjs')], {
+    cwd: root,
+    signal,
+    stdio: 'inherit',
+  });
+  const [code] = await once(child, 'exit');
+  if (code !== 0) throw new Error(`transform.mjs exited with code ${code}`);
 }
 
 async function runPreview(binary) {

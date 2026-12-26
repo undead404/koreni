@@ -1,12 +1,11 @@
-import { mkdirSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { argv, pid, stdout } from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 import { encodeMentions } from './csv.mjs';
 import { sourceReferences } from './page.mjs';
-import { matchReviewedLayout } from './reviewed-layouts.mjs';
-import { clusterScriptName, clustersFolder, discoverClusters, listTables, outputFolder, readSource } from './source.mjs';
+import { clusterId, clusterScriptName, clustersFolder, discoverClusters, listTables, outputFolder, readSource } from './source.mjs';
 
 export const folders = ['tables', 'mentions', 'unresolved'];
 
@@ -23,15 +22,17 @@ function ensureExpectedFiles(folder, expected) {
 
 export async function loadCluster(id) {
   const filename = path.join(clustersFolder, clusterScriptName(id));
-  return import(pathToFileURL(filename).href);
+  if (!existsSync(filename)) return null;
+  const converter = await import(pathToFileURL(filename).href);
+  if (clusterId(converter.columns) !== id) throw new Error('Unexpected header in ' + filename);
+  return converter;
 }
 
-export async function loadTableConverter(source, match = matchReviewedLayout(source)) {
-  if (match.status === 'ambiguous') {
-    throw new Error('Multiple reviewed layouts match ' + source.metadata.id + ': ' + match.matches.map(({ id }) => id).join(', '));
-  }
-  const { createTableConverter } = match.layout ?? await loadCluster(source.cluster);
-  const convert = match.layout ? createTableConverter(source.header) : createTableConverter(source.header, source.metadata.id);
+export async function loadTableConverter(source) {
+  const id = clusterId(source.header);
+  const cluster = await loadCluster(id);
+  if (!cluster) throw new Error('Missing converter: ' + clusterScriptName(id));
+  const convert = cluster.createTableConverter(source.header, source.metadata.id);
   const references = sourceReferences(source.header, source.rows, source.metadata);
   return (row, number) => {
     const result = convert(row, number);
@@ -41,7 +42,7 @@ export async function loadTableConverter(source, match = matchReviewedLayout(sou
       record.table_id = source.metadata.id;
       record.archive_case = citation.archive_case;
       record.page = citation.page;
-      if (match.layout?.standard) {
+      if (cluster.isStandard) {
         const { archive_case: originalCase, page: originalPage, ...other } = record.attributes;
         record.attributes = other;
         if (originalCase && originalCase !== record.archive_case) other.archive_case = originalCase;
@@ -72,8 +73,7 @@ export async function transform() {
     for (const table of clusterTables) {
       const source = readSource(table);
       const metadata = Object.fromEntries(Object.entries(source.metadata).filter(([key]) => key !== 'authorEmail'));
-      const match = matchReviewedLayout(source);
-      const convert = await loadTableConverter(source, match);
+      const convert = await loadTableConverter(source);
       const mentions = [];
       const unresolved = [];
       const counts = {
@@ -112,7 +112,6 @@ export async function transform() {
       writeAtomically(path.join(outputFolder, 'tables', metadata.id + '.json'), JSON.stringify({
         ...metadata, sourceMetadataPath: table.metadataPath, sourceMetadataSha256: table.metadataDigest,
         sourceSha256: source.inputDigest, cluster: id, clusterScript: clusterScriptName(id), delimiter: source.delimiter, delimiterDetected: source.delimiterDetected,
-        ...(match.layout && { reviewedLayout: match.layout.id }),
         ...(source.legacyMixedQuotes && { parsingNote: 'Khyzhnia mixed-quote semicolon export' }),
         counts,
       }, null, 2) + '\n');
