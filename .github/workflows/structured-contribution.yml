@@ -76,7 +76,7 @@ jobs:
           {
             status=$(jq -r '.status' "$report")
             case "$status" in
-              unsupported|ambiguous) printf '## Needs a layout mapping\n' ;;
+              unsupported) printf '## Needs a layout mapping\n' ;;
               invalid) printf '## Contribution data needs a correction\n' ;;
               ready|standard) printf '## Ready for review\n' ;;
               *) printf '## Conversion check failed\n' ;;
