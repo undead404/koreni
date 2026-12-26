@@ -33,7 +33,7 @@ export async function loadTableConverter(source) {
   const cluster = await loadCluster(id);
   if (!cluster) throw new Error('Missing converter: ' + clusterScriptName(id));
   const convert = cluster.createTableConverter(source.header, source.metadata.id);
-  const references = sourceReferences(source.header, source.rows, source.metadata);
+  const references = sourceReferences(source.header, source.rows, source.metadata, { shouldInheritPage: cluster.shouldInheritPage });
   return (row, number) => {
     const result = convert(row, number);
     const citation = references(row, number);
