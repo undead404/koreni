@@ -30,7 +30,9 @@ export const mapping = {
   "dateColumns": [
     "[\"дата\",1]"
   ],
-  "notes": [],
+  "notes": [
+    "[\"атрибути\",1]"
+  ],
   "relationshipColumns": [
     "[\"стосунки\",1]"
   ],

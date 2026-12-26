@@ -1,11 +1,11 @@
-import { mkdirSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { argv, pid, stdout } from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 import { encodeMentions } from './csv.mjs';
-import { matchReviewedLayout } from './reviewed-layouts.mjs';
-import { clusterScriptName, clustersFolder, discoverClusters, listTables, outputFolder, readSource } from './source.mjs';
+import { sourceReferences } from './page.mjs';
+import { clusterId, clusterScriptName, clustersFolder, discoverClusters, listTables, outputFolder, readSource } from './source.mjs';
 
 export const folders = ['tables', 'mentions', 'unresolved'];
 
@@ -22,15 +22,35 @@ function ensureExpectedFiles(folder, expected) {
 
 export async function loadCluster(id) {
   const filename = path.join(clustersFolder, clusterScriptName(id));
-  return import(pathToFileURL(filename).href);
+  if (!existsSync(filename)) return null;
+  const converter = await import(pathToFileURL(filename).href);
+  if (clusterId(converter.columns) !== id) throw new Error('Unexpected header in ' + filename);
+  return converter;
 }
 
-export async function loadTableConverter(source, match = matchReviewedLayout(source)) {
-  if (match.status === 'ambiguous') {
-    throw new Error('Multiple reviewed layouts match ' + source.metadata.id + ': ' + match.matches.map(({ id }) => id).join(', '));
-  }
-  const { createTableConverter } = match.layout ?? await loadCluster(source.cluster);
-  return createTableConverter(source.header, source.metadata.id);
+export async function loadTableConverter(source) {
+  const id = clusterId(source.header);
+  const cluster = await loadCluster(id);
+  if (!cluster) throw new Error('Missing converter: ' + clusterScriptName(id));
+  const convert = cluster.createTableConverter(source.header, source.metadata.id);
+  const references = sourceReferences(source.header, source.rows, source.metadata, { shouldInheritPage: cluster.shouldInheritPage });
+  return (row, number) => {
+    const result = convert(row, number);
+    const citation = references(row, number);
+    const records = result.unresolved ? [result.unresolved] : result.mentions;
+    for (const record of records) {
+      record.table_id = source.metadata.id;
+      record.archive_case = citation.archive_case;
+      record.page = citation.page;
+      if (cluster.isStandard) {
+        const { archive_case: originalCase, page: originalPage, ...other } = record.attributes;
+        record.attributes = other;
+        if (originalCase && originalCase !== record.archive_case) other.archive_case = originalCase;
+        if (originalPage && originalPage !== record.page) other.page = originalPage;
+      }
+    }
+    return result;
+  };
 }
 
 export async function transform() {
@@ -45,7 +65,7 @@ export async function transform() {
   const summary = {
     tables: 0, clusters: clusters.size, sourceRows: 0, declaredRows: 0,
     mentions: 0, namedMentions: 0, namesAsWritten: 0, unresolvedRows: 0,
-    blankSourceRows: 0, sourceRowsWithMentions: 0, widthMismatches: 0,
+    blankSourceRows: 0, bothReferences: 0, caseOnly: 0, pageOnly: 0, neitherReference: 0, sourceRowsWithMentions: 0, widthMismatches: 0,
     tablesWithCountMismatch: 0, unresolvedByCluster: {},
   };
 
@@ -53,13 +73,23 @@ export async function transform() {
     for (const table of clusterTables) {
       const source = readSource(table);
       const metadata = Object.fromEntries(Object.entries(source.metadata).filter(([key]) => key !== 'authorEmail'));
-      const match = matchReviewedLayout(source);
-      const convert = await loadTableConverter(source, match);
+      const convert = await loadTableConverter(source);
       const mentions = [];
       const unresolved = [];
-      const counts = { sourceRows: source.rows.length, sourceRowsWithMentions: 0, mentions: 0, namedMentions: 0, namesAsWritten: 0, unresolvedRows: 0, blankSourceRows: 0, widthMismatches: source.widthMismatches };
+      const counts = {
+        sourceRows: source.rows.length, sourceRowsWithMentions: 0, mentions: 0, namedMentions: 0,
+        namesAsWritten: 0, unresolvedRows: 0, blankSourceRows: 0, widthMismatches: source.widthMismatches,
+        bothReferences: 0, caseOnly: 0, pageOnly: 0, neitherReference: 0,
+      };
       for (const [index, row] of source.rows.entries()) {
         const result = convert(row, index + 1);
+        const citation = result.unresolved ?? result.mentions[0];
+        if (citation?.archive_case) {
+          if (citation.page) counts.bothReferences += 1;
+          else counts.caseOnly += 1;
+        } else if (citation?.page) counts.pageOnly += 1;
+        else if (citation) counts.neitherReference += 1;
+        else counts.blankSourceRows += 1;
         mentions.push(...result.mentions);
         counts.sourceRowsWithMentions += Number(result.mentions.length > 0);
         for (const mention of result.mentions) {
@@ -68,7 +98,6 @@ export async function transform() {
         }
         if (result.unresolved) {
           unresolved.push(result.unresolved);
-          if (result.unresolved.attributes.mapping_status === 'blank-source-row') counts.blankSourceRows += 1;
         }
       }
       counts.mentions = mentions.length;
@@ -83,7 +112,6 @@ export async function transform() {
       writeAtomically(path.join(outputFolder, 'tables', metadata.id + '.json'), JSON.stringify({
         ...metadata, sourceMetadataPath: table.metadataPath, sourceMetadataSha256: table.metadataDigest,
         sourceSha256: source.inputDigest, cluster: id, clusterScript: clusterScriptName(id), delimiter: source.delimiter, delimiterDetected: source.delimiterDetected,
-        ...(match.layout && { reviewedLayout: match.layout.id }),
         ...(source.legacyMixedQuotes && { parsingNote: 'Khyzhnia mixed-quote semicolon export' }),
         counts,
       }, null, 2) + '\n');

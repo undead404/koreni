@@ -30,7 +30,6 @@ jobs:
     timeout-minutes: 50
     env:
       KORENI_STRUCTURED_OUTPUT: build/structured-csv
-      KORENI_STRUCTURED_CLUSTERS: build/structured-clusters
     steps:
       - uses: actions/checkout@v6
         with:
@@ -41,7 +40,6 @@ jobs:
       - name: Generate and verify structured CSV
         run: |
           set -euo pipefail
-          node scripts/transform-mentions/generate-clusters.mjs
           node scripts/transform-mentions/transform.mjs
           node scripts/transform-mentions/verify.mjs
 

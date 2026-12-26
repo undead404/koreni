@@ -73,7 +73,6 @@ jobs:
             ready) message='**Ready for review.** The table passed structured conversion and validation.' ;;
             standard) message='**Ready for review.** The table passed validation for the standard template.' ;;
             unsupported) message='**Needs a layout mapping.** Thanks for the contribution! We haven’t processed this table layout before. A maintainer will add support. There’s nothing you need to change.' ;;
-            ambiguous) message='**Needs a layout mapping.** More than one mapping matches this table. A maintainer will confirm the right one. There’s nothing you need to change.' ;;
             invalid) message='**Contribution data needs a correction.** Please check the validation details below.' ;;
             *) message='**Conversion check failed.** A maintainer can find the error in the workflow log.' ;;
           esac
