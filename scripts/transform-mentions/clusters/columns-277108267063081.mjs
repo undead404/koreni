@@ -1,5 +1,6 @@
 import { createConverter, normalizeDate } from '../convert-row.mjs';
 import { columnReference } from '../source.mjs';
+
 import { columns as scanColumns, createTableConverter as createRegister } from './columns-101282515728984.mjs';
 
 export const columns = scanColumns.toSpliced(1, 0, 'Рік');
