@@ -31,13 +31,14 @@ export async function loadTableConverter(source, match = matchReviewedLayout(sou
     throw new Error('Multiple reviewed layouts match ' + source.metadata.id + ': ' + match.matches.map(({ id }) => id).join(', '));
   }
   const { createTableConverter } = match.layout ?? await loadCluster(source.cluster);
-  const convert = createTableConverter(source.header, source.metadata.id);
+  const convert = match.layout ? createTableConverter(source.header) : createTableConverter(source.header, source.metadata.id);
   const references = sourceReferences(source.header, source.rows, source.metadata);
   return (row, number) => {
     const result = convert(row, number);
     const citation = references(row, number);
     const records = result.unresolved ? [result.unresolved] : result.mentions;
     for (const record of records) {
+      record.table_id = source.metadata.id;
       record.archive_case = citation.archive_case;
       record.page = citation.page;
       if (match.layout?.standard) {

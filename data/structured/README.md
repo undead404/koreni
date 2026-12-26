@@ -26,7 +26,7 @@ The **Structured contribution** check verifies every row of a new CSV before mer
 role,surname,given_name,middle_name,relationship,date,archive_case,page,note
 ```
 
-[Reviewed layouts](../../scripts/transform-mentions/reviewed-layouts.mjs) match normalized headings in source order and may be restricted by locale or table ID. After merge, structured ingestion uses the same mapping. Historical tables without a reviewed layout continue to use their generated cluster converters.
+[Reviewed layouts](../../scripts/transform-mentions/reviewed-layouts.mjs) match normalized headings in source order and may be restricted by locale. The mapping must work for every matching table. Unexpected headings or row widths fail conversion immediately. The ingestion pipeline attaches the table ID for attribution. After merge, structured ingestion uses the same mapping. Historical tables without a reviewed layout continue to use their generated cluster converters.
 
 Maintainers can invoke `$koreni-map-layout` with a PR number or table ID, and can run the check directly with `node scripts/transform-mentions/check-contribution.mjs <table-id>`.
 
