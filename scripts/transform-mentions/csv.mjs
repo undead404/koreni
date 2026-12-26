@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 
 import Papa from 'papaparse';
 
-const fields = ['date', 'role', 'surname', 'given_name', 'middle_name', 'relationship', 'note'];
-const prefix = 'attribute:';
+const fields = ['role', 'surname', 'given_name', 'middle_name', 'relationship', 'date', 'archive_case', 'page', 'note'];
+const prefix = 'extra:';
 const columns = ['source_row', 'mapping_status', ...fields];
 
 export function encodeMentions(records) {

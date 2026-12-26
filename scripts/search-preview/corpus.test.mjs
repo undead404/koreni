@@ -20,6 +20,7 @@ it('updates changed tables, trims obsolete rows and records completion last', as
   writeFileSync(source, encodeMentions([{
     surname: 'Доманський',
     table_id: 'current',
+    archive_case: 'A-1-2-3', page: '12v',
     attributes: { source_row: 3 },
   }]));
   writeFileSync(unresolved, encodeMentions([{
@@ -46,7 +47,7 @@ it('updates changed tables, trims obsolete rows and records completion last', as
   expect(calls[0][1][0].fingerprint).toBeNull();
   expect(calls[1][0]).toBe('/indexes/' + mentionsIndex + '/documents');
   expect(calls[1][1][0]).toMatchObject({
-    surname: 'Доманський', _geo: { lat: 50.45, lng: 30.52 },
+    surname: 'Доманський', archive_case: 'A-1-2-3', page: '12v', _geo: { lat: 50.45, lng: 30.52 },
   });
   expect(calls[1][1][0]).not.toHaveProperty('surname_variants');
   expect(calls[1][1][1]).toMatchObject({ record_kind: 'source_row', _geo: { lat: 50.45, lng: 30.52 } });
