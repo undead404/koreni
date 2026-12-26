@@ -123,6 +123,7 @@ export default [
   },
   {
     files: [
+      '.agents/skills/*/scripts/**/*.mjs',
       'src/dockerize-typesense/**/*.{js,mjs,cjs,ts}',
       'src/populate-typesense/**/*.{js,mjs,cjs,ts}',
       'src/shared/**/*.{js,mjs,cjs,ts}',
@@ -281,6 +282,7 @@ export default [
   },
   {
     files: [
+      '.agents/skills/*/scripts/**/*.mjs',
       'src/dockerize-typesense/**/*.ts',
       'src/import/**/*.ts',
       'src/populate-typesense/**/*.ts',
@@ -293,6 +295,13 @@ export default [
       'no-console': 'off',
       'unicorn/no-process-exit': 'off',
       'unicorn/prefer-top-level-await': 'off',
+    },
+  },
+  {
+    files: ['scripts/transform-mentions/**/*.mjs'],
+    rules: {
+      // Layouts skip CSV columns while preserving their physical positions.
+      'unicorn/no-unreadable-array-destructuring': 'off',
     },
   },
   eslintConfigPrettier, // align prettier rules with eslint rules
