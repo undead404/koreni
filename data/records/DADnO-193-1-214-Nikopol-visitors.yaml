@@ -11,7 +11,6 @@ size: 77
 sources: []
 tableFilePath: data/csv/zahuliaky-nikopol-dadno-193-1-214.csv
 tableLocale: ru
-title: "[ШІ] Загуляки в Нікополі (Нікопольська), 1878 — приїжджі (не мешканці Нікополя) у метричній
-  книзі Покровської церкви"
+title: "[ШІ] Нікополь, загуляки – 1878"
 yearsRange:
   - 1878
