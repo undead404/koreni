@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { usePostHog } from 'posthog-js/react';
 import {
   type ChangeEvent,
   type FC,
@@ -7,19 +9,35 @@ import {
   useState,
 } from 'react';
 
+import { normalizeSearchYears } from '../mentions-lab-7k4p/search-years';
+
 import styles from './search-controls.module.css';
 
 export interface ControlsProperties {
+  notice?: string;
   filters: { query: string; yearFrom: string; yearTo: string };
   onQueryChange: (query: string) => void;
   onYearCommit: (yearFrom: string, yearTo: string) => void;
 }
 
+function newSearchHref(query: string, from: string, to: string) {
+  const path = '/mentions-lab-7k4p/';
+  if (!query.trim()) return path;
+
+  const parameters = new URLSearchParams({ query: query.trim() });
+  const { yearFrom, yearTo } = normalizeSearchYears(from, to);
+  if (yearFrom) parameters.set('year_from', yearFrom);
+  if (yearTo) parameters.set('year_to', yearTo);
+  return `${path}?${parameters}`;
+}
+
 const SearchControls: FC<ControlsProperties> = ({
+  notice,
   filters,
   onQueryChange,
   onYearCommit,
 }) => {
+  const posthog = usePostHog();
   const [localYearFrom, setLocalYearFrom] = useState(filters.yearFrom);
   const [localYearTo, setLocalYearTo] = useState(filters.yearTo);
   const [previousYearFrom, setPreviousYearFrom] = useState(filters.yearFrom);
@@ -88,45 +106,76 @@ const SearchControls: FC<ControlsProperties> = ({
     event.preventDefault();
   }, []);
 
+  function trackInvitationClick() {
+    try {
+      posthog.capture('search_lab_invitation_clicked');
+    } catch {
+      // Analytics must never interfere with navigation.
+    }
+  }
+
   return (
-    <form className={styles.container} role="search" onSubmit={handleSubmit}>
-      <div className={styles.inputGroup}>
-        <input
-          id="genealogical-indexes-search"
-          type="search"
-          value={filters.query}
-          onChange={handleQueryChange}
-          className={styles.input}
-          placeholder="Мельник"
-          aria-label="Шукати в генеалогічних індексах"
-        />
+    <>
+      <div className={styles.frame}>
+        <form
+          className={styles.container}
+          role="search"
+          onSubmit={handleSubmit}
+        >
+          <div className={styles.inputGroup}>
+            <input
+              id="genealogical-indexes-search"
+              disabled={Boolean(notice)}
+              type="search"
+              value={filters.query}
+              onChange={handleQueryChange}
+              className={styles.input}
+              placeholder="Мельник"
+              aria-label="Шукати в генеалогічних індексах"
+            />
+          </div>
+          <div className={styles.yearFilters}>
+            <input
+              disabled={Boolean(notice)}
+              type="number"
+              value={localYearFrom}
+              onChange={handleYearFromChange}
+              onBlur={handleYearCommit}
+              onKeyDown={handleKeyDown}
+              placeholder="Рік від"
+              aria-label="Рік від"
+              name="year_from"
+              className={styles.yearInput}
+            />
+            <span className={styles.separator}>-</span>
+            <input
+              disabled={Boolean(notice)}
+              type="number"
+              value={localYearTo}
+              onChange={handleYearToChange}
+              onBlur={handleYearCommit}
+              onKeyDown={handleKeyDown}
+              placeholder="Рік до"
+              aria-label="Рік до"
+              name="year_to"
+              className={styles.yearInput}
+            />
+          </div>
+        </form>
+        <div role="status" className={styles.notice}>
+          {notice}
+        </div>
       </div>
-      <div className={styles.yearFilters}>
-        <input
-          type="number"
-          value={localYearFrom}
-          onChange={handleYearFromChange}
-          onBlur={handleYearCommit}
-          onKeyDown={handleKeyDown}
-          placeholder="Рік від"
-          aria-label="Рік від"
-          name="year_from"
-          className={styles.yearInput}
-        />
-        <span className={styles.separator}>-</span>
-        <input
-          type="number"
-          value={localYearTo}
-          onChange={handleYearToChange}
-          onBlur={handleYearCommit}
-          onKeyDown={handleKeyDown}
-          placeholder="Рік до"
-          aria-label="Рік до"
-          name="year_to"
-          className={styles.yearInput}
-        />
+      <div className={styles.invitation}>
+        <Link
+          href={newSearchHref(filters.query, localYearFrom, localYearTo)}
+          prefetch={false}
+          onClick={trackInvitationClick}
+        >
+          Спробувати новий пошук
+        </Link>
       </div>
-    </form>
+    </>
   );
 };
 

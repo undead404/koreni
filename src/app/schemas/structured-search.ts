@@ -22,6 +22,8 @@ const structuredHitSchema = z.object({
   role: text,
   relationship: text,
   date: text,
+  archive_case: text,
+  page: text,
   note: text,
   attribute_details: z.string(),
 });
