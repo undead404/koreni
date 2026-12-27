@@ -38,7 +38,7 @@ const server = setupServer(
   http.get(healthUrl, () => HttpResponse.json({ ok: true })),
 );
 beforeAll(() => {
-  server.listen({ onUnhandledRequest: 'error' });
+  server.listen({ onUnhandledFrame: 'error' });
 });
 afterAll(() => {
   server.close();
