@@ -6,6 +6,8 @@ The main Next.js app exposes the unlisted `/mentions-lab-7k4p/` route. It sends 
 
 Each indexed mention inherits its source table’s point as Meilisearch `_geo`, ready for distance sorting and geographic filters. The generated CSV keeps coordinates in the table metadata. The preview searches the typed spelling across eligible tables and sends Polish, Ukrainian, and Russian transliterations to their respective table languages. Meilisearch merges those queries for pagination and facet counts. Results display the spellings in the source.
 
+The nine structured fields include `archive_case` and `page`. Missing references stay searchable. The case and page belong to the source row. The page used by the table link is calculated independently for navigation. Before syncing a previous installation, apply the updated settings with `node scripts/search-preview/bootstrap.mjs` using the host master key. Rebuild the CSVs and verify them before ingestion. The projection fingerprint refreshes every table on the next sync.
+
 ## Local development
 
 From the repository root, start the frontend, API, and search preview together.

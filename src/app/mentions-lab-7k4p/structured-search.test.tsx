@@ -32,7 +32,7 @@ const koval = { q: 'Koval', translations: { ru: 'ковал', uk: 'ковал' }
 const server = setupServer();
 const response = {
   hits: [{
-    id: 'record', table_id: 'table', source_row: 2, record_kind: 'mention',
+    id: 'record', table_id: 'table', source_row: 2, archive_case: 'Фонд 5', page: '17/34', record_kind: 'mention',
     given_name: 'Іван', surname: 'Коблик', note: 'Заяву зробив Кузьма Рудиця',
     attribute_details: '{"Стан":"Козак"}',
   }],
@@ -385,6 +385,7 @@ describe('unlisted structured search', () => {
     expect(location.search).toBe('?query=%D0%A0%D1%83%D0%B4%D0%B8%D1%86%D1%8F&field=note');
     expect(query).toHaveValue('Рудиця ');
     expect(screen.getByText('Заяву зробив Кузьма Рудиця')).toBeInTheDocument();
+    expect(screen.getByText('17/34')).toBeVisible();
     const contextLink = screen.getByRole('link', { name: 'Переглянути в таблиці «Кошари», рядок 2' });
     expect(contextLink).toHaveTextContent('Переглянути в таблиці');
     expect(contextLink).toHaveAttribute('href', '/table/1?show_row=table-2');

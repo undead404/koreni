@@ -11,7 +11,7 @@ import { completeTask } from './meili.mjs';
 
 const batchSize = 20_000;
 // Bump this whenever projected indexed fields change so unchanged CSVs are refreshed too.
-const mentionProjectionVersion = 'mentions-v3';
+const mentionProjectionVersion = 'mentions-v4';
 
 function tableKey(id) {
   return createHash('sha256').update(id).digest('hex');
