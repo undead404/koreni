@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { columns as undatedColumns } from './clusters/columns-159976111489266.mjs';
+import { columns as unpaginatedColumns } from './clusters/columns-263600889260490.mjs';
 import { columns } from './clusters/columns-272019588990892.mjs';
 import { loadTableConverter } from './transform.mjs';
 
@@ -55,6 +56,56 @@ describe('visitors in parish registers', () => {
             Справа: '1',
             'Роки справи': '1821',
             'Прочитання прізвища': 'однозначне',
+          },
+        },
+      ],
+      unresolved: null,
+    });
+  });
+
+  it('uses the event year even when the case year differs and no folio is supplied', async () => {
+    const header = unpaginatedColumns.toReversed();
+    const note =
+      'сын военнаго мазирова местечка Никополу Яка теринославский губернии Лета оумершаго';
+    const row = [
+      'Чуприна',
+      'Тимофей',
+      'Андреев',
+      'сын военнаго матроса',
+      'померлий',
+      'смерть',
+      '1905',
+      '32',
+      '1911',
+      note,
+    ].toReversed();
+    const convert = await loadTableConverter({
+      header,
+      rows: [row],
+      metadata: {
+        id: metadata.id,
+        archiveItems: ['ДАХеО-328-2-32', 'ДАХеО-328-2-36'],
+      },
+    });
+    expect(convert(row, 12)).toStrictEqual({
+      mentions: [
+        {
+          table_id: metadata.id,
+          surname: 'Чуприна',
+          given_name: 'Тимофей',
+          middle_name: 'Андреев',
+          role: 'померлий',
+          relationship: null,
+          date: '1905',
+          archive_case: '32',
+          page: null,
+          note,
+          attributes: {
+            source_row: 12,
+            'Стан/звання': 'сын военнаго матроса',
+            Подія: 'смерть',
+            Справа: '32',
+            'Роки справи': '1911',
           },
         },
       ],
