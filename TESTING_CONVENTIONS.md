@@ -3,7 +3,7 @@
 ## 1. Network & Environment Isolation
 
 - **Zero Global Fetch Mocking:** Never spy on global `fetch`. Network interception must be handled exclusively via Mock Service Worker (MSW).
-- **Offline Integrity:** The test environment must run entirely offline. Unhandled MSW requests must trigger a strict hard failure (`onUnhandledRequest: 'error'`).
+- **Offline Integrity:** The test environment must run entirely offline. Unhandled MSW requests must trigger a strict hard failure (`onUnhandledFrame: 'error'`).
 - **SSG Context:** For static site generation tests, ensure MSW handlers reflect production caching strategies (e.g., simulating `force-cache` or `revalidate` tags) rather than generic JSON responses.
 - **Environment Simulation:** Stub environment variables with `vi.stubEnv()` before importing `src/app/environment.ts` or any module that initializes it.
 
