@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
+import { columns as undatedColumns } from './clusters/columns-159976111489266.mjs';
 import { columns } from './clusters/columns-272019588990892.mjs';
 import { loadTableConverter } from './transform.mjs';
 
@@ -10,6 +11,57 @@ const metadata = {
 };
 
 describe('visitors in parish registers', () => {
+  it('keeps case years as attributes when the register has no event date or folio', async () => {
+    const header = undatedColumns.toReversed();
+    const note =
+      'Екатеринославской губернии … местечка Никополя жительку поселянку вдову Авдотью Шутьковну';
+    const row = [
+      'Шутьковна',
+      'Авдотья',
+      '',
+      'поселянка, вдова',
+      'наречена',
+      'шлюб',
+      '1',
+      '1821',
+      'однозначне',
+      note,
+    ].toReversed();
+    const convert = await loadTableConverter({
+      header,
+      rows: [row],
+      metadata: {
+        id: metadata.id,
+        archiveItems: ['ДАХеО-169-1-1', 'ДАХеО-169-1-8'],
+      },
+    });
+    expect(convert(row, 1)).toStrictEqual({
+      mentions: [
+        {
+          table_id: metadata.id,
+          surname: 'Шутьковна',
+          given_name: 'Авдотья',
+          middle_name: null,
+          role: 'наречена',
+          relationship: null,
+          date: null,
+          archive_case: '1',
+          page: null,
+          note,
+          attributes: {
+            source_row: 1,
+            'Стан/звання': 'поселянка, вдова',
+            Подія: 'шлюб',
+            Справа: '1',
+            'Роки справи': '1821',
+            'Прочитання прізвища': 'однозначне',
+          },
+        },
+      ],
+      unresolved: null,
+    });
+  });
+
   it('reads month and year in reordered columns and keeps the unverified text as a note', async () => {
     const header = columns.toReversed();
     const note =
