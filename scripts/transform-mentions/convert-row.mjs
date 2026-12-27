@@ -211,6 +211,7 @@ export function createConverter(header, mapping, tableId) {
   });
 
   function oneRow(row, sourceRow) {
+    if (row.every((cell) => !cell.trim())) return { mentions: [], unresolved: null };
     const find = (columns = []) => {
       const column = columns.find((index) => meaningful(row[index]));
       return { column, value: column === undefined ? null : meaningful(row[column]) };
@@ -273,12 +274,12 @@ export function createConverter(header, mapping, tableId) {
       if (relationship && relationship === localRelationship.value) consumed.add(localRelationship.column);
       if (relationship && relationship === polishRelationship) consumed.add(occupationColumn);
       const ownNotes = candidate?.person.fields.note ?? [];
-      const notes = [...new Set([...sharedNotes, ...ownNotes])].filter((column) => meaningful(row[column]));
+      const notes = [...new Set([...sharedNotes, ...ownNotes])].toSorted((a, b) => a - b).filter((column) => meaningful(row[column]));
       for (const column of notes) consumed.add(column);
       const otherOwned = new Set(candidates.filter((item) => item !== candidate && item.person !== candidate.person)
         .flatMap((item) => [...item.person.owned]));
       const attributes = { source_row: sourceRow, ...candidate?.person.fixedAttributes, ...candidate?.extra };
-      if (!candidate) attributes.mapping_status = row.some((cell) => cell.trim()) ? 'unassigned-source-row' : 'blank-source-row';
+      if (!candidate) attributes.mapping_status = 'unassigned-source-row';
       else if (candidate.status) attributes.mapping_status = candidate.status;
       for (const [column, entry] of row.entries()) {
         if (!entry.trim() || consumed.has(column) || otherOwned.has(column)) {
