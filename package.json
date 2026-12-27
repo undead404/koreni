@@ -111,6 +111,7 @@
     "lint": "eslint .",
     "lint:css": "stylelint \"**/*.css\"",
     "karma:push": "tsx src/scripts/karma-push.ts",
+    "postinstall": "yarn prepare",
     "prepare": "husky",
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
