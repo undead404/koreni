@@ -5,7 +5,7 @@ archiveItems:
 authorName: Анастасія К.
 authorEmail: klimenkovanastya@gmail.com
 date: 2026-12-24
-id: nikopoltsi-v-khersoni-dakheo-328-8-40-42
+id: DAKheO-328-8-Kherson-Nikopol-visitors
 location:
   - 46.6401295
   - 32.6143922
@@ -13,8 +13,7 @@ size: 49
 sources: []
 tableFilePath: data/csv/nikopoltsi-v-khersoni-dakheo-328-8-40-42.csv
 tableLocale: ru
-title: Нікопольці в Херсоні, 1912–1920 — вихідці з Нікополя (Катеринославська
-  губ.) у метричних книгах Греко-Софіївської церкви м. Херсон [ШІ]
+title: '[ШІ] Херсон, вихідці з Нікополя (Катеринославська губ.) – метричні книги Греко-Софіївської церкви, 1912–1920'
 yearsRange:
   - 1912
   - 1920
