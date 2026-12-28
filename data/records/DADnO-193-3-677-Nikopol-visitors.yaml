@@ -1,0 +1,16 @@
+archiveItems:
+  - ДАДнО-193-3-677
+authorName: Анастасія К.
+authorEmail: klimenkovanastya@gmail.com
+date: 2026-12-26
+id: DADnO-193-3-677-Nikopol-visitors
+location:
+  - 47.5692061
+  - 34.3917272
+size: 176
+sources: []
+tableFilePath: data/csv/zahuliaky-nikopol-dadno-193-3-677.csv
+tableLocale: ru
+title: '[ШІ] Нікополь, загуляки – 1908'
+yearsRange:
+  - 1908
