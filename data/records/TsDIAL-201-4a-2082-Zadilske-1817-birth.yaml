@@ -2,7 +2,7 @@ archiveItems:
   - ЦДІАЛ-201-4а-2082
 authorName: Олег Батько
 date: 2026-12-28
-id: TsDIAL-201-4a-2082-Zadilske
+id: TsDIAL-201-4a-2082-Zadilske-1817-birth
 location:
   - 48.98379
   - 23.13284
@@ -10,6 +10,6 @@ size: 12
 sources: []
 tableFilePath: data/csv/TsDIAL-201-4a-2082-Zadilske.csv
 tableLocale: uk
-title: Задільське 1817 (метрика)
+title: 'Задільське (Козівське) – народження, 1817'
 yearsRange:
   - 1817
