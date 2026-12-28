@@ -1,0 +1,14 @@
+archiveItems:
+  - Полонський РВК (Друга світова війна)
+authorName: Іван Годомич
+date: 2026-12-28
+id: Polonne-RVK
+location: [50.12, 27.51]
+size: 8662
+sources:
+  - https://docs.google.com/spreadsheets/d/1KQ73SEfhLxW8Q36laEE-rKDIskHzmESQ/edit
+  - https://drive.google.com/drive/folders/1NKZmfCHuCZqFr3P9BQ_cQVUxT8Z21oW0
+tableFilePath: data/csv/polonskyi-rvk.csv
+tableLocale: ru
+title: Полонський районний військовий комісаріат | Друга світова війна
+yearsRange: [1918, 1949]
