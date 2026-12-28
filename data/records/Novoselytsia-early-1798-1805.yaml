@@ -1,5 +1,11 @@
 archiveItems:
-  - Метричні книги церков, Новоселиця (Полонщина)
+  - ДАЖО-1-74-43
+  - ДАЖО-1-74-44
+  - ДАЖО-1-74-45
+  - ДАЖО-1-74-47
+  - ДАЖО-1-74-48
+  - ДАЖО-1-74-49
+  - ДАЖО-1-74-52
 authorName: Ivan Hodomych
 date: 2026-12-28
 id: Novoselytsia-early-1798-1805
@@ -9,6 +15,13 @@ location:
 size: 768
 sources:
   - https://docs.google.com/document/d/1Rl8280AEFqXQiqmekTMy46yMKUGzmCr6/edit
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/74/43
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/74/44
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/74/45
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/74/47
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/74/48
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/74/49
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/74/52
 tableFilePath: data/csv/Novoselytsia-early-1798-1805.csv
 tableLocale: ru
 title: Новоселиця (Полонщина) – народження, вінчання та смерті, 1798–1805
