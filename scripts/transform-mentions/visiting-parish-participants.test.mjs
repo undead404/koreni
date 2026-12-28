@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
+import { columns as churchColumns } from './clusters/columns-76346459084085.mjs';
 import { columns as undatedColumns } from './clusters/columns-159976111489266.mjs';
+import { columns as readingColumns } from './clusters/columns-233030710843507.mjs';
 import { columns as unpaginatedColumns } from './clusters/columns-263600889260490.mjs';
 import { columns } from './clusters/columns-272019588990892.mjs';
 import { loadTableConverter } from './transform.mjs';
@@ -12,6 +14,112 @@ const metadata = {
 };
 
 describe('visitors in parish registers', () => {
+  it('preserves uncertain readings and approximate case years without assigning an event date', async () => {
+    const header = readingColumns.toReversed();
+    const note =
+      'Запасный рядовый Григорий Иосифов Сташенко и Никопольскаго мещанина Петра Мефодиева [Куцеволова жена]';
+    const row = [
+      'Куцевола',
+      'Анастасия',
+      '',
+      'жена мещанина',
+      'хрещена',
+      'народження',
+      '',
+      '40',
+      '≈1903',
+      'неоднозначне',
+      note,
+    ].toReversed();
+    const convert = await loadTableConverter({
+      header,
+      rows: [row],
+      metadata: {
+        id: metadata.id,
+        archiveItems: ['ДАХеО-328-10-39', 'ДАХеО-328-10-40'],
+      },
+    });
+    expect(convert(row, 5)).toStrictEqual({
+      mentions: [
+        {
+          table_id: metadata.id,
+          surname: 'Куцевола',
+          given_name: 'Анастасия',
+          middle_name: null,
+          role: 'хрещена',
+          relationship: null,
+          date: null,
+          archive_case: '40',
+          page: null,
+          note,
+          attributes: {
+            source_row: 5,
+            'Стан/звання': 'жена мещанина',
+            Подія: 'народження',
+            Справа: '40',
+            'Роки справи': '≈1903',
+            'Прочитання прізвища': 'неоднозначне',
+          },
+        },
+      ],
+      unresolved: null,
+    });
+  });
+
+  it('keeps inventory and church alongside the case without dating the event', async () => {
+    const header = churchColumns.toReversed();
+    const note = '… Анна Матвеева Кузьменко(?)';
+    const row = [
+      'Кузьменко',
+      'Анна',
+      'Матвеева',
+      'мещанка',
+      'наречена',
+      'шлюб',
+      '11',
+      '1',
+      '≈1905–1906',
+      'Миколаївська ц. при дитячому притулку',
+      'неоднозначне',
+      note,
+    ].toReversed();
+    const convert = await loadTableConverter({
+      header,
+      rows: [row],
+      metadata: {
+        id: metadata.id,
+        archiveItems: ['ДАХеО-328-11-1', 'ДАХеО-328-13-2'],
+      },
+    });
+    expect(convert(row, 1)).toStrictEqual({
+      mentions: [
+        {
+          table_id: metadata.id,
+          surname: 'Кузьменко',
+          given_name: 'Анна',
+          middle_name: 'Матвеева',
+          role: 'наречена',
+          relationship: null,
+          date: null,
+          archive_case: '1',
+          page: null,
+          note,
+          attributes: {
+            source_row: 1,
+            'Стан/звання': 'мещанка',
+            Подія: 'шлюб',
+            Опис: '11',
+            Справа: '1',
+            'Роки справи': '≈1905–1906',
+            Церква: 'Миколаївська ц. при дитячому притулку',
+            'Прочитання прізвища': 'неоднозначне',
+          },
+        },
+      ],
+      unresolved: null,
+    });
+  });
+
   it('keeps case years as attributes when the register has no event date or folio', async () => {
     const header = undatedColumns.toReversed();
     const note =
