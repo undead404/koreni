@@ -2,9 +2,8 @@ import { writeFileSync } from 'node:fs';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
-import { matchReviewedLayout } from './reviewed-layouts.mjs';
-import { InvalidSourceError, listTables, readSource, technicalColumnNames } from './source.mjs';
-import { loadTableConverter } from './transform.mjs';
+import { clusterId, clusterScriptName, InvalidSourceError, listTables, readSource, technicalColumnNames } from './source.mjs';
+import { loadCluster, loadTableConverter } from './transform.mjs';
 import { verifyRows } from './verify-rows.mjs';
 
 const previewSize = 5;
@@ -35,16 +34,16 @@ export async function checkContribution(source) {
         counted(source.widthMismatches, 'source row') + ' with a different number of cells than the header.',
     };
   }
-  const match = matchReviewedLayout(source);
-  const names = technicalColumnNames(source.header);
-  if (match.status !== 'supported') {
+  const id = clusterId(source.header);
+  const cluster = await loadCluster(id);
+  if (!cluster) {
     return {
-      status: match.status,
-      details: 'Normalized headers: ' + previewValue(names, 4000) +
-        (match.matches ? '\nMatching layouts: ' + match.matches.map(({ id }) => id).join(', ') : ''),
+      status: 'unsupported',
+      details: 'Missing converter: ' + clusterScriptName(id) + '\nNormalized headers: ' + previewValue(technicalColumnNames(source.header), 4000),
     };
   }
-  const convert = await loadTableConverter(source, match);
+  const names = technicalColumnNames(source.header);
+  const convert = await loadTableConverter(source);
   const mentions = [];
   const unresolved = [];
   const preview = [];
@@ -62,7 +61,7 @@ export async function checkContribution(source) {
     if (record.archive_case) cases += 1;
     mentions.push(...result.mentions);
     if (result.unresolved) unresolved.push(result.unresolved);
-    if (preview.length < previewSize && !match.layout.standard) {
+    if (preview.length < previewSize && !cluster.isStandard) {
       preview.push({
         sourceRow: index + 1,
         source: Object.fromEntries(row.map((cell, column) => [names[column], cell])),
@@ -75,8 +74,9 @@ export async function checkContribution(source) {
   const counts = [counted(populated, 'source row'), counted(mentions.length, 'mention'),
     counted(unresolved.length, 'unresolved row')].join(' · ');
   return {
-    status: match.layout.standard ? 'standard' : 'ready',
+    status: cluster.isStandard ? 'standard' : 'ready',
     details: [
+      'Converter: ' + clusterScriptName(id),
       counts,
       counted(blank, 'blank row') + ' skipped',
       'Archive cases: ' + cases + '/' + populated + ' · Page references: ' + (populated - missingPages.length) + '/' + populated,
