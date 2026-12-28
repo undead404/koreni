@@ -1,0 +1,15 @@
+archiveItems:
+  - ЦДІАЛ-201-4а-1112
+authorName: Олег Батько
+date: 2026-12-28
+id: TsDIAL-201-4a-1112-Hirne
+location:
+  - 49.18302
+  - 23.7378
+size: 73
+sources: []
+tableFilePath: data/csv/TsDIAL-201-4a-1112-Hirne.csv
+tableLocale: uk
+title: Гірне 1836 (метрика)
+yearsRange:
+  - 1836
