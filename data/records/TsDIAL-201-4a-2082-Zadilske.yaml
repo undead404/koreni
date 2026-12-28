@@ -1,0 +1,15 @@
+archiveItems:
+  - ЦДІАЛ-201-4а-2082
+authorName: Олег Батько
+date: 2026-12-28
+id: TsDIAL-201-4a-2082-Zadilske
+location:
+  - 48.98379
+  - 23.13284
+size: 12
+sources: []
+tableFilePath: data/csv/TsDIAL-201-4a-2082-Zadilske.csv
+tableLocale: uk
+title: Задільське 1817 (метрика)
+yearsRange:
+  - 1817
