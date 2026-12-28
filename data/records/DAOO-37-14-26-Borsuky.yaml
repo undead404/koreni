@@ -1,0 +1,19 @@
+archiveItems:
+  - ДАОО-37-14-26
+authorName: Олександр Шульга
+authorEmail: shulgalex@gmail.com
+date: 2026-12-21
+id: DAOO-37-14-26-Borsuky
+location:
+  - 48.040047
+  - 29.422029
+size: 105
+sources:
+  - https://uaroots.com.ua/open/27714
+tableFilePath: data/csv/1882-1883-borsuky-dmytrivska-daoo-37-14-26.csv
+tableLocale: ru
+title: "[ШІ] Борсуки (Балтські), Дмитрівська церква: метрична книга 1882–1883 (народження,
+  шлюби, смерті)"
+yearsRange:
+  - 1882
+  - 1883
