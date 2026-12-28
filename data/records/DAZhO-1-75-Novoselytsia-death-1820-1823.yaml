@@ -4,7 +4,7 @@ archiveItems:
   - ДАЖО-1-75-38
 authorName: Ivan Hodomych
 date: 2026-12-28
-id: Novoselytsia-deaths-1820-1823
+id: DAZhO-1-75-Novoselytsia-death-1820-1823
 location:
   - 50.069851
   - 27.520069
@@ -16,7 +16,7 @@ sources:
   - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/38
 tableFilePath: data/csv/Novoselytsia-deaths-1820-1823.csv
 tableLocale: ru
-title: Новоселиця (Полонщина) – смерті, 1820–1823
+title: 'Новоселиця (Полонська) – смерті, 1820, 1822–1823'
 yearsRange:
   - 1820
   - 1823
