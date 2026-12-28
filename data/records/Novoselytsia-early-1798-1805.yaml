@@ -1,0 +1,17 @@
+archiveItems:
+  - Метричні книги церков, Новоселиця (Полонщина)
+authorName: Ivan Hodomych
+date: 2026-12-28
+id: Novoselytsia-early-1798-1805
+location:
+  - 50.069851
+  - 27.520069
+size: 768
+sources:
+  - https://docs.google.com/document/d/1Rl8280AEFqXQiqmekTMy46yMKUGzmCr6/edit
+tableFilePath: data/csv/Novoselytsia-early-1798-1805.csv
+tableLocale: ru
+title: Новоселиця (Полонщина) – народження, вінчання та смерті, 1798–1805
+yearsRange:
+  - 1798
+  - 1805
