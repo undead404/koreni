@@ -1,0 +1,15 @@
+archiveItems:
+  - ЦДІАЛ-201-4а-4438
+authorName: Олег Батько
+date: 2026-12-28
+id: TsDIAL-201-4a-4438-Verchany
+location:
+  - 49.26331
+  - 23.90203
+size: 19
+sources: []
+tableFilePath: data/csv/TsDIAL-201-4a-4438-Verchany.csv
+tableLocale: uk
+title: Верчани 1835 (метрика)
+yearsRange:
+  - 1835
