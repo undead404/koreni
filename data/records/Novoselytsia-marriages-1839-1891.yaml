@@ -1,0 +1,17 @@
+archiveItems:
+  - ДАЖО-1-91-
+authorName: Ivan Hodomych
+date: 2026-12-28
+id: Novoselytsia-marriages-1839-1891
+location:
+  - 50.069851
+  - 27.520069
+size: 874
+sources:
+  - https://docs.google.com/document/d/1v8zcz3nWqBAQF6UTyxQ76My2bbw4Clw7/edit
+tableFilePath: data/csv/Novoselytsia-marriages-1839-1891.csv
+tableLocale: ru
+title: Новоселиця (Полонщина) – вінчання, 1839–1891
+yearsRange:
+  - 1839
+  - 1891
