@@ -3,7 +3,7 @@ archiveItems:
 authorName: Анастасія К.
 authorEmail: klimenkovanastya@gmail.com
 date: 2026-12-27
-id: zahuliaky-nikopol-dadno-193-3-216
+id: DADnO-193-3-216-Nikopol-visitors
 location:
   - 47.5692061
   - 34.3917272
@@ -11,8 +11,7 @@ size: 1251
 sources: []
 tableFilePath: data/csv/zahuliaky-nikopol-dadno-193-3-216.csv
 tableLocale: ru
-title: Загуляки в Нікополі, 1890–1899 — приїжджі (не мешканці Нікополя) у
-  метричній книзі Нікопольського рабинату [ШІ]
+title: '[ШІ] Нікополь, загуляки – 1890–1899'
 yearsRange:
   - 1890
   - 1899
