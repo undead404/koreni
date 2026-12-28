@@ -1,0 +1,16 @@
+archiveItems:
+  - ДАХмО-Р6193-12-
+authorName: Іван Годомич
+date: 2026-12-28
+id: DAKhmO-R6193-12
+location:
+  - 50.12
+  - 27.51
+size: 1035
+sources:
+  - https://docs.google.com/spreadsheets/d/10WJWHGAneYrVzmUMOsR8mkhZ0LZpHh2o/edit
+  - https://drive.google.com/drive/folders/1c_2ye5cQYmly5iNKe94PnyTRdFRfL-6F
+tableFilePath: data/csv/represovani-polonskyi-raion-dakhmo-r6193-12.csv
+tableLocale: uk
+title: Репресовані Полонського району, ДАХмО ф. Р-6193 оп. 12
+yearsRange: [1938]
