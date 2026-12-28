@@ -10,7 +10,7 @@ import { parse as parseYaml } from 'yaml';
 
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const outputFolder = path.resolve(root, env.KORENI_STRUCTURED_OUTPUT || 'data/structured');
-export const clustersFolder = env.KORENI_STRUCTURED_CLUSTERS ? path.resolve(root, env.KORENI_STRUCTURED_CLUSTERS) : fileURLToPath(new URL('clusters/', import.meta.url));
+export const clustersFolder = fileURLToPath(new URL('clusters/', import.meta.url));
 
 export function digest(value) {
   return createHash('sha256').update(value).digest('hex');

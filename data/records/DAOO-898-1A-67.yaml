@@ -1,0 +1,20 @@
+archiveItems:
+  - ДАОО-898-1а-67
+authorName: Олександр Шульга
+authorEmail: shulgalex@gmail.com
+date: 2026-12-21
+id: DAOO-898-1A-67
+location:
+  - 48.040047
+  - 29.422029
+size: 746
+sources:
+  - https://uaroots.com.ua/open/1450
+tableFilePath: data/csv/1895-1899-borsuky-dmytrivska-daoo-898-1a-67.csv
+tableLocale: ru
+title:
+  '[ШІ] Борсуки (Балтські), Дмитрівська церква: метрична книга 1895–1899 (народження,
+  шлюби, смерті)'
+yearsRange:
+  - 1895
+  - 1899
