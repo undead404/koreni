@@ -7,3 +7,4 @@
 - Run the narrowest relevant checks and report the results. See the [verification commands](docs/agent-setup.md#verification) for frontend and server entry points.
 - Use Yarn to inspect or change dependencies. Avoid reading or editing `yarn.lock` as plain text.
 - Commit only with explicit user authorization. An explicit `$koreni-commit` request or OpenCode `/commit` invocation in Build authorizes committing staged changes. Automatic skill selection grants no authorization.
+- Explicitly invoking `$koreni-review-data-pr` or `/review-data-pr` authorizes the review commits and one final fast-forward push to that PR's head branch after all checks pass.
