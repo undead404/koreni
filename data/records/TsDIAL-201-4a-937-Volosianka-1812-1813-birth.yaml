@@ -2,7 +2,7 @@ archiveItems:
   - ЦДІАЛ-201-4а-937
 authorName: Олег Батько
 date: 2026-12-28
-id: TsDIAL-201-4a-937-Volosianka
+id: TsDIAL-201-4a-937-Volosianka-1812-1813-birth
 location:
   - 48.77701
   - 23.42744
@@ -10,7 +10,7 @@ size: 61
 sources: []
 tableFilePath: data/csv/TsDIAL-201-4a-937-Volosianka.csv
 tableLocale: uk
-title: Волосянка 1812-1813 (метрика)
+title: 'Волосянка (Славська) – народження, 1812–1813'
 yearsRange:
   - 1812
   - 1813
