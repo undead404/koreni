@@ -2,7 +2,7 @@ archiveItems:
   - ДАЖО-118-14-199а
 authorName: Ivan Hodomych
 date: 2026-12-28
-id: Mala-Novoselytsia-1858-revision
+id: DAZhO-118-14-199A-MalaNovoselytsia
 location:
   - 50.069851
   - 27.520069
@@ -12,6 +12,6 @@ sources:
   - https://uk.wikisource.org/wiki/Архів:ДАЖО/118/14/199а
 tableFilePath: data/csv/Mala-Novoselytsia-1858-revision.csv
 tableLocale: ru
-title: Мала Новоселиця (Полонщина) – ревізька казка 1858 року, прізвища за дворами
+title: 'Мала Новоселиця (Новоселиця) – ревізька казка 1858 року, прізвища за дворами'
 yearsRange:
   - 1858
