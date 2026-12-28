@@ -2,7 +2,7 @@ archiveItems:
   - APP-56-142-0-8028
 authorName: Олег Батько
 date: 2026-12-28
-id: APP-56-142-0-8028-Vovche
+id: APP-56-142-0-8028-Vovche-1853-birth
 location:
   - 49.21003
   - 22.90491
@@ -10,6 +10,6 @@ size: 46
 sources: []
 tableFilePath: data/csv/APP-56-142-0-8028-Vovche.csv
 tableLocale: uk
-title: Вовче 1853 (метрика)
+title: 'Вовче (Турківське) – народження, 1853'
 yearsRange:
   - 1853
