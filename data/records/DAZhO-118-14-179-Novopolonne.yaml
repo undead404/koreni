@@ -2,7 +2,7 @@ archiveItems:
   - ДАЖО-118-14-179
 authorName: Ivan Hodomych
 date: 2026-12-28
-id: Novopolonne-1834-revision
+id: DAZhO-118-14-179-Novopolonne
 location:
   - 50.12
   - 27.51
@@ -12,6 +12,6 @@ sources:
   - https://uk.wikisource.org/wiki/Архів:ДАЖО/118/14/179
 tableFilePath: data/csv/Novopolonne-1834-revision.csv
 tableLocale: ru
-title: Новополонне (Полонщина) – ревізька казка 1834 року, прізвища за дворами
+title: 'Новополонне (Полонне) – ревізька казка 1834 року, прізвища за дворами'
 yearsRange:
   - 1834
