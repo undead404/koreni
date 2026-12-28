@@ -1,0 +1,17 @@
+archiveItems:
+  - Метричні книги церков, Новоселиця (Полонщина)
+authorName: Ivan Hodomych
+date: 2026-12-28
+id: Novoselytsia-births-1820-1837
+location:
+  - 50.069851
+  - 27.520069
+size: 334
+sources:
+  - https://docs.google.com/spreadsheets/d/1ZDDGFpB614717qzAZDxkoxKkDO4hNxdN/edit
+tableFilePath: data/csv/Novoselytsia-births-1820-1837.csv
+tableLocale: ru
+title: Новоселиця (Полонщина) – народження, 1820–1837
+yearsRange:
+  - 1820
+  - 1837
