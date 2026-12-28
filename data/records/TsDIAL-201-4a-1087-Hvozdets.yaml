@@ -1,0 +1,15 @@
+archiveItems:
+  - ЦДІАЛ-201-4а-1087
+authorName: Олег Батько
+date: 2026-12-28
+id: TsDIAL-201-4a-1087-Hvozdets
+location:
+  - 49.30417
+  - 22.92456
+size: 13
+sources: []
+tableFilePath: data/csv/TsDIAL-201-4a-1087-Hvozdets.csv
+tableLocale: uk
+title: Гвоздець 1785 (метрика)
+yearsRange:
+  - 1785
