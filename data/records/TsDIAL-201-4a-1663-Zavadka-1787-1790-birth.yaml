@@ -2,7 +2,7 @@ archiveItems:
   - ЦДІАЛ-201-4а-1663
 authorName: Олег Батько
 date: 2026-12-28
-id: TsDIAL-201-4a-1663-Zavadka
+id: TsDIAL-201-4a-1663-Zavadka-1787-1790-birth
 location:
   - 49.01027
   - 23.18369
@@ -10,7 +10,7 @@ size: 37
 sources: []
 tableFilePath: data/csv/TsDIAL-201-4a-1663-Zavadka.csv
 tableLocale: uk
-title: Завадка 1787-1790 (метрика)
+title: 'Завадка (Козівська) – народження, 1787–1790'
 yearsRange:
   - 1787
   - 1790
