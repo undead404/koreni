@@ -1,0 +1,17 @@
+archiveItems:
+  - ДАЖО-118-14-199а
+authorName: Ivan Hodomych
+date: 2026-12-28
+id: Izabelyno-1858-revision
+location:
+  - 50.12
+  - 27.51
+size: 277
+sources:
+  - https://docs.google.com/document/d/1TwFe-wV7mlYrdkWj4zpUj2KY5UFCQeJ3/edit
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/118/14/199а
+tableFilePath: data/csv/Izabelyno-1858-revision.csv
+tableLocale: ru
+title: Ізабелино (Полонщина) – ревізька казка 1858 року, прізвища за дворами
+yearsRange:
+  - 1858
