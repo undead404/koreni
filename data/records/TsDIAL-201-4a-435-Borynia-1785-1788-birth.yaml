@@ -2,7 +2,7 @@ archiveItems:
   - ЦДІАЛ-201-4а-435
 authorName: Олег Батько
 date: 2026-12-28
-id: TsDIAL-201-4a-435-Borynia
+id: TsDIAL-201-4a-435-Borynia-1785-1788-birth
 location:
   - 49.06621
   - 23.0146
@@ -10,7 +10,7 @@ size: 40
 sources: []
 tableFilePath: data/csv/TsDIAL-201-4a-435-Borynia.csv
 tableLocale: uk
-title: Бориня 1785-1788 (метрика)
+title: 'Бориня – народження, 1785–1788'
 yearsRange:
   - 1785
   - 1788
