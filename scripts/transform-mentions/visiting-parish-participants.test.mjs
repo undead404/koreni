@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
+import { columns as churchColumns } from './clusters/columns-76346459084085.mjs';
 import { columns as undatedColumns } from './clusters/columns-159976111489266.mjs';
 import { columns as readingColumns } from './clusters/columns-233030710843507.mjs';
 import { columns as unpaginatedColumns } from './clusters/columns-263600889260490.mjs';
@@ -57,6 +58,60 @@ describe('visitors in parish registers', () => {
             Подія: 'народження',
             Справа: '40',
             'Роки справи': '≈1903',
+            'Прочитання прізвища': 'неоднозначне',
+          },
+        },
+      ],
+      unresolved: null,
+    });
+  });
+
+  it('keeps inventory and church alongside the case without dating the event', async () => {
+    const header = churchColumns.toReversed();
+    const note = '… Анна Матвеева Кузьменко(?)';
+    const row = [
+      'Кузьменко',
+      'Анна',
+      'Матвеева',
+      'мещанка',
+      'наречена',
+      'шлюб',
+      '11',
+      '1',
+      '≈1905–1906',
+      'Миколаївська ц. при дитячому притулку',
+      'неоднозначне',
+      note,
+    ].toReversed();
+    const convert = await loadTableConverter({
+      header,
+      rows: [row],
+      metadata: {
+        id: metadata.id,
+        archiveItems: ['ДАХеО-328-11-1', 'ДАХеО-328-13-2'],
+      },
+    });
+    expect(convert(row, 1)).toStrictEqual({
+      mentions: [
+        {
+          table_id: metadata.id,
+          surname: 'Кузьменко',
+          given_name: 'Анна',
+          middle_name: 'Матвеева',
+          role: 'наречена',
+          relationship: null,
+          date: null,
+          archive_case: '1',
+          page: null,
+          note,
+          attributes: {
+            source_row: 1,
+            'Стан/звання': 'мещанка',
+            Подія: 'шлюб',
+            Опис: '11',
+            Справа: '1',
+            'Роки справи': '≈1905–1906',
+            Церква: 'Миколаївська ц. при дитячому притулку',
             'Прочитання прізвища': 'неоднозначне',
           },
         },
