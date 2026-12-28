@@ -1,0 +1,17 @@
+archiveItems:
+  - ДАЖО-118-2д-263
+authorName: Ivan Hodomych
+date: 2026-12-28
+id: Novopolonne-1795-revision
+location:
+  - 50.12
+  - 27.51
+size: 177
+sources:
+  - https://docs.google.com/document/d/1o-uH6zUQnoi46UGSuzXb3vJexdspdfEX/edit
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/118/2д/263
+tableFilePath: data/csv/Novopolonne-1795-revision.csv
+tableLocale: ru
+title: Новополонне (Полонщина) – ревізька казка 1795 року, господарі дворів
+yearsRange:
+  - 1795
