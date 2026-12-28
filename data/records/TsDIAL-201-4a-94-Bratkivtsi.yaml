@@ -1,0 +1,15 @@
+archiveItems:
+  - ЦДІАЛ-201-4а-94
+authorName: Олег Батько
+date: 2026-12-28
+id: TsDIAL-201-4a-94-Bratkivtsi
+location:
+  - 49.22001
+  - 23.83734
+size: 42
+sources: []
+tableFilePath: data/csv/TsDIAL-201-4a-94-Bratkivtsi.csv
+tableLocale: uk
+title: Братківці 1835 (метрика)
+yearsRange:
+  - 1835
