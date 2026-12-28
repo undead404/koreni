@@ -13,7 +13,7 @@ archiveItems:
 authorName: Анастасія К.
 authorEmail: klimenkovanastya@gmail.com
 date: 2026-12-25
-id: nikopoltsi-v-khersoni-dakheo-328-inshi-tserkvy
+id: DAKheO-328-Kherson-Nikopol-visitors
 location:
   - 46.6401295
   - 32.6143922
@@ -21,8 +21,7 @@ size: 11
 sources: []
 tableFilePath: data/csv/nikopoltsi-v-khersoni-dakheo-328-inshi-tserkvy.csv
 tableLocale: ru
-title: Нікопольці в Херсоні, 1871–1916 — вихідці з Нікополя (Катеринославська
-  губ.) у метричних книгах кількох херсонських церков м. Херсон [ШІ]
+title: '[ШІ] Херсон, вихідці з Нікополя (Катеринославська губ.) – метричні книги кількох херсонських церков, 1871–1916'
 yearsRange:
   - 1871
   - 1916
