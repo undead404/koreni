@@ -1,0 +1,16 @@
+archiveItems:
+  - ДАЖО-1-91-
+authorName: Ivan Hodomych
+date: 2026-12-28
+id: Novoselytsia-acts1881-1881
+location:
+  - 50.069851
+  - 27.520069
+size: 641
+sources:
+  - https://docs.google.com/spreadsheets/d/1zR7V27yOI1e8MW_bgnlDkhk0ea-5I4py/edit
+tableFilePath: data/csv/Novoselytsia-acts1881-1881.csv
+tableLocale: ru
+title: Новоселиця (Полонщина) – учасники метричних записів, 1881
+yearsRange:
+  - 1881
