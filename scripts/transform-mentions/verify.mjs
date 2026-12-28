@@ -4,8 +4,7 @@ import path from 'node:path';
 import { stdout } from 'node:process';
 
 import { readMentions } from './csv.mjs';
-import { matchReviewedLayout } from './reviewed-layouts.mjs';
-import { listTables, outputFolder, readSource } from './source.mjs';
+import { clusterScriptName, listTables, outputFolder, readSource } from './source.mjs';
 import { loadTableConverter } from './transform.mjs';
 import { sampleSize, seed, verifyRows } from './verify-rows.mjs';
 
@@ -29,9 +28,8 @@ for (const table of sourceFiles) {
   assert.equal(published.cluster, source.cluster);
   assert.deepEqual(published.location, source.metadata.location);
   assert.deepEqual(published.yearsRange, source.metadata.yearsRange);
-  const match = matchReviewedLayout(source);
-  assert.equal(published.reviewedLayout, match.layout?.id);
-  const convert = await loadTableConverter(source, match);
+  assert.equal(published.clusterScript, clusterScriptName(source.cluster));
+  const convert = await loadTableConverter(source);
   const mentions = readRows(path.join(outputFolder, 'mentions', id + '.csv'), id);
   const unresolved = readRows(path.join(outputFolder, 'unresolved', id + '.csv'), id);
   const samples = verifyRows(source, mentions, unresolved, convert);
