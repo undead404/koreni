@@ -1,0 +1,15 @@
+archiveItems:
+  - ЦДІАЛ-201-4а-570
+authorName: Олег Батько
+date: 2026-12-28
+id: TsDIAL-201-4a-570-Briaza
+location:
+  - 48.98296
+  - 23.64769
+size: 17
+sources: []
+tableFilePath: data/csv/TsDIAL-201-4a-570-Briaza.csv
+tableLocale: uk
+title: Бряза Козаківка 1835 (метрика)
+yearsRange:
+  - 1835
