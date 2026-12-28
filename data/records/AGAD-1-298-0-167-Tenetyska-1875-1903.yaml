@@ -12,7 +12,7 @@ sources:
   - https://www.agad.gov.pl/inwentarze/ksGrec298.xml
 tableFilePath: data/csv/AGAD-1-298-0-167-Tenetyska-1875-1903.csv
 tableLocale: uk
-title: Тенетиська (Польща), греко-католицька парафія – народження, вінчання та похорони, 1875–1903
+title: '[ШІ] Тенетиська (Польща), греко-католицька парафія – народження, вінчання та похорони, 1875–1903'
 yearsRange:
   - 1875
   - 1903
