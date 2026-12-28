@@ -123,6 +123,7 @@ export default [
   },
   {
     files: [
+      '.agents/skills/*/scripts/**/*.mjs',
       'src/dockerize-typesense/**/*.{js,mjs,cjs,ts}',
       'src/populate-typesense/**/*.{js,mjs,cjs,ts}',
       'src/shared/**/*.{js,mjs,cjs,ts}',
@@ -281,6 +282,7 @@ export default [
   },
   {
     files: [
+      '.agents/skills/*/scripts/**/*.mjs',
       'src/dockerize-typesense/**/*.ts',
       'src/import/**/*.ts',
       'src/populate-typesense/**/*.ts',
