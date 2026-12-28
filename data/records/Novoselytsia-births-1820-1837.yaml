@@ -1,5 +1,10 @@
 archiveItems:
-  - Метричні книги церков, Новоселиця (Полонщина)
+  - ДАЖО-1-75-33
+  - ДАЖО-1-75-36
+  - ДАЖО-1-75-38
+  - ДАЖО-1-75-45
+  - ДАЖО-1-75-50
+  - ДАЖО-1-75-55
 authorName: Ivan Hodomych
 date: 2026-12-28
 id: Novoselytsia-births-1820-1837
@@ -9,6 +14,12 @@ location:
 size: 334
 sources:
   - https://docs.google.com/spreadsheets/d/1ZDDGFpB614717qzAZDxkoxKkDO4hNxdN/edit
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/33
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/36
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/38
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/45
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/50
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/55
 tableFilePath: data/csv/Novoselytsia-births-1820-1837.csv
 tableLocale: ru
 title: Новоселиця (Полонщина) – народження, 1820–1837
