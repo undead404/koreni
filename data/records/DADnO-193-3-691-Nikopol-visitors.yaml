@@ -3,7 +3,7 @@ archiveItems:
 authorName: Анастасія К.
 authorEmail: klimenkovanastya@gmail.com
 date: 2026-12-26
-id: zahuliaky-nikopol-dadno-193-3-691
+id: DADnO-193-3-691-Nikopol-visitors
 location:
   - 47.5692061
   - 34.3917272
@@ -11,8 +11,7 @@ size: 338
 sources: []
 tableFilePath: data/csv/zahuliaky-nikopol-dadno-193-3-691.csv
 tableLocale: ru
-title: Загуляки в Нікополі, 1912–1913 — приїжджі (не мешканці Нікополя) у
-  метричній книзі Преображенської церкви м. Нікополь [ШІ]
+title: '[ШІ] Нікополь, загуляки – 1912–1913'
 yearsRange:
   - 1912
   - 1913
