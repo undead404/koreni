@@ -7,7 +7,7 @@ archiveItems:
   - ДАЖО-1-75-55
 authorName: Ivan Hodomych
 date: 2026-12-28
-id: Novoselytsia-births-1820-1837
+id: DAZhO-1-75-Novoselytsia-birth-1820-1837
 location:
   - 50.069851
   - 27.520069
@@ -22,7 +22,7 @@ sources:
   - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/55
 tableFilePath: data/csv/Novoselytsia-births-1820-1837.csv
 tableLocale: ru
-title: Новоселиця (Полонщина) – народження, 1820–1837
+title: 'Новоселиця (Полонська) – народження, 1820, 1822–1823, 1828, 1834, 1837'
 yearsRange:
   - 1820
   - 1837
