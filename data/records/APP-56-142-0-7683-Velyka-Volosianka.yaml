@@ -1,0 +1,16 @@
+archiveItems:
+  - APP-56-142-0-7683
+authorName: Олег Батько
+date: 2026-12-28
+id: APP-56-142-0-7683-Velyka-Volosianka
+location:
+  - 49.25341
+  - 23.02268
+size: 52
+sources: []
+tableFilePath: data/csv/APP-56-142-0-7683-Velyka-Volosianka.csv
+tableLocale: uk
+title: Велика Волосянка 1785-1790 (метрика)
+yearsRange:
+  - 1785
+  - 1790
