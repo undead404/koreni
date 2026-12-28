@@ -1,0 +1,17 @@
+archiveItems:
+  - Метричні книги церков, Новоселиця (Полонщина)
+authorName: Ivan Hodomych
+date: 2026-12-28
+id: Novoselytsia-deaths-1820-1823
+location:
+  - 50.069851
+  - 27.520069
+size: 65
+sources:
+  - https://docs.google.com/spreadsheets/d/1UOZ6IRpExbWVbBgZ2N1Wuk81tRA3MGxl/edit
+tableFilePath: data/csv/Novoselytsia-deaths-1820-1823.csv
+tableLocale: ru
+title: Новоселиця (Полонщина) – смерті, 1820–1823
+yearsRange:
+  - 1820
+  - 1823
