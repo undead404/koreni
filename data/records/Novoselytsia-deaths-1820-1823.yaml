@@ -1,5 +1,7 @@
 archiveItems:
-  - Метричні книги церков, Новоселиця (Полонщина)
+  - ДАЖО-1-75-33
+  - ДАЖО-1-75-36
+  - ДАЖО-1-75-38
 authorName: Ivan Hodomych
 date: 2026-12-28
 id: Novoselytsia-deaths-1820-1823
@@ -9,6 +11,9 @@ location:
 size: 65
 sources:
   - https://docs.google.com/spreadsheets/d/1UOZ6IRpExbWVbBgZ2N1Wuk81tRA3MGxl/edit
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/33
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/36
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/38
 tableFilePath: data/csv/Novoselytsia-deaths-1820-1823.csv
 tableLocale: ru
 title: Новоселиця (Полонщина) – смерті, 1820–1823
