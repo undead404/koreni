@@ -1,0 +1,16 @@
+archiveItems:
+  - ДАДнО-193-3-205
+authorName: Анастасія К.
+authorEmail: klimenkovanastya@gmail.com
+date: 2026-12-25
+id: DADnO-193-3-205-Nikopol-visitors
+location:
+  - 47.5692061
+  - 34.3917272
+size: 101
+sources: []
+tableFilePath: data/csv/zahuliaky-nikopol-dadno-193-3-205.csv
+tableLocale: ru
+title: '[ШІ] Нікополь, загуляки – 1890'
+yearsRange:
+  - 1890
