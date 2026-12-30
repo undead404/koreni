@@ -57,16 +57,41 @@ const mapping = {
 };
 
 export function createTableConverter(header, tableId) {
-  const birthIndex = columnReference(header).indexOf(birth);
+  const references = columnReference(header);
+  const birthIndex = references.indexOf(birth);
+  const parentNames = [
+    fatherSurname,
+    fatherGiven,
+    motherSurname,
+    motherGiven,
+  ].map((key) => references.indexOf(key));
   const convert = createConverter(header, mapping, tableId);
 
   return (row, sourceRow) => {
-    const result = convert(row, sourceRow);
+    // The register can mark either or both parts of a parent’s name as absent.
+    const missing = parentNames.filter((index) =>
+      /^(?:нема|без прізвища|без імені)$/iu.test(row[index].trim()),
+    );
+    const result = convert(
+      missing.length > 0
+        ? row.map((value, index) => (missing.includes(index) ? '' : value))
+        : row,
+      sourceRow,
+    );
+    const records = result.unresolved ? [result.unresolved] : result.mentions;
+    if (missing.length > 0) {
+      const original = Object.fromEntries(
+        missing.map((index) => [header[index], row[index]]),
+      );
+      for (const record of records) {
+        record.attributes = { ...record.attributes, ...original };
+      }
+    }
     // The birth marker follows the year. Keep the original value in the attributes.
     const written = row[birthIndex].trim();
     if (written.endsWith('н')) {
       const date = normalizeDate(written.slice(0, -1));
-      const records = result.unresolved ? [result.unresolved] : result.mentions;
+
       for (const record of records) {
         record.date = date;
       }

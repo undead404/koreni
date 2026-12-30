@@ -100,4 +100,79 @@ describe('parish births with separate parent surnames', () => {
     expect(mother.given_name).toBe('Пелагія');
     expect(mother.surname).toBeNull();
   });
+
+  it('retains the absence markers without creating a mother named нема', async () => {
+    const row = [
+      '4',
+      '34',
+      '28.04.1785н',
+      '',
+      '',
+      'Євчак',
+      'Єва/Євка',
+      'Євчак',
+      'Василь',
+      '',
+      'нема',
+      'нема',
+      '',
+      'Ластовецький Ян',
+      'ЦДІАЛ 201/4а/1087',
+    ];
+    const convert = await loadTableConverter({
+      header: columns,
+      rows: [row],
+      metadata: { id: 'births', archiveItems: ['ЦДІАЛ-201-4а-1087'] },
+    });
+    const result = convert(row, 4);
+    expect(
+      result.mentions.map(({ role, given_name }) => [role, given_name]),
+    ).toStrictEqual([
+      ['дитина', 'Єва/Євка'],
+      ['батько', 'Василь'],
+    ]);
+    expect(result.mentions[0].attributes['Прізвище мами']).toBe('нема');
+    expect(result.mentions[0].attributes["Ім'я мами"]).toBe('нема');
+    expect(result.unresolved).toBeNull();
+  });
+
+  it('retains the two explicit absence readings after reordering without inventing a mother', async () => {
+    const header = columns.toReversed();
+    const row = [
+      '1',
+      '_',
+      '01.07.1785н',
+      '',
+      '',
+      'Гаврилів',
+      'Олекса',
+      'Гаврилів',
+      'Олекса',
+      '',
+      'без прізвища',
+      'без імені',
+      '',
+      '',
+      'ЦДІАЛ 201/4а/435',
+    ].toReversed();
+    const convert = await loadTableConverter({
+      header,
+      rows: [row],
+      metadata: { id: 'borynia', archiveItems: ['ЦДІАЛ-201-4а-435'] },
+    });
+    const result = convert(row, 1);
+    expect(
+      result.mentions.map(({ role, surname, given_name }) => [
+        role,
+        surname,
+        given_name,
+      ]),
+    ).toStrictEqual([
+      ['дитина', 'Гаврилів', 'Олекса'],
+      ['батько', 'Гаврилів', 'Олекса'],
+    ]);
+    expect(result.mentions[0].attributes['Прізвище мами']).toBe('без прізвища');
+    expect(result.mentions[0].attributes["Ім'я мами"]).toBe('без імені');
+    expect(result.unresolved).toBeNull();
+  });
 });
