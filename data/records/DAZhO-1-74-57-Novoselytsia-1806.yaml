@@ -1,0 +1,17 @@
+archiveItems:
+  - ДАЖО-1-74-57
+authorName: Ivan Hodomych
+date: 2026-12-28
+id: DAZhO-1-74-57-Novoselytsia-1806
+location:
+  - 50.069851
+  - 27.520069
+size: 296
+sources:
+  - https://docs.google.com/spreadsheets/d/1zR7V27yOI1e8MW_bgnlDkhk0ea-5I4py/edit
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/74/57
+tableFilePath: data/csv/Novoselytsia-acts1806-1806.csv
+tableLocale: ru
+title: 'Новоселиця (Полонська) – учасники метричних записів, 1806'
+yearsRange:
+  - 1806
