@@ -1,0 +1,16 @@
+archiveItems:
+  - ЦДІАЛ-201-4а-1446
+authorName: Олег Батько
+date: 2026-12-28
+id: TsDIAL-201-4a-1446-Verkhnie-Husne-1785-1790-birth
+location:
+  - 48.88811
+  - 23.03003
+size: 58
+sources: []
+tableFilePath: data/csv/TsDIAL-201-4a-1446-Verkhnie-Husne.csv
+tableLocale: uk
+title: 'Верхнє Гусне – народження, 1785–1790'
+yearsRange:
+  - 1785
+  - 1790
