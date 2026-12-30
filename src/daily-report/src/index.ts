@@ -5,6 +5,7 @@ import yaml from 'yaml';
 
 import { indexationTableSchema } from './schema/indexation-table.js';
 import environment from './environment.js';
+import { formatReport } from './format-report.js';
 
 const ROOT_FOLDER = path.resolve('../../');
 const filesListPath = path.join(ROOT_FOLDER, 'added_files.txt');
@@ -25,59 +26,25 @@ if (addedFiles.length === 0) {
 }
 console.log(addedFiles);
 
-let count = 0;
-const blocks = [];
+const tables = [];
 
 for (const file of addedFiles) {
   try {
     const content = fs.readFileSync(path.join(ROOT_FOLDER, file), 'utf8');
     const data = yaml.parse(content) as unknown;
 
-    const tableMetadata = indexationTableSchema.parse(data);
-    const title = tableMetadata.title;
-
-    // Форматування років (один рік або діапазон)
-    const years =
-      tableMetadata.yearsRange.length > 1
-        ? `${tableMetadata.yearsRange[0]}–${tableMetadata.yearsRange[1]}`
-        : tableMetadata.yearsRange[0] || 'Роки не вказані';
-
-    // Форматування архівів (з обрізанням довгого списку)
-    let archives = 'Не вказано';
-    if (tableMetadata.archiveItems.length > 0) {
-      const limit = 3;
-      const shown = tableMetadata.archiveItems.slice(0, limit).join(', ');
-      const hiddenCount = tableMetadata.archiveItems.length - limit;
-      archives = hiddenCount > 0 ? `${shown} та ще ${hiddenCount}` : shown;
-    }
-
-    let block = `🗂 <b>${title}</b>\n`;
-    block += `📅 ${years} | 📊 ${tableMetadata.size || 0} записів\n`;
-    block += `🏛 ${archives}\n`;
-
-    if (tableMetadata.authorName) {
-      block += `👤 ${tableMetadata.authorName}\n`;
-    }
-
-    // Припущення: URL будується на основі id
-    if (tableMetadata.id) {
-      block += `🔗 <a href="https://koreni.org.ua/${tableMetadata.id}/1/">Переглянути таблицю</a>\n`;
-    }
-
-    blocks.push(block);
-    count++;
+    tables.push(indexationTableSchema.parse(data));
   } catch (error) {
     console.error(`Помилка читання ${file}:`, error);
     // process.exit(1);
   }
 }
 
-if (count === 0) {
+if (tables.length === 0) {
   process.exit(0);
 }
 
-const header = `<b>Нові надходження до бази (${count}):</b>\n\n`;
-const finalMessage = header + blocks.join('\n');
+const finalMessage = formatReport(tables);
 
 const response = await fetch(
   `https://api.telegram.org/bot${environment.TELEGRAM_BOT_TOKEN}/sendMessage`,

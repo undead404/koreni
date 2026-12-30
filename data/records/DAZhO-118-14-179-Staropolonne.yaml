@@ -1,0 +1,17 @@
+archiveItems:
+  - ДАЖО-118-14-179
+authorName: Ivan Hodomych
+date: 2026-12-28
+id: DAZhO-118-14-179-Staropolonne
+location:
+  - 50.12
+  - 27.51
+size: 377
+sources:
+  - https://docs.google.com/document/d/1n2fUzXSoxHatQvMPn0KUDIAHKi_VGVG5/edit
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/118/14/179
+tableFilePath: data/csv/Staropolonne-1834-revision.csv
+tableLocale: ru
+title: 'Старополонне (Полонне) – ревізька казка 1834 року, прізвища за дворами'
+yearsRange:
+  - 1834
