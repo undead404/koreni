@@ -1,0 +1,15 @@
+archiveItems:
+  - ЦДІАЛ-201-4а-998
+authorName: Олег Батько
+date: 2026-12-28
+id: TsDIAL-201-4a-998-Volia-Dovholutska-1836-birth
+location:
+  - 49.19648
+  - 23.69725
+size: 15
+sources: []
+tableFilePath: data/csv/TsDIAL-201-4a-998-Volia-Dovholutska.csv
+tableLocale: uk
+title: 'Воля-Довголуцька – народження, 1836'
+yearsRange:
+  - 1836

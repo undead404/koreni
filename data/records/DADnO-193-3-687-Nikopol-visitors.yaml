@@ -1,0 +1,16 @@
+archiveItems:
+  - ДАДнО-193-3-687
+authorName: Анастасія К.
+authorEmail: klimenkovanastya@gmail.com
+date: 2026-12-26
+id: DADnO-193-3-687-Nikopol-visitors
+location:
+  - 47.5692061
+  - 34.3917272
+size: 233
+sources: []
+tableFilePath: data/csv/zahuliaky-nikopol-dadno-193-3-687.csv
+tableLocale: ru
+title: '[ШІ] Нікополь, загуляки – 1911'
+yearsRange:
+  - 1911

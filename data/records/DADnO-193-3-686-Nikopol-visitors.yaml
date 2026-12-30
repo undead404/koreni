@@ -1,0 +1,17 @@
+archiveItems:
+  - ДАДнО-193-3-686
+authorName: Анастасія К.
+authorEmail: klimenkovanastya@gmail.com
+date: 2026-12-26
+id: DADnO-193-3-686-Nikopol-visitors
+location:
+  - 47.5692061
+  - 34.3917272
+size: 206
+sources: []
+tableFilePath: data/csv/zahuliaky-nikopol-dadno-193-3-686.csv
+tableLocale: ru
+title: '[ШІ] Довгалівка (Нікополь), загуляки – 1911–1913'
+yearsRange:
+  - 1911
+  - 1913
