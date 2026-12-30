@@ -1,0 +1,15 @@
+archiveItems:
+  - APP-56-142-0-7805
+authorName: Олег Батько
+date: 2026-12-28
+id: APP-56-142-0-7805-Bukovets
+location:
+  - 49.08515
+  - 22.84474
+size: 13
+sources: []
+tableFilePath: data/csv/APP-56-142-0-7805-Bukovets.csv
+tableLocale: uk
+title: Буковець 1846 (метрика)
+yearsRange:
+  - 1846
