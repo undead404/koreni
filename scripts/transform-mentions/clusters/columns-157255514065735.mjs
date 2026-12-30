@@ -68,9 +68,9 @@ export function createTableConverter(header, tableId) {
   const convert = createConverter(header, mapping, tableId);
 
   return (row, sourceRow) => {
-    // A missing parent is recorded as «нема» in both name fields.
+    // The register can mark either or both parts of a parent’s name as absent.
     const missing = parentNames.filter((index) =>
-      /^нема$/iu.test(row[index].trim()),
+      /^(?:нема|без прізвища|без імені)$/iu.test(row[index].trim()),
     );
     const result = convert(
       missing.length > 0
