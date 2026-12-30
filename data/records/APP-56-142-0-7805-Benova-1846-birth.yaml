@@ -1,0 +1,15 @@
+archiveItems:
+  - APP-56-142-0-7805
+authorName: Олег Батько
+date: 2026-12-28
+id: APP-56-142-0-7805-Benova-1846-birth
+location:
+  - 49.04479
+  - 22.88912
+size: 7
+sources: []
+tableFilePath: data/csv/APP-56-142-0-7805-Benova.csv
+tableLocale: uk
+title: 'Беньова (Боринська) – народження, 1846'
+yearsRange:
+  - 1846
