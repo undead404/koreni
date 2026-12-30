@@ -43,7 +43,7 @@
     "postcss": "^8.5.23",
     "shell-quote": "^1.11.0",
     "stylus@npm:^0.62.0": "npm:0.64.0",
-    "tar@npm:^7.5.4": "npm:8.1.0"
+    "tar@npm:^7.5.4": "npm:8.1.5"
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.0",
