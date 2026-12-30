@@ -47,4 +47,43 @@ describe('surname indexes by household', () => {
       convert(row, 111).mentions.map((mention) => mention.surname),
     ).toStrictEqual(['Гончар', 'Кузьмич', 'Гончар']);
   });
+
+  it('retains the original list but skips an unknown surname in a mixed household', async () => {
+    const row = ['6', '- , Грама'];
+    const convert = await loadTableConverter({
+      header: columns,
+      rows: [row],
+      metadata,
+    });
+    const result = convert(row, 6);
+    expect(result.mentions.map((mention) => mention.surname)).toStrictEqual([
+      'Грама',
+    ]);
+    expect(result.mentions[0].attributes).toStrictEqual({
+      source_row: 6,
+      'Номер двору': '6',
+      Прізвище: '- , Грама',
+    });
+    expect(result.unresolved).toBeNull();
+  });
+
+  it.each(['-', '-, -'])(
+    'retains a household with only placeholders (%s) as unresolved',
+    async (value) => {
+      const row = ['2', value];
+      const convert = await loadTableConverter({
+        header: columns,
+        rows: [row],
+        metadata,
+      });
+      const result = convert(row, 2);
+      expect(result.mentions).toStrictEqual([]);
+      expect(result.unresolved.attributes).toStrictEqual({
+        source_row: 2,
+        mapping_status: 'unassigned-source-row',
+        'Номер двору': '2',
+        Прізвище: value,
+      });
+    },
+  );
 });

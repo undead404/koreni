@@ -1,4 +1,4 @@
-import { createConverter } from '../convert-row.mjs';
+import { createConverter, meaningful } from '../convert-row.mjs';
 import { columnReference } from '../source.mjs';
 
 export const columns = ['Номер двору', 'Прізвище'];
@@ -9,24 +9,31 @@ const mapping = {
 };
 
 export function createTableConverter(header, tableId) {
-  const surnameLabel = header[columnReference(header).indexOf(surname)];
+  const surnameIndex = columnReference(header).indexOf(surname);
   const convert = createConverter(header, mapping, tableId);
 
   return (row, sourceRow) => {
-    const result = convert(row, sourceRow);
-    // Keep repeated entries and parenthetical readings exactly as indexed.
-    result.mentions = result.mentions.flatMap((mention) => {
-      const names = mention.surname
-        ?.split(',')
-        .map((name) => name.trim())
-        .filter(Boolean);
-      if (!names || names.length < 2) return [mention];
-      return names.map((name) => ({
-        ...mention,
-        surname: name,
-        attributes: { ...mention.attributes, [surnameLabel]: mention.surname },
-      }));
+    const original = row[surnameIndex];
+    if (!original?.includes(',')) return convert(row, sourceRow);
+
+    // Keep repeated surnames and parenthetical readings, skipping placeholders.
+    const names = original
+      .split(',')
+      .map((name) => meaningful(name))
+      .filter(Boolean);
+    if (names.length === 0) {
+      const result = convert(row.with(surnameIndex, ''), sourceRow);
+      result.unresolved.attributes[header[surnameIndex]] = original;
+      return result;
+    }
+
+    const mentions = names.flatMap((name) => {
+      const result = convert(row.with(surnameIndex, name), sourceRow);
+      for (const mention of result.mentions) {
+        mention.attributes[header[surnameIndex]] = original;
+      }
+      return result.mentions;
     });
-    return result;
+    return { mentions, unresolved: null };
   };
 }
