@@ -1,0 +1,17 @@
+archiveItems:
+  - ДАДнО-193-3-692
+authorName: Анастасія К.
+authorEmail: klimenkovanastya@gmail.com
+date: 2026-12-26
+id: DADnO-193-3-692-Nikopol-visitors
+location:
+  - 47.5692061
+  - 34.3917272
+size: 239
+sources: []
+tableFilePath: data/csv/zahuliaky-nikopol-dadno-193-3-692.csv
+tableLocale: ru
+title: '[ШІ] Нікополь, загуляки – 1913–1915'
+yearsRange:
+  - 1913
+  - 1915
