@@ -1,0 +1,17 @@
+archiveItems:
+  - ДАЖО-118-14-199а
+authorName: Ivan Hodomych
+date: 2026-12-28
+id: DAZhO-118-14-199A-Horoshky
+location:
+  - 50.12
+  - 27.51
+size: 304
+sources:
+  - https://docs.google.com/document/d/1Mw6G_X8dXhVbWc6TxEH9ZxZ1qdwE2Jcp/edit
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/118/14/199а
+tableFilePath: data/csv/Horoshky-1858-revision.csv
+tableLocale: ru
+title: 'Горошки (Полонне) – ревізька казка 1858 року, прізвища за дворами'
+yearsRange:
+  - 1858
