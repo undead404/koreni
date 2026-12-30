@@ -1,0 +1,32 @@
+archiveItems:
+  - ДАЖО-1-75-59
+  - ДАЖО-1-75-62
+  - ДАЖО-1-91-26
+  - ДАЖО-1-91-53
+  - ДАЖО-1-91-86
+  - ДАЖО-1-91-107
+  - ДАЖО-1-91-115
+  - ДАЖО-1-91-138
+authorName: Ivan Hodomych
+date: 2026-12-28
+id: DAZhO-1-Novoselytsia-marriages-1839-1891
+location:
+  - 50.069851
+  - 27.520069
+size: 874
+sources:
+  - https://docs.google.com/document/d/1v8zcz3nWqBAQF6UTyxQ76My2bbw4Clw7/edit
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/59
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/75/62
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/91/26
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/91/53
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/91/86
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/91/107
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/91/115
+  - https://uk.wikisource.org/wiki/Архів:ДАЖО/1/91/138
+tableFilePath: data/csv/Novoselytsia-marriages-1839-1891.csv
+tableLocale: ru
+title: 'Новоселиця (Полонська) – вінчання, 1839–1891'
+yearsRange:
+  - 1839
+  - 1891
