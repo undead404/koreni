@@ -1,0 +1,17 @@
+archiveItems:
+  - ДАХмО-315-1-8330
+authorName: Василь Дідик
+authorEmail: didyk39@gmail.com
+date: 2026-12-31
+id: DAKhmO-315-1-8330-Dzialiv
+location:
+  - 48.9186897
+  - 28.1055212
+size: 1519
+sources:
+  - https://docs.google.com/spreadsheets/d/1vB1VItfXXCNrx1OIiLbu8zOt9c9fGuVWtT0EdmA2im8/edit?usp=sharing
+tableFilePath: data/csv/DAKhmO-315-1-8330-Dzialiv.csv
+tableLocale: ru
+title: Дзялів (Кам'яногірка Станіславчицька) та Олексіївка – сповідний розпис, 1855
+yearsRange:
+  - 1855
